@@ -48,6 +48,16 @@ export interface World {
   imageHeight: number | null;
   available: boolean;
   maps: WorldMapEntry[];
+  dungeons?: Array<{
+    id: number;
+    msg: string;
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    level: string;
+    name: string;
+  }>;
 }
 
 export interface Worldview {
@@ -57,23 +67,12 @@ export interface Worldview {
   worlds: World[];
 }
 
-export interface WorldRoute {
-  kind: string;
-  from: string;
-  to: string;
-  fromX?: number | null;
-  fromY?: number | null;
-  toX?: number | null;
-  toY?: number | null;
-  name?: string | null;
-  sprite?: string | null;
-  id?: number;
-}
-
-export interface WorldRoutesIndex {
-  schemaVersion: number;
-  generatedAt: string;
-  routes: WorldRoute[];
+export interface WorldAccessPathDetail {
+  map: string;
+  depth: number | null;
+  label: string;
+  fromHub: string | null;
+  path: WorldRouteStep[];
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -86,11 +85,10 @@ async function fetchJson<T>(url: string): Promise<T> {
 
 let worldviewPromise: Promise<Worldview> | null = null;
 let worldAccessPromise: Promise<WorldAccess> | null = null;
-let worldRoutesPromise: Promise<WorldRoutesIndex> | null = null;
 
 export function loadWorldview(): Promise<Worldview> {
   if (!worldviewPromise) {
-    worldviewPromise = fetchJson<Worldview>('/assets/world/worldview.json').catch((error) => {
+    worldviewPromise = fetchJson<Worldview>('/api/world/worldview').catch((error) => {
       worldviewPromise = null;
       throw error;
     });
@@ -100,7 +98,7 @@ export function loadWorldview(): Promise<Worldview> {
 
 export function loadWorldAccess(): Promise<WorldAccess> {
   if (!worldAccessPromise) {
-    worldAccessPromise = fetchJson<WorldAccess>('/assets/world/access.json').catch((error) => {
+    worldAccessPromise = fetchJson<WorldAccess>('/api/world/access').catch((error) => {
       worldAccessPromise = null;
       throw error;
     });
@@ -108,12 +106,6 @@ export function loadWorldAccess(): Promise<WorldAccess> {
   return worldAccessPromise;
 }
 
-export function loadWorldRoutes(): Promise<WorldRoutesIndex> {
-  if (!worldRoutesPromise) {
-    worldRoutesPromise = fetchJson<WorldRoutesIndex>('/assets/world/routes.json').catch((error) => {
-      worldRoutesPromise = null;
-      throw error;
-    });
-  }
-  return worldRoutesPromise;
+export function loadWorldAccessPath(mapId: string): Promise<WorldAccessPathDetail> {
+  return fetchJson<WorldAccessPathDetail>(`/api/world/access/${encodeURIComponent(mapId)}`);
 }

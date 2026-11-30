@@ -12,6 +12,12 @@ import MarketSimulator from './encyclopedia/MarketSimulator';
 import WorldMap from './encyclopedia/WorldMap';
 import TransportMap from './encyclopedia/TransportMap';
 import References from './encyclopedia/References';
+import { CardCombos, EquipmentSets } from './encyclopedia/ComboCatalog';
+import {
+  AlchemyCalculator,
+  CookingCalculator,
+  ForgingCalculator
+} from './encyclopedia/RecipeCatalog';
 import type { InfoSection } from './Information';
 import { episodes } from '../data/episodes';
 import '../styles/Encyclopedia.css';
@@ -111,7 +117,7 @@ const sections: InfoSection[] = [
   },
   {
     id: 'references',
-    title: 'Referencias',
+    title: 'Calculadora de penalización',
     icon: '/icons/exp.png',
     category: 'Utilidades',
   },
@@ -136,44 +142,29 @@ const sections: InfoSection[] = [
 ];
 
 const PLACEHOLDERS: Record<string, { title: string; summary: string; references?: string[] }> = {
-  'card-combos': {
-    title: 'Combos de cartas',
-    summary: 'Catálogo de combos de cartas del servidor. Próximamente desde la base OzRo.',
-    references: [
-      'ozro-data: ozro_item_combo_groups / ozro_item_combo_sets / ozro_item_combo_members',
-      'rathena/docs/ozro-market/historia/brief-02/master_dataset.md',
-      'ozro-data/DATA.md · SCHEMA_DELTA.md',
-    ],
-  },
-  'equipment-sets': {
-    title: 'Sets de equipos',
-    summary: 'Bonos de sets de equipo. Vista pendiente de cablear a la DB.',
-    references: [
-      'rathena/docs/ozro-market/historia/brief-02/master_dataset.md',
-      'rathena/docs/.../08-ideas-backlog.md (sets custom)',
-      'ozro-data item combo / relationship tables',
-    ],
-  },
   enchants: {
     title: 'Enchants',
-    summary: 'Encantamientos de equipo. En preparación.',
+    summary:
+      'Simulador completo pendiente. Catálogo thin deferido: datos en ozro_enchantments* sin UI cableada todavía.',
     references: [
       'ozro-data: ozro_enchantments / enchant_targets / enchant_options / …',
       'rathena/docs/ozro-market/historia/brief-02/master_dataset.md',
-      'rathena/docs/.../13-mercado-npc-tasador.md',
+      'PENDING thin-catalog / full enchant simulator',
     ],
   },
   'socket-enchants': {
     title: 'Socket enchants',
-    summary: 'Encantamientos por socket. En preparación.',
+    summary:
+      'Catálogo thin deferido. Cobertura de socket/enchant en dataset aún sin vista en la enciclopedia.',
     references: [
       'ozro-data/README.md · DATA.md (socket / enchant coverage)',
-      'rathena/docs/ozro-market/historia/brief-02/master_dataset.md',
+      'PENDING thin-catalog deferred',
     ],
   },
   'hat-quests': {
     title: 'Quests de sombreros',
-    summary: 'Guía de quests de headgears. En preparación.',
+    summary:
+      'PENDING extractor: hace falta atribución quest→reward (headgear) en ozro-data antes de cablear la guía.',
     references: [
       'Pendiente de extractor / atribución quest→reward en ozro-data',
       'Database tab Quests + NPCs (enlaces cuando haya datos)',
@@ -181,36 +172,12 @@ const PLACEHOLDERS: Record<string, { title: string; summary: string; references?
   },
   'creation-quests': {
     title: 'Otras quests de creación',
-    summary: 'Quests de crafting / creación fuera de sombreros. En preparación.',
+    summary:
+      'PENDING extractor: quests de crafting/creación fuera de sombreros aún no están modeladas como catálogo propio.',
     references: [
       'ozro-data recipes / boxes / acquisition_outputs',
       'rathena/docs/.../recipes_variable_formulas.md',
-    ],
-  },
-  cooking: {
-    title: 'Calculadora de cocina',
-    summary: 'Utilidad de cocina (Chef). En preparación.',
-    references: [
-      'rathena/docs/.../08-ideas-backlog.md (Chef/cocina)',
-      'rathena/docs/.../recipes_variable_formulas.md',
-      'ozro_recipes (cooking rows en master_dataset)',
-    ],
-  },
-  alchemy: {
-    title: 'Calculadora de alquimia',
-    summary: 'Utilidad de alquimia. En preparación.',
-    references: [
-      'rathena/docs/.../09-estado-tecnico-y-estabilidad.md (CR_ALCHEMY)',
-      'ozro_recipes / skill costs',
-    ],
-  },
-  forging: {
-    title: 'Calculadora de forja',
-    summary: 'Utilidad de forja / blacksmith. En preparación.',
-    references: [
-      'rathena/docs/.../recipes_variable_formulas.md',
-      'rathena/docs/ozro-market/historia/brief-02/master_dataset.md (forge)',
-      'ozro_recipes',
+      'PENDING extractor',
     ],
   },
 };
@@ -285,10 +252,15 @@ const Encyclopedia = () => {
 
               {selectedSection === 'worldmap' && <WorldMap />}
               {selectedSection === 'transport' && <TransportMap />}
+              {selectedSection === 'card-combos' && <CardCombos />}
+              {selectedSection === 'equipment-sets' && <EquipmentSets />}
               {selectedSection === 'farming' && <FarmingCalculator />}
               {selectedSection === 'drops' && <DropCalculator />}
               {selectedSection === 'simulator' && <MarketSimulator />}
               {selectedSection === 'references' && <References />}
+              {selectedSection === 'cooking' && <CookingCalculator />}
+              {selectedSection === 'alchemy' && <AlchemyCalculator />}
+              {selectedSection === 'forging' && <ForgingCalculator />}
 
               {placeholder && (
                 <EncyclopediaPlaceholder

@@ -4,11 +4,13 @@ import { Link } from 'react-router-dom';
 import { fetchFarmingMap, type FarmingMap } from '../../api/farming';
 import {
   loadWorldAccess,
+  loadWorldAccessPath,
   loadWorldview,
   type World,
   type WorldAccess,
   type WorldAccessEntry,
   type WorldMapEntry,
+  type WorldRouteStep,
   type Worldview
 } from '../../api/worldData';
 import '../../styles/WorldMap.css';
@@ -47,6 +49,7 @@ const WorldMap = () => {
   const [access, setAccess] = useState<WorldAccess | null>(null);
   const [worldId, setWorldId] = useState('midgard');
   const [selectedMap, setSelectedMap] = useState<string | null>(null);
+  const [selectedPath, setSelectedPath] = useState<WorldRouteStep[]>([]);
   const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition | null>(null);
   const [search, setSearch] = useState('');
   const [farmingMap, setFarmingMap] = useState<FarmingMap | null>(null);
@@ -100,7 +103,10 @@ const WorldMap = () => {
     () => maps.find((map) => map.map === selectedMap) ?? null,
     [maps, selectedMap]
   );
-  const selectedAccess = selectedMap ? accessEntry(access, selectedMap) : null;
+  const selectedAccessBase = selectedMap ? accessEntry(access, selectedMap) : null;
+  const selectedAccess = selectedAccessBase
+    ? { ...selectedAccessBase, path: selectedPath.length ? selectedPath : selectedAccessBase.path }
+    : null;
   const unavailableWorlds = useMemo(
     () => (worldview?.worlds ?? []).filter((entry) => !entry.image),
     [worldview]
@@ -109,17 +115,21 @@ const WorldMap = () => {
   useEffect(() => {
     if (!selectedMap) {
       setFarmingMap(null);
+      setSelectedPath([]);
       return;
     }
 
     let cancelled = false;
     setDetailLoading(true);
-    fetchFarmingMap(selectedMap)
-      .then((data) => {
-        if (!cancelled) setFarmingMap(data);
-      })
-      .catch(() => {
-        if (!cancelled) setFarmingMap(null);
+    setSelectedPath([]);
+    Promise.all([
+      fetchFarmingMap(selectedMap).catch(() => null),
+      loadWorldAccessPath(selectedMap).catch(() => null)
+    ])
+      .then(([farming, pathDetail]) => {
+        if (cancelled) return;
+        setFarmingMap(farming);
+        setSelectedPath(pathDetail?.path ?? []);
       })
       .finally(() => {
         if (!cancelled) setDetailLoading(false);
@@ -184,9 +194,10 @@ const WorldMap = () => {
       <div className="world-intro">
         <h2>Mapa del mundo</h2>
         <p>
-          Accesibilidad calculada desde los 15 hubs con Kafra usando warps, teleports,
-          NPCs y airships. La profundidad es el número de transiciones desde el hub
-          más cercano; no incluye requisitos de quest.
+          Hitboxes y nombres desde ozro-data; accesibilidad desde los 15 hubs con
+          Kafra vía distancias del grafo (warps, teleports, NPCs y airships). La
+          profundidad es el número de saltos desde el hub más cercano; no incluye
+          requisitos de quest.
           {' '}
           <Link to="/encyclopedia?tab=farming">Ir a la calculadora de farmeo</Link>
         </p>

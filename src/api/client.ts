@@ -827,6 +827,114 @@ export interface ItemMetaResponse {
   jobs: string[];
 }
 
+export interface ComboMember {
+  itemId: number | null;
+  name: string | null;
+  nameAegis: string | null;
+  type: string | null;
+  index: number | null;
+}
+
+export interface ComboSetSummary {
+  setId: string;
+  groupId: string;
+  index: number | null;
+  memberCount: number | null;
+  members: ComboMember[];
+  scriptBody: string | null;
+  parsedEffects: unknown[];
+  parseStatus: string | null;
+  setCount: number | null;
+  sourceFile?: string | null;
+}
+
+export interface ComboGroupDetail {
+  groupId: string;
+  scriptBody: string | null;
+  parsedEffects: unknown[];
+  parseStatus: string | null;
+  setCount: number | null;
+  sourceFile: string | null;
+  sets: {
+    setId: string;
+    index: number | null;
+    memberCount: number | null;
+    members: ComboMember[];
+  }[];
+}
+
+export type ComboDetail = ComboSetSummary | ComboGroupDetail;
+
+export interface ComboSearchParams {
+  q?: string;
+  kind?: 'card' | 'equipment';
+  page?: number;
+  limit?: number;
+}
+
+export interface ComboMetaResponse {
+  kinds: { card: number; equipment: number };
+  groupCount: number;
+}
+
+export interface RecipeMaterial {
+  itemId: number | null;
+  name: string | null;
+  nameAegis: string | null;
+  amount: number;
+  role: string | null;
+  index: number | null;
+}
+
+export interface RecipeSummary {
+  recipeId: string;
+  produceId: number | null;
+  family: string | null;
+  itemLv: number | null;
+  resultItemId: number | null;
+  resultName: string | null;
+  resultAegisName: string | null;
+  resultAmount: number;
+  requireSkillId: number | null;
+  requireSkillName: string | null;
+  requireSkillLv: number | null;
+  zenyCost: number | null;
+  zenyStatus: string | null;
+  successStatus: string | null;
+  successChance: number | null;
+  successChancePercent: number | null;
+  successChanceUnit: string | null;
+  successNote: string | null;
+  materialCount: number | null;
+  materials?: RecipeMaterial[];
+}
+
+export interface RecipeDetail extends RecipeSummary {
+  materials: RecipeMaterial[];
+  zenyNote: string | null;
+  failResultItemId: number | null;
+  failStatus: string | null;
+  sourceKind: string | null;
+  sourceFile: string | null;
+}
+
+export interface RecipeSearchParams {
+  q?: string;
+  family?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface RecipeMetaResponse {
+  families: Record<string, number>;
+  knownFamilies: string[];
+  uiTabs: {
+    cooking: string[];
+    alchemy: string[];
+    forging: string[];
+  };
+}
+
 export interface BoxGroupItem {
   rewardId: string;
   id: number;
@@ -929,5 +1037,21 @@ export const apiClient = {
 
   getMap: (id: string) => apiFetch<MapDetail>(`/maps/${encodeURIComponent(id)}`),
 
-  getMapMeta: () => apiFetch<MapMetaResponse>('/maps/meta')
+  getMapMeta: () => apiFetch<MapMetaResponse>('/maps/meta'),
+
+  searchCombos: (params: ComboSearchParams) =>
+    apiFetch<PaginatedResponse<ComboSetSummary>>(`/combos${buildQuery(params)}`),
+
+  getCombo: (id: string) =>
+    apiFetch<ComboDetail>(`/combos/${encodeURIComponent(id)}`),
+
+  getComboMeta: () => apiFetch<ComboMetaResponse>('/combos/meta'),
+
+  searchRecipes: (params: RecipeSearchParams) =>
+    apiFetch<PaginatedResponse<RecipeSummary>>(`/recipes${buildQuery(params)}`),
+
+  getRecipe: (id: string) =>
+    apiFetch<RecipeDetail>(`/recipes/${encodeURIComponent(id)}`),
+
+  getRecipeMeta: () => apiFetch<RecipeMetaResponse>('/recipes/meta')
 };

@@ -1,6 +1,3 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import { query } from '../../services/mariadb.js';
 import {
     T,
@@ -15,11 +12,12 @@ import {
 } from './gameDb.js';
 import { bestItemValue, initializeItemValues } from './itemValue.js';
 import { getItemDisplayName } from './itemInfo.js';
+import {
+    loadLevelPenaltyFromDb,
+    penaltyRate as lookupPenaltyRate
+} from './levelPenalty.js';
+import { getWorldAccess, getWorldviewMapNames } from './worldviewQuery.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ASSETS_DIR = path.resolve(__dirname, '../../../assets');
-const WORLDVIEW_PATH = path.join(ASSETS_DIR, 'world/worldview.json');
-const WORLD_ACCESS_PATH = path.join(ASSETS_DIR, 'world/access.json');
 const MIN_MZW = 10;
 const INSTANCE_MAP_RE = /^(?:\d+@|@)|_i$/i;
 const EVENT_MAP_RE = /^(?:evt|event|quiz|que_|job_)/i;
@@ -32,15 +30,6 @@ let mapByName = new Map();
 let penaltyData = null;
 let accessData = null;
 
-function readJson(filePath) {
-    try {
-        return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    } catch (error) {
-        console.warn(`No se pudo leer ${filePath}: ${error.message}`);
-        return null;
-    }
-}
-
 function rowTier(row) {
     const isMvp = Boolean(row.is_mvp) || Number(row.mvp_exp_effective || row.mvp_exp_base || 0) > 0;
     const isBoss = String(row.mob_class || '').toLowerCase() === 'boss';
@@ -50,50 +39,7 @@ function rowTier(row) {
 }
 
 function penaltyRate(type, levelDifference) {
-    const rates = penaltyData?.penalties?.[type]?.rates;
-    if (!Array.isArray(rates) || rates.length === 0) return 100;
-    const minDiff = Number(penaltyData.minDiff) || 0;
-    const index = Math.max(0, Math.min(rates.length - 1, levelDifference - minDiff));
-    return Number(rates[index]) || 100;
-}
-
-async function loadLevelPenaltyFromDb() {
-    try {
-        const rows = await query(
-            `SELECT type, difference, rate FROM \`${T.LEVEL_PENALTY}\` ORDER BY type, difference`
-        );
-        const byType = new Map();
-        for (const row of rows) {
-            const t = String(row.type || '').toLowerCase();
-            if (!byType.has(t)) byType.set(t, []);
-            byType.get(t).push({ difference: Number(row.difference), rate: Number(row.rate) });
-        }
-        const build = (key) => {
-            const list = byType.get(key) || [];
-            if (!list.length) return null;
-            const minDiff = Math.min(...list.map((x) => x.difference));
-            const maxDiff = Math.max(...list.map((x) => x.difference));
-            const rates = [];
-            for (let d = minDiff; d <= maxDiff; d++) {
-                const hit = list.find((x) => x.difference === d);
-                rates.push(hit ? hit.rate : 100);
-            }
-            return { rates, minDiff };
-        };
-        const drop = build('drop') || build('Drop');
-        const exp = build('exp') || build('Exp');
-        if (!drop && !exp) return null;
-        return {
-            minDiff: drop?.minDiff ?? exp?.minDiff ?? 0,
-            penalties: {
-                drop: drop || { rates: [100], minDiff: 0 },
-                exp: exp || { rates: [100], minDiff: 0 }
-            }
-        };
-    } catch (error) {
-        console.warn(`No se pudo leer ${T.LEVEL_PENALTY}: ${error.message}`);
-        return null;
-    }
+    return lookupPenaltyRate(penaltyData, type, levelDifference);
 }
 
 function mapAccess(map) {
@@ -341,13 +287,18 @@ export async function initializeFarmingIndex() {
     await initializeItemValues();
 
     penaltyData = await loadLevelPenaltyFromDb();
-    accessData = readJson(WORLD_ACCESS_PATH);
+    try {
+        accessData = await getWorldAccess();
+    } catch (error) {
+        console.warn(`No se pudo cargar acceso mundial desde DB: ${error.message}`);
+        accessData = null;
+    }
 
-    const worldview = readJson(WORLDVIEW_PATH);
-    for (const world of worldview?.worlds || []) {
-        for (const map of world.maps || []) {
-            mapByName.set(map.map, map.name || map.map);
-        }
+    try {
+        mapByName = await getWorldviewMapNames();
+    } catch (error) {
+        console.warn(`No se pudo cargar nombres worldview desde DB: ${error.message}`);
+        mapByName = new Map();
     }
 
     const [mobRows, itemRows, dropRows] = await Promise.all([

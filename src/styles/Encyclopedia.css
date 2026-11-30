@@ -481,7 +481,8 @@
 
 .encyclopedia-main > .info-content,
 .encyclopedia-main .custom-npcs,
-.encyclopedia-main .custom-quests {
+.encyclopedia-main .custom-quests,
+.encyclopedia-main .encyclopedia-catalog {
   max-width: none;
   background: url('/bg2.webp');
   background-size: cover;
@@ -490,6 +491,225 @@
   border-radius: 1rem;
   padding: 2rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.encyclopedia-catalog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.25rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.encyclopedia-catalog-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: min(280px, 100%);
+}
+
+.encyclopedia-catalog-search span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #666;
+}
+
+.encyclopedia-catalog-search input {
+  border: 1px solid #d8dbde;
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.95rem;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.encyclopedia-catalog-meta {
+  margin: 0;
+  color: #777;
+  font-size: 0.85rem;
+}
+
+.encyclopedia-catalog-error,
+.encyclopedia-catalog-empty {
+  color: #8a4b44;
+  background: rgba(255, 244, 242, 0.9);
+  border: 1px solid #ffd0c9;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.encyclopedia-catalog-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.9fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.encyclopedia-catalog-table tbody tr {
+  cursor: pointer;
+}
+
+.encyclopedia-catalog-table tbody tr.is-active {
+  background: rgba(255, 244, 230, 0.95);
+}
+
+.encyclopedia-catalog-detail {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.encyclopedia-catalog-detail h3 {
+  margin: 0 0 0.35rem;
+  color: #333;
+}
+
+.encyclopedia-catalog-detail h4 {
+  margin: 0.85rem 0 0.35rem;
+  color: #8a6d3b;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.encyclopedia-catalog-detail ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.encyclopedia-catalog-detail li {
+  color: #555;
+  line-height: 1.45;
+  margin-bottom: 0.2rem;
+}
+
+.encyclopedia-catalog-muted {
+  color: #888;
+  font-size: 0.82rem;
+}
+
+.encyclopedia-script-cell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  color: #555;
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.encyclopedia-script-block {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  background: #f7f7f8;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #444;
+}
+
+.encyclopedia-tag {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: #f3ead7;
+  color: #8a6d3b;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.encyclopedia-catalog-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.encyclopedia-catalog-pagination button {
+  border: 1px solid #d8dbde;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 8px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.encyclopedia-catalog-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.encyclopedia-family-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+}
+
+.encyclopedia-formula-panel {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: rgba(255, 250, 242, 0.95);
+  border: 1px solid #ead9b5;
+}
+
+.encyclopedia-formula-panel h4 {
+  margin-top: 0;
+}
+
+.encyclopedia-formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.55rem;
+  margin: 0.65rem 0;
+}
+
+.encyclopedia-formula-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  color: #666;
+  font-weight: 600;
+}
+
+.encyclopedia-formula-field input,
+.encyclopedia-formula-field select {
+  border: 1px solid #d8dbde;
+  border-radius: 6px;
+  padding: 0.3rem 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+  background: #fff;
+}
+
+.encyclopedia-formula-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: #555;
+  font-weight: 500;
+}
+
+.encyclopedia-formula-result {
+  margin-top: 0.35rem;
+}
+
+.encyclopedia-formula-result p {
+  margin: 0.25rem 0;
+  color: #444;
+}
+
+@media (max-width: 900px) {
+  .encyclopedia-catalog-layout {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Custom NPC sections */

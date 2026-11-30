@@ -1,13 +1,15 @@
 export interface LevelPenaltyData {
   schemaVersion: number;
-  generatedAt: string;
   source: string[];
   maxLevel: number;
   minDiff: number;
   maxDiff: number;
+  fill_rule?: string;
   penalties: {
     drop: { rates: number[] };
     exp: { rates: number[] };
+    mvp_exp?: { rates: number[] };
+    mvp_drop?: { rates: number[] };
   };
 }
 
@@ -15,7 +17,7 @@ let penaltyPromise: Promise<LevelPenaltyData> | null = null;
 
 export function loadLevelPenalty(): Promise<LevelPenaltyData> {
   if (!penaltyPromise) {
-    penaltyPromise = fetch('/assets/farming/levelPenalty.json')
+    penaltyPromise = fetch('/api/penalty')
       .then((response) => {
         if (!response.ok) {
           throw new Error(`No se pudo cargar la penalización (${response.status})`);
@@ -32,7 +34,7 @@ export function loadLevelPenalty(): Promise<LevelPenaltyData> {
 
 export function penaltyRate(
   data: LevelPenaltyData | null,
-  type: 'drop' | 'exp',
+  type: 'drop' | 'exp' | 'mvp_exp' | 'mvp_drop',
   levelDifference: number
 ): number {
   if (!data) return 100;

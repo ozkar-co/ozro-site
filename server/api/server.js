@@ -12,8 +12,12 @@ import skillsRouter from './routes/skills.js';
 import npcsRouter from './routes/npcs.js';
 import questsRouter from './routes/quests.js';
 import mapsRouter from './routes/maps.js';
+import worldRouter from './routes/world.js';
 import farmingRouter from './routes/farming.js';
 import marketRouter from './routes/market.js';
+import penaltyRouter from './routes/penalty.js';
+import combosRouter from './routes/combos.js';
+import recipesRouter from './routes/recipes.js';
 import { BANK_VAULT_KEY, bankVaultValueSql, T, excludeInternalAccountsSql, isMobDataAvailable, statsPlayerAccountSql, statsPlayerAccountWhereClause } from './services/gameDb.js';
 import { getCardCatalogIndex } from './services/cardCatalog.js';
 
@@ -55,8 +59,12 @@ api.use('/skills', skillsRouter);
 api.use('/npcs', npcsRouter);
 api.use('/quests', questsRouter);
 api.use('/maps', mapsRouter);
+api.use('/world', worldRouter);
 api.use('/farming', farmingRouter);
 api.use('/market', marketRouter);
+api.use('/penalty', penaltyRouter);
+api.use('/combos', combosRouter);
+api.use('/recipes', recipesRouter);
 
 app.use('/api', api);
 
