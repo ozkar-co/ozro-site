@@ -357,14 +357,18 @@ const WorldMap = () => {
                 </>
               )}
 
-              <div className="world-subtitle">Farmeo</div>
-              {detailLoading && <p className="world-note">Calculando MZW...</p>}
+              <div className="world-subtitle">Farmeo (venta NPC)</div>
+              {detailLoading && <p className="world-note">Calculando zeny/hora…</p>}
               {!detailLoading && farmingMap && (
                 <>
                   <div className="world-detail-metrics">
                     <div>
-                      <span>MZW ponderado</span>
-                      <strong>{formatZeny(farmingMap.weightedMzw)}</strong>
+                      <span>Zeny/hora</span>
+                      <strong>{formatZeny(farmingMap.zenyPerHour ?? farmingMap.weightedMzw)}</strong>
+                    </div>
+                    <div>
+                      <span>Dificultad</span>
+                      <strong>{farmingMap.farmDifficultyTier || '—'}</strong>
                     </div>
                     <div>
                       <span>Mobs</span>
@@ -377,7 +381,7 @@ const WorldMap = () => {
                         <span>{mob.name}</span>
                         <span>Nv. {mob.level}</span>
                         <span>{numberFormat.format(mob.amount)}</span>
-                        <span>{formatZeny(mob.mzw)}</span>
+                        <span>{formatZeny(mob.zenyPerKill ?? mob.mzw)}</span>
                       </div>
                     ))}
                   </div>

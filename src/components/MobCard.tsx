@@ -612,22 +612,34 @@ const MobCard: React.FC<MobCardProps> = ({ result, compact = false }) => {
               onClick={toggleFarming}
               aria-expanded={farmingOpen}
             >
-              {farmingOpen ? 'Ocultar MZW' : 'Calcular MZW'}
+              {farmingOpen ? 'Ocultar farmeo' : 'Calcular farmeo NPC'}
             </button>
             {farmingOpen && (
               <>
-                {farmingLoading && <div className="mob-farm-note">Calculando MZW...</div>}
+                {farmingLoading && <div className="mob-farm-note">Calculando farmeo…</div>}
                 {farmingError && <div className="mob-farm-note is-error">{farmingError}</div>}
                 {farming && (
                   <div className="mob-farm-result">
                     <div className="mob-farm-metrics">
                       <div>
-                        <span>MZW</span>
-                        <strong>{Math.round(farming.mzw).toLocaleString('es')} z</strong>
+                        <span>Zeny/kill</span>
+                        <strong>
+                          {Math.round(farming.zenyPerKill ?? farming.mzw).toLocaleString('es')} z
+                        </strong>
                       </div>
                       <div>
-                        <span>Zeny/HP</span>
-                        <strong>{farming.zenyPerHp.toFixed(3)}</strong>
+                        <span>Zeny/hora</span>
+                        <strong>
+                          {farming.zenyPerHour != null
+                            ? `${Math.round(farming.zenyPerHour).toLocaleString('es')} z`
+                            : '—'}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>Amenaza</span>
+                        <strong>
+                          {farming.combatThreat != null ? farming.combatThreat.toFixed(1) : '—'}
+                        </strong>
                       </div>
                       <div>
                         <span>Drops</span>
@@ -635,7 +647,7 @@ const MobCard: React.FC<MobCardProps> = ({ result, compact = false }) => {
                       </div>
                     </div>
                     <div className="mob-farm-note">
-                      Valor NPC bruto, sin penalización por nivel. Los drops MVP se muestran separados.
+                      Solo venta NPC (sin Garrett/mercado). Drops MVP aparte.
                     </div>
                     <div className="mob-farm-drops">
                       {farming.drops.map((drop, index) => (

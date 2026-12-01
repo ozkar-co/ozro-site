@@ -1,3 +1,8 @@
+/**
+ * Farming calculator index — NPC-sell zeny only.
+ * Uses ozro_acq_mobs / ozro_acq_maps for kills/hour + difficulty;
+ * zeny/kill and zeny/hour are computed downstream (sell_effective × chance × kph).
+ */
 import { query } from '../../services/mariadb.js';
 import {
     T,
@@ -7,20 +12,18 @@ import {
     parseBool,
     parseIntParam,
     parsePagination,
-    parseJsonColumn,
     chanceToPercent
 } from './gameDb.js';
-import { bestItemValue, initializeItemValues } from './itemValue.js';
+import { npcValue } from './itemValue.js';
 import { getItemDisplayName } from './itemInfo.js';
 import {
     loadLevelPenaltyFromDb,
     penaltyRate as lookupPenaltyRate
 } from './levelPenalty.js';
-import { getWorldAccess, getWorldviewMapNames } from './worldviewQuery.js';
+import { getWorldviewMapNames } from './worldviewQuery.js';
 
-const MIN_MZW = 10;
-const INSTANCE_MAP_RE = /^(?:\d+@|@)|_i$/i;
-const EVENT_MAP_RE = /^(?:evt|event|quiz|que_|job_)/i;
+const FARM_SPAWN_TYPES = ['permanent'];
+const FARM_PACK_MIN_AMOUNT = 5;
 
 let ready = false;
 let mobs = [];
@@ -28,46 +31,46 @@ let mobById = new Map();
 let maps = [];
 let mapByName = new Map();
 let penaltyData = null;
-let accessData = null;
 
-function rowTier(row) {
-    const isMvp = Boolean(row.is_mvp) || Number(row.mvp_exp_effective || row.mvp_exp_base || 0) > 0;
-    const isBoss = String(row.mob_class || '').toLowerCase() === 'boss';
-    if (isMvp) return 'mvp';
-    if (isBoss) return 'boss';
-    return 'normal';
+function num(value, fallback = 0) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
 }
 
 function penaltyRate(type, levelDifference) {
     return lookupPenaltyRate(penaltyData, type, levelDifference);
 }
 
-function mapAccess(map) {
-    const access = accessData?.maps?.[map];
-    if (!access) return { accessDepth: null, accessLabel: 'NPC/Quest' };
-    return {
-        accessDepth: access.depth,
-        accessLabel: access.label === 'Sin ruta' ? 'NPC/Quest' : (access.label || 'NPC/Quest')
-    };
+function mapNameFor(mapId) {
+    return mapByName.get(mapId) || mapId;
 }
 
-function isEventOrInstanceMap(map) {
-    return INSTANCE_MAP_RE.test(map) || EVENT_MAP_RE.test(map);
+function accessLabel(hops, reachable, questGated) {
+    if (!reachable) return questGated ? 'Quest/gated' : 'Sin ruta';
+    if (hops == null) return '—';
+    if (hops === 0) return 'Hub';
+    if (hops === 1) return 'Acceso directo';
+    if (hops === 2) return '2 saltos';
+    if (hops === 3) return '3 saltos';
+    return `${hops} saltos`;
 }
 
-function mapNameFor(map) {
-    return mapByName.get(map) || map;
-}
-
-function buildDropFromOzro(dropRow, item) {
+function buildDrop(dropRow, item) {
     if (!item) return null;
-    const { value, source } = bestItemValue(item);
-    if (value <= 0) return null;
+    const sell = npcValue({
+        id: item.item_id,
+        sell_effective: item.sell_effective,
+        price_sell: item.sell_effective ?? item.sell_base,
+        buy_effective: item.buy_effective,
+        price_buy: item.buy_effective ?? item.buy_base,
+        trade_nosell: 0
+    });
+    if (sell <= 0) return null;
 
-    const adjustedRate = Number(dropRow.chance_effective) || 0;
+    const adjustedRate = num(dropRow.chance_effective);
     if (adjustedRate <= 0) return null;
 
-    const expected = (adjustedRate / 10000) * value;
+    const expected = (adjustedRate / 10000) * sell;
     if (expected <= 0) return null;
 
     const dropType = String(dropRow.drop_category || 'normal').toLowerCase().includes('mvp')
@@ -75,13 +78,13 @@ function buildDropFromOzro(dropRow, item) {
         : 'normal';
 
     return {
-        id: Number(item.item_id ?? item.id),
-        name: getItemDisplayName(item.item_id ?? item.id) ?? item.name ?? item.name_english,
-        nameAegis: item.aegis_name ?? item.name_aegis,
+        id: Number(item.item_id),
+        name: getItemDisplayName(item.item_id) ?? item.name ?? item.aegis_name,
+        nameAegis: item.aegis_name || null,
         type: dropType,
         chancePercent: chanceToPercent(adjustedRate, dropRow.rate_unit),
-        sell: value,
-        valueSource: source,
+        sell,
+        valueSource: 'npc',
         expected,
         expectedBase: expected
     };
@@ -91,8 +94,15 @@ function decorateMob(mob, level, applyPenalty) {
     if (!applyPenalty || !level || !Number.isFinite(level)) {
         return {
             ...mob,
-            mzw: mob.mzwBase,
-            zenyPerHp: mob.zenyPerHpBase,
+            zenyPerKill: mob.zenyPerKillBase,
+            zenyPerHour: mob.zenyPerHourBase,
+            // aliases for older consumers
+            mzw: mob.zenyPerKillBase,
+            mzwBase: mob.zenyPerKillBase,
+            mzwNormal: mob.zenyPerKillNormal,
+            mzwMvp: mob.zenyPerKillMvp,
+            zenyPerHp: mob.hp > 0 ? mob.zenyPerKillBase / mob.hp : 0,
+            zenyPerHpBase: mob.hp > 0 ? mob.zenyPerKillBase / mob.hp : 0,
             penaltyRate: 100,
             drops: mob.drops.map((drop) => ({ ...drop, expected: drop.expectedBase }))
         };
@@ -100,11 +110,18 @@ function decorateMob(mob, level, applyPenalty) {
 
     const rate = mob.fixedDrop ? 100 : penaltyRate('drop', mob.level - level);
     const factor = rate / 100;
-    const mzw = mob.mzwNormal * factor + mob.mzwMvp;
+    const zenyPerKill = mob.zenyPerKillNormal * factor + mob.zenyPerKillMvp;
+    const zenyPerHour = mob.killsPerHour != null ? zenyPerKill * mob.killsPerHour : null;
     return {
         ...mob,
-        mzw,
-        zenyPerHp: mob.hp > 0 ? mzw / mob.hp : 0,
+        zenyPerKill,
+        zenyPerHour,
+        mzw: zenyPerKill,
+        mzwBase: mob.zenyPerKillBase,
+        mzwNormal: mob.zenyPerKillNormal,
+        mzwMvp: mob.zenyPerKillMvp,
+        zenyPerHp: mob.hp > 0 ? zenyPerKill / mob.hp : 0,
+        zenyPerHpBase: mob.hp > 0 ? mob.zenyPerKillBase / mob.hp : 0,
         penaltyRate: rate,
         drops: mob.drops.map((drop) => ({
             ...drop,
@@ -113,160 +130,19 @@ function decorateMob(mob, level, applyPenalty) {
     };
 }
 
-function buildMob(row, dropsForMob, itemById, spawnsByMob) {
-    const tier = rowTier(row);
-    let drops = [];
-    for (const dropRow of dropsForMob || []) {
-        const item = itemById.get(Number(dropRow.item_id));
-        const drop = buildDropFromOzro(dropRow, item);
-        if (drop) drops.push(drop);
-    }
-
-    drops = drops.filter((drop) => drop.expected > 0);
-    drops.sort((a, b) => b.expected - a.expected);
-
-    const mzwNormal = drops
-        .filter((drop) => drop.type === 'normal')
-        .reduce((sum, drop) => sum + drop.expected, 0);
-    const mzwMvp = drops
-        .filter((drop) => drop.type === 'mvp')
-        .reduce((sum, drop) => sum + drop.expected, 0);
-    const mzw = mzwNormal + mzwMvp;
-
-    if (mzw < MIN_MZW) return null;
-
-    const hp = Number(row.hp_effective) || 0;
-    const modes = parseJsonColumn(row.modes_effective, null)
-        || parseJsonColumn(row.modes, {})
-        || {};
-    const fixedDrop = Boolean(
-        modes.FixedItemDrop || modes.fixeditemdrop || modes.Mvp || modes.mvp
-    );
-
-    const spawnMaps = (spawnsByMob.get(Number(row.mob_id)) || [])
-        .filter((spawn) => !isEventOrInstanceMap(spawn.map))
-        .map((spawn) => {
-            const access = mapAccess(spawn.map);
-            return {
-                ...spawn,
-                ...access,
-                accessLabel: spawn.instance ? 'Instancia' : access.accessLabel,
-                accessDepth: spawn.instance ? null : access.accessDepth
-            };
-        });
-    const bestWorldSpawn = spawnMaps
-        .filter((spawn) => !spawn.instance && spawn.accessDepth !== null)
-        .sort((a, b) => a.accessDepth - b.accessDepth)[0];
-    const instanceOnly = spawnMaps.length > 0 && spawnMaps.every((spawn) => spawn.instance);
-
-    return {
-        id: Number(row.mob_id),
-        name: row.name,
-        nameAegis: row.aegis_name,
-        level: Number(row.level) || 0,
-        hp,
-        baseExp: Number(row.base_exp_effective ?? row.base_exp_base) || 0,
-        jobExp: Number(row.job_exp_effective ?? row.job_exp_base) || 0,
-        mvpExp: Number(row.mvp_exp_effective ?? row.mvp_exp_base) || 0,
-        class: row.mob_class || null,
-        isMvp: tier === 'mvp',
-        isBoss: tier === 'boss',
-        fixedDrop,
-        mzwBase: mzw,
-        mzwNormal,
-        mzwMvp,
-        zenyPerHpBase: hp > 0 ? mzw / hp : 0,
-        dropCount: drops.length,
-        drops,
-        spawnMaps,
-        spawnMapCount: spawnMaps.length,
-        spawnAmount: spawnMaps.reduce((sum, spawn) => sum + spawn.amount, 0),
-        hasWorldSpawn: spawnMaps.some((spawn) => !spawn.instance),
-        accessDepth: bestWorldSpawn?.accessDepth ?? null,
-        accessLabel: bestWorldSpawn?.accessLabel ?? (instanceOnly ? 'Instancia' : 'NPC/Quest')
-    };
-}
-
-function buildMaps(spawnRows, mobById) {
-    const byMap = new Map();
-
-    for (const row of spawnRows) {
-        if (Number(row.instance) === 1 || isEventOrInstanceMap(row.map)) continue;
-        const mob = mobById.get(Number(row.mob_id));
-        if (!mob) continue;
-
-        let entry = byMap.get(row.map);
-        if (!entry) {
-            entry = {
-                map: row.map,
-                mapName: mapNameFor(row.map),
-                ...mapAccess(row.map),
-                totalAmount: 0,
-                minRespawnMs: null,
-                maxRespawnMs: null,
-                mobs: []
-            };
-            byMap.set(row.map, entry);
-        }
-
-        const amount = Number(row.amount) || 0;
-        const points = Number(row.points) || 0;
-        entry.totalAmount += amount;
-        entry.mobs.push({
-            id: mob.id,
-            name: mob.name,
-            nameAegis: mob.nameAegis,
-            level: mob.level,
-            amount,
-            points,
-            isMvp: mob.isMvp,
-            isBoss: mob.isBoss
-        });
-
-        const minDelay = Number(row.minDelay);
-        const maxDelay = Number(row.maxDelay);
-        if (Number.isFinite(minDelay) && minDelay > 0) {
-            entry.minRespawnMs = entry.minRespawnMs === null
-                ? minDelay
-                : Math.min(entry.minRespawnMs, minDelay);
-        }
-        if (Number.isFinite(maxDelay) && maxDelay > 0) {
-            entry.maxRespawnMs = entry.maxRespawnMs === null
-                ? maxDelay
-                : Math.max(entry.maxRespawnMs, maxDelay);
+function bestAccessFromSpawns(spawnMaps) {
+    let best = null;
+    for (const spawn of spawnMaps) {
+        if (spawn.accessHops == null && !spawn.accessReachable) continue;
+        if (
+            !best
+            || (spawn.accessHops != null
+                && (best.accessHops == null || spawn.accessHops < best.accessHops))
+        ) {
+            best = spawn;
         }
     }
-
-    return [...byMap.values()].map((entry) => {
-        const mobsInMap = entry.mobs
-            .map((ref) => {
-                const mob = mobById.get(ref.id);
-                return {
-                    ...ref,
-                    mzwBase: mob.mzwBase,
-                    zenyPerHpBase: mob.zenyPerHpBase,
-                    mzw: mob.mzwBase,
-                    zenyPerHp: mob.zenyPerHpBase
-                };
-            })
-            .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'es'));
-
-        const totalMobs = mobsInMap.reduce((sum, mob) => sum + mob.amount, 0);
-        return {
-            ...entry,
-            mobs: mobsInMap,
-            mobCount: mobsInMap.length,
-            minMobLevel: Math.min(...mobsInMap.map((mob) => mob.level)),
-            maxMobLevel: Math.max(...mobsInMap.map((mob) => mob.level)),
-            weightedMzw: totalMobs > 0
-                ? mobsInMap.reduce((sum, mob) => sum + mob.mzw * mob.amount, 0) / totalMobs
-                : 0,
-            weightedZenyPerHp: totalMobs > 0
-                ? mobsInMap.reduce((sum, mob) => sum + mob.zenyPerHp * mob.amount, 0) / totalMobs
-                : 0,
-            maxMzw: mobsInMap.length > 0 ? Math.max(...mobsInMap.map((mob) => mob.mzw)) : 0
-        };
-    });
+    return best;
 }
 
 export function isFarmingReady() {
@@ -284,25 +160,47 @@ export async function initializeFarmingIndex() {
         return false;
     }
 
-    await initializeItemValues();
-
     penaltyData = await loadLevelPenaltyFromDb();
-    try {
-        accessData = await getWorldAccess();
-    } catch (error) {
-        console.warn(`No se pudo cargar acceso mundial desde DB: ${error.message}`);
-        accessData = null;
-    }
 
     try {
         mapByName = await getWorldviewMapNames();
     } catch (error) {
-        console.warn(`No se pudo cargar nombres worldview desde DB: ${error.message}`);
+        console.warn(`No se pudo cargar nombres worldview: ${error.message}`);
         mapByName = new Map();
     }
 
-    const [mobRows, itemRows, dropRows] = await Promise.all([
-        query(`SELECT m.* FROM \`${T.MOBS}\` m`),
+    // Prefer map display names from ozro_maps when worldview misses them.
+    try {
+        const mapNameRows = await query(
+            `SELECT map_id, display_name FROM \`${T.MAPS}\`
+             WHERE display_name IS NOT NULL AND display_name != ''`
+        );
+        for (const row of mapNameRows) {
+            if (!mapByName.has(row.map_id)) mapByName.set(row.map_id, row.display_name);
+        }
+    } catch {
+        // optional
+    }
+
+    const hasAcq = await query(
+        `SELECT COUNT(*) AS c FROM information_schema.tables
+         WHERE table_schema = DATABASE() AND table_name = ?`,
+        [T.ACQ_MOBS]
+    ).then((rows) => Number(rows[0]?.c) > 0).catch(() => false);
+
+    if (!hasAcq) {
+        console.warn(`Falta ${T.ACQ_MOBS}: corre pipeline.py analyze acquisition && sync`);
+        return false;
+    }
+
+    const [mobRows, acqMobRows, itemRows, dropRows, acqMapRows] = await Promise.all([
+        query(
+            `SELECT m.mob_id, m.aegis_name, m.name, m.level, m.hp_effective, m.hp_status,
+                    m.base_exp_effective, m.job_exp_effective, m.mvp_exp_effective,
+                    m.mob_class, m.is_mvp, m.modes_effective
+             FROM \`${T.MOBS}\` m`
+        ),
+        query(`SELECT * FROM \`${T.ACQ_MOBS}\``),
         query(
             `SELECT i.item_id, i.aegis_name, i.name, i.type,
                     i.buy_effective, i.sell_effective, i.buy_base, i.sell_base
@@ -312,23 +210,13 @@ export async function initializeFarmingIndex() {
             `SELECT d.mob_id, d.item_id, d.drop_category, d.chance_effective, d.rate_unit
              FROM \`${T.MOB_DROPS}\` d
              WHERE d.is_map_bonus = 0`
-        )
+        ),
+        query(`SELECT * FROM \`${T.ACQ_MAPS}\``)
     ]);
 
-    const itemById = new Map(
-        itemRows.map((item) => [
-            Number(item.item_id),
-            {
-                ...item,
-                id: item.item_id,
-                name_aegis: item.aegis_name,
-                name_english: item.name,
-                price_buy: item.buy_effective ?? item.buy_base,
-                price_sell: item.sell_effective ?? item.sell_base,
-                trade_nosell: 0
-            }
-        ])
-    );
+    const acqMobById = new Map(acqMobRows.map((row) => [Number(row.mob_id), row]));
+    const acqMapById = new Map(acqMapRows.map((row) => [row.map_id, row]));
+    const itemById = new Map(itemRows.map((item) => [Number(item.item_id), item]));
     const dropsByMob = new Map();
     for (const drop of dropRows) {
         const mobId = Number(drop.mob_id);
@@ -337,242 +225,496 @@ export async function initializeFarmingIndex() {
     }
 
     const spawnsByMob = new Map();
-    let spawnRows = [];
+    const spawnRows = [];
 
     if (isSpawnDataAvailable()) {
-        spawnRows = await query(
+        const rows = await query(
             `SELECT s.mob_id, s.map_id AS map,
                     SUM(COALESCE(s.amount, 0)) AS amount,
                     COUNT(*) AS points,
                     MIN(s.respawn_min) AS minDelay,
                     MAX(COALESCE(s.respawn_max, s.respawn_min)) AS maxDelay,
-                    MAX(COALESCE(s.boss_flag, 0)) AS boss,
-                    MAX(CASE WHEN s.spawn_type = 'instance' OR mp.is_instance = 1 THEN 1 ELSE 0 END) AS instance
+                    MAX(COALESCE(s.boss_flag, 0)) AS boss
              FROM \`${T.SPAWNS}\` s
              LEFT JOIN \`${T.MAPS}\` mp ON mp.map_id = s.map_id
              WHERE s.map_id IS NOT NULL
-               AND s.spawn_type IN ('permanent', 'scripted', 'instance', 'event')
+               AND s.spawn_type IN (${FARM_SPAWN_TYPES.map(() => '?').join(', ')})
+               AND COALESCE(mp.is_instance, 0) = 0
              GROUP BY s.mob_id, s.map_id
-             ORDER BY s.mob_id ASC, s.map_id ASC`
+             ORDER BY s.mob_id ASC, s.map_id ASC`,
+            FARM_SPAWN_TYPES
         );
 
-        for (const row of spawnRows) {
+        for (const row of rows) {
             const mobId = Number(row.mob_id);
-            if (!spawnsByMob.has(mobId)) spawnsByMob.set(mobId, []);
-            spawnsByMob.get(mobId).push({
+            const acqMap = acqMapById.get(row.map);
+            const hops = acqMap?.access_hops != null ? Number(acqMap.access_hops) : null;
+            const reachable = acqMap ? Boolean(acqMap.access_reachable) : false;
+            const questGated = acqMap ? Boolean(acqMap.quest_gated) : false;
+            const spawn = {
                 map: row.map,
-                amount: Number(row.amount) || 0,
-                points: Number(row.points) || 0,
+                mapName: mapNameFor(row.map),
+                amount: num(row.amount),
+                points: num(row.points),
                 boss: Boolean(row.boss),
-                instance: Boolean(row.instance),
-                respawnMs: row.minDelay != null ? Number(row.minDelay) : null,
-                respawnMaxMs: row.maxDelay != null ? Number(row.maxDelay) : null
-            });
+                instance: false,
+                respawnMs: row.minDelay != null ? num(row.minDelay) : null,
+                respawnMaxMs: row.maxDelay != null ? num(row.maxDelay) : null,
+                accessHops: hops,
+                accessFriction: acqMap?.access_friction_effective != null
+                    ? Number(acqMap.access_friction_effective)
+                    : null,
+                accessReachable: reachable,
+                accessChannel: acqMap?.access_channel || null,
+                questGated,
+                accessDepth: hops,
+                accessLabel: accessLabel(hops, reachable, questGated),
+                farmDifficultyTier: acqMap?.farm_difficulty_tier || null,
+                farmDifficultyPercentile: acqMap?.farm_difficulty_percentile != null
+                    ? Number(acqMap.farm_difficulty_percentile)
+                    : null
+            };
+            spawnRows.push({ ...row, ...spawn });
+            if (!spawnsByMob.has(mobId)) spawnsByMob.set(mobId, []);
+            spawnsByMob.get(mobId).push(spawn);
         }
     }
 
     for (const row of mobRows) {
-        const mob = buildMob(row, dropsByMob.get(Number(row.mob_id)), itemById, spawnsByMob);
-        if (!mob) continue;
+        const mobId = Number(row.mob_id);
+        const acq = acqMobById.get(mobId);
+        if (!acq || !acq.has_permanent_spawn) continue;
+
+        const drops = [];
+        for (const dropRow of dropsByMob.get(mobId) || []) {
+            const built = buildDrop(dropRow, itemById.get(Number(dropRow.item_id)));
+            if (built) drops.push(built);
+        }
+        if (!drops.length) continue;
+
+        drops.sort((a, b) => b.expectedBase - a.expectedBase || a.name.localeCompare(b.name, 'es'));
+
+        let zenyNormal = 0;
+        let zenyMvp = 0;
+        for (const drop of drops) {
+            if (drop.type === 'mvp') zenyMvp += drop.expectedBase;
+            else zenyNormal += drop.expectedBase;
+        }
+        const zenyPerKillBase = zenyNormal + zenyMvp;
+        const killsPerHour = acq.kills_per_hour != null ? Number(acq.kills_per_hour) : null;
+        const zenyPerHourBase = killsPerHour != null ? zenyPerKillBase * killsPerHour : null;
+        const hp = row.hp_effective != null ? Number(row.hp_effective) : num(acq.hp_effective);
+        const modes = (() => {
+            try {
+                return typeof row.modes_effective === 'string'
+                    ? JSON.parse(row.modes_effective)
+                    : row.modes_effective;
+            } catch {
+                return null;
+            }
+        })();
+        const fixedDrop = Boolean(modes?.FixedItemDrop);
+
+        const spawnMaps = (spawnsByMob.get(mobId) || [])
+            .slice()
+            .sort((a, b) => b.amount - a.amount || a.map.localeCompare(b.map));
+        const bestAccess = bestAccessFromSpawns(spawnMaps);
+
+        const mob = {
+            id: mobId,
+            name: row.name || row.aegis_name,
+            nameAegis: row.aegis_name,
+            level: num(row.level ?? acq.level),
+            hp,
+            hpStatus: row.hp_status || acq.hp_status || null,
+            baseExp: num(row.base_exp_effective),
+            jobExp: num(row.job_exp_effective),
+            mvpExp: num(row.mvp_exp_effective),
+            class: row.mob_class || null,
+            isMvp: Boolean(row.is_mvp) || Boolean(acq.is_boss && num(row.mvp_exp_effective) > 0),
+            isBoss: Boolean(acq.is_boss) || String(row.mob_class || '').toLowerCase() === 'boss',
+            fixedDrop,
+            combatThreat: acq.combat_threat != null ? Number(acq.combat_threat) : null,
+            specialtyTier: acq.specialty_tier || null,
+            specialtyIndex: acq.specialty_index != null ? Number(acq.specialty_index) : null,
+            farmerPoolShare: acq.farmer_pool_share != null ? Number(acq.farmer_pool_share) : null,
+            killsPerHour,
+            killsPerHourByTier: (() => {
+                try {
+                    return typeof acq.kills_per_hour_by_tier === 'string'
+                        ? JSON.parse(acq.kills_per_hour_by_tier)
+                        : acq.kills_per_hour_by_tier;
+                } catch {
+                    return null;
+                }
+            })(),
+            oneshotDmgProxy: acq.oneshot_dmg_proxy != null ? Number(acq.oneshot_dmg_proxy) : null,
+            zenyPerKillBase,
+            zenyPerKillNormal: zenyNormal,
+            zenyPerKillMvp: zenyMvp,
+            zenyPerHourBase,
+            dropCount: drops.length,
+            drops,
+            spawnMaps,
+            spawnMapCount: spawnMaps.length,
+            spawnAmount: spawnMaps.reduce((sum, s) => sum + s.amount, 0),
+            hasWorldSpawn: spawnMaps.length > 0,
+            accessDepth: bestAccess?.accessHops ?? null,
+            accessHops: bestAccess?.accessHops ?? null,
+            accessFriction: bestAccess?.accessFriction ?? null,
+            accessLabel: bestAccess?.accessLabel ?? 'Sin ruta',
+            accessReachable: bestAccess?.accessReachable ?? false,
+            accessChannel: bestAccess?.accessChannel ?? null
+        };
+
         mobs.push(mob);
-        mobById.set(mob.id, mob);
+        mobById.set(mobId, mob);
     }
 
-    maps = buildMaps(spawnRows, mobById);
+    // Build maps from acq_maps + spawn composition
+    const byMap = new Map();
+    for (const row of spawnRows) {
+        const mob = mobById.get(Number(row.mob_id));
+        if (!mob) continue;
+        let entry = byMap.get(row.map);
+        if (!entry) {
+            const acq = acqMapById.get(row.map);
+            const hops = acq?.access_hops != null ? Number(acq.access_hops) : null;
+            const reachable = acq ? Boolean(acq.access_reachable) : false;
+            const questGated = acq ? Boolean(acq.quest_gated) : false;
+            entry = {
+                map: row.map,
+                mapName: mapNameFor(row.map),
+                accessDepth: hops,
+                accessHops: hops,
+                accessFriction: acq?.access_friction_effective != null
+                    ? Number(acq.access_friction_effective)
+                    : null,
+                accessReachable: reachable,
+                accessChannel: acq?.access_channel || null,
+                questGated,
+                accessLabel: accessLabel(hops, reachable, questGated),
+                farmDifficultyTier: acq?.farm_difficulty_tier || null,
+                farmDifficultyPercentile: acq?.farm_difficulty_percentile != null
+                    ? Number(acq.farm_difficulty_percentile)
+                    : null,
+                specialtyTier: acq?.specialty_tier || null,
+                specialtyIndex: acq?.specialty_index != null ? Number(acq.specialty_index) : null,
+                combatThreatMax: acq?.combat_threat_max != null ? Number(acq.combat_threat_max) : null,
+                oneshotDmgProxy: acq?.oneshot_dmg_proxy != null ? Number(acq.oneshot_dmg_proxy) : null,
+                clearKillsPerHour: acq?.clear_kills_per_hour != null
+                    ? Number(acq.clear_kills_per_hour)
+                    : null,
+                spawnEncountersPerHour: acq?.spawn_encounters_per_hour != null
+                    ? Number(acq.spawn_encounters_per_hour)
+                    : null,
+                spawnDensity: acq?.spawn_density != null ? Number(acq.spawn_density) : null,
+                farmerPoolShare: acq?.farmer_pool_share != null ? Number(acq.farmer_pool_share) : null,
+                totalAmount: 0,
+                minRespawnMs: null,
+                maxRespawnMs: null,
+                mobs: []
+            };
+            byMap.set(row.map, entry);
+        }
+
+        const amount = num(row.amount);
+        entry.totalAmount += amount;
+        entry.mobs.push({
+            id: mob.id,
+            name: mob.name,
+            nameAegis: mob.nameAegis,
+            level: mob.level,
+            hp: mob.hp,
+            amount,
+            points: num(row.points),
+            isMvp: mob.isMvp,
+            isBoss: mob.isBoss,
+            combatThreat: mob.combatThreat,
+            specialtyTier: mob.specialtyTier,
+            zenyPerKill: mob.zenyPerKillBase,
+            zenyPerHour: mob.zenyPerHourBase,
+            killsPerHour: mob.killsPerHour,
+            // aliases
+            mzw: mob.zenyPerKillBase,
+            mzwBase: mob.zenyPerKillBase,
+            zenyPerHp: mob.hp > 0 ? mob.zenyPerKillBase / mob.hp : 0,
+            zenyPerHpBase: mob.hp > 0 ? mob.zenyPerKillBase / mob.hp : 0
+        });
+
+        const minDelay = num(row.minDelay, NaN);
+        const maxDelay = num(row.maxDelay, NaN);
+        if (Number.isFinite(minDelay) && minDelay > 0) {
+            entry.minRespawnMs = entry.minRespawnMs == null
+                ? minDelay
+                : Math.min(entry.minRespawnMs, minDelay);
+        }
+        if (Number.isFinite(maxDelay) && maxDelay > 0) {
+            entry.maxRespawnMs = entry.maxRespawnMs == null
+                ? maxDelay
+                : Math.max(entry.maxRespawnMs, maxDelay);
+        }
+    }
+
+    maps = [...byMap.values()].map((entry) => {
+        const mobsInMap = entry.mobs
+            .slice()
+            .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'es'));
+
+        const pack = mobsInMap.filter((m) => m.amount >= FARM_PACK_MIN_AMOUNT);
+        const packMobs = pack.length ? pack : mobsInMap;
+        const packAmount = packMobs.reduce((sum, m) => sum + m.amount, 0);
+        const weightedZenyPerKill = packAmount > 0
+            ? packMobs.reduce((sum, m) => sum + m.zenyPerKill * m.amount, 0) / packAmount
+            : 0;
+        const zenyPerHour = entry.clearKillsPerHour != null
+            ? weightedZenyPerKill * entry.clearKillsPerHour
+            : null;
+
+        return {
+            ...entry,
+            mobs: mobsInMap,
+            mobCount: mobsInMap.length,
+            farmPackMobCount: pack.length || mobsInMap.length,
+            minMobLevel: mobsInMap.length ? Math.min(...mobsInMap.map((m) => m.level)) : 0,
+            maxMobLevel: mobsInMap.length ? Math.max(...mobsInMap.map((m) => m.level)) : 0,
+            weightedZenyPerKill,
+            zenyPerHour,
+            // aliases used by WorldMap / old UI
+            weightedMzw: zenyPerHour ?? weightedZenyPerKill,
+            weightedZenyPerHp: 0,
+            maxMzw: mobsInMap.length ? Math.max(...mobsInMap.map((m) => m.zenyPerKill)) : 0
+        };
+    });
+
     ready = true;
-    console.log(`Índice de farmeo listo: ${mobs.length} mobs, ${maps.length} mapas`);
+    console.log(
+        `Índice de farmeo (NPC): ${mobs.length} mobs, ${maps.length} mapas (acq_*)`
+    );
     return true;
 }
 
-function includesTerm(mob, term) {
+function includesMobTerm(mob, term) {
     if (!term) return true;
     if (`${mob.name} ${mob.nameAegis}`.toLowerCase().includes(term)) return true;
-    return mob.drops.some((drop) => `${drop.name} ${drop.nameAegis}`.toLowerCase().includes(term));
+    return mob.drops.some((drop) => `${drop.name} ${drop.nameAegis || ''}`.toLowerCase().includes(term));
+}
+
+function includesMapTerm(map, term) {
+    if (!term) return true;
+    if (`${map.map} ${map.mapName}`.toLowerCase().includes(term)) return true;
+    return map.mobs.some((mob) => `${mob.name} ${mob.nameAegis}`.toLowerCase().includes(term));
 }
 
 function sortMobs(list, sort, order) {
     const direction = order === 'asc' ? 1 : -1;
-    const compare = (a, b) => {
+    return list.slice().sort((a, b) => {
+        let cmp = 0;
         switch (sort) {
             case 'name':
-                return a.name.localeCompare(b.name, 'es') * direction;
+                cmp = a.name.localeCompare(b.name, 'es');
+                break;
             case 'level':
-                return (a.level - b.level) * direction || b.mzw - a.mzw;
-            case 'zenyPerHp':
-                return (a.zenyPerHp - b.zenyPerHp) * direction || b.mzw - a.mzw;
+                cmp = a.level - b.level;
+                break;
+            case 'hp':
+                cmp = a.hp - b.hp;
+                break;
+            case 'combatThreat':
+                cmp = (a.combatThreat ?? -1) - (b.combatThreat ?? -1);
+                break;
+            case 'killsPerHour':
+                cmp = (a.killsPerHour ?? -1) - (b.killsPerHour ?? -1);
+                break;
+            case 'zenyPerKill':
+            case 'mzw':
+                cmp = a.zenyPerKill - b.zenyPerKill;
+                break;
+            case 'access':
+                cmp = (a.accessHops ?? 999) - (b.accessHops ?? 999);
+                break;
             case 'spawnAmount':
-                return (a.spawnAmount - b.spawnAmount) * direction || b.mzw - a.mzw;
+                cmp = a.spawnAmount - b.spawnAmount;
+                break;
             case 'dropCount':
-                return (a.dropCount - b.dropCount) * direction || b.mzw - a.mzw;
+                cmp = a.dropCount - b.dropCount;
+                break;
+            case 'zenyPerHour':
             default:
-                return (a.mzw - b.mzw) * direction || b.zenyPerHp - a.zenyPerHp;
+                cmp = (a.zenyPerHour ?? -1) - (b.zenyPerHour ?? -1);
+                break;
         }
-    };
-    return list.sort(compare);
-}
-
-export function getFarmingMobs(params = {}) {
-    const { page, limit, offset } = parsePagination(params);
-    const level = parseIntParam(params.level);
-    const applyPenalty = parseBool(params.penalty) === true;
-    const term = typeof params.q === 'string' ? params.q.trim().toLowerCase() : '';
-    const levelMin = parseIntParam(params.levelMin);
-    const levelMax = parseIntParam(params.levelMax);
-    const minMzw = parseIntParam(params.minMzw);
-    const minZenyPerHp = Number(params.minZenyPerHp);
-    const hasSpawn = parseBool(params.hasSpawn);
-    const includeInstances = parseBool(params.includeInstances) === true;
-    const mvp = parseBool(params.mvp);
-    const minSpawnAmount = parseIntParam(params.minSpawnAmount);
-
-    let results = mobs.map((mob) => decorateMob(mob, level, applyPenalty));
-
-    results = results.filter((mob) => {
-        if (!includesTerm(mob, term)) return false;
-        if (levelMin !== null && mob.level < levelMin) return false;
-        if (levelMax !== null && mob.level > levelMax) return false;
-        if (minMzw !== null && mob.mzw < minMzw) return false;
-        if (Number.isFinite(minZenyPerHp) && minZenyPerHp > 0 && mob.zenyPerHp < minZenyPerHp) return false;
-        if (hasSpawn === true) {
-            if (mob.spawnMapCount === 0) return false;
-            if (!includeInstances && !mob.hasWorldSpawn) return false;
-        } else if (hasSpawn === false && mob.spawnMapCount > 0) {
-            return false;
-        }
-        if (mvp === true && !mob.isMvp) return false;
-        if (mvp === false && mob.isMvp) return false;
-        if (minSpawnAmount !== null && mob.spawnAmount < minSpawnAmount) return false;
-        return true;
+        if (cmp === 0) cmp = a.name.localeCompare(b.name, 'es');
+        return cmp * direction;
     });
-
-    results = sortMobs(results, params.sort, params.order);
-    const total = results.length;
-    const pageResults = results.slice(offset, offset + limit);
-
-    return {
-        total,
-        page,
-        limit,
-        valueSource: 'mixed',
-        playerLevel: level,
-        penaltyApplied: applyPenalty && level !== null,
-        results: pageResults
-    };
-}
-
-function decorateMap(map, level, applyPenalty, mvpFilter) {
-    let activeMobs = map.mobs.map((ref) => {
-        const mob = mobById.get(ref.id);
-        if (!mob) return ref;
-        const active = decorateMob(mob, level, applyPenalty);
-        return {
-            ...ref,
-            mzw: active.mzw,
-            zenyPerHp: active.zenyPerHp,
-            penaltyRate: active.penaltyRate
-        };
-    });
-
-    if (mvpFilter === true) activeMobs = activeMobs.filter((mob) => mob.isMvp);
-    if (mvpFilter === false) activeMobs = activeMobs.filter((mob) => !mob.isMvp);
-
-    const totalMobs = activeMobs.reduce((sum, mob) => sum + mob.amount, 0);
-    return {
-        ...map,
-        mobs: activeMobs,
-        mobCount: activeMobs.length,
-        totalAmount: totalMobs,
-        minMobLevel: activeMobs.length > 0 ? Math.min(...activeMobs.map((mob) => mob.level)) : 0,
-        maxMobLevel: activeMobs.length > 0 ? Math.max(...activeMobs.map((mob) => mob.level)) : 0,
-        weightedMzw: totalMobs > 0
-            ? activeMobs.reduce((sum, mob) => sum + mob.mzw * mob.amount, 0) / totalMobs
-            : 0,
-        weightedZenyPerHp: totalMobs > 0
-            ? activeMobs.reduce((sum, mob) => sum + mob.zenyPerHp * mob.amount, 0) / totalMobs
-            : 0,
-        maxMzw: activeMobs.length > 0 ? Math.max(...activeMobs.map((mob) => mob.mzw)) : 0
-    };
 }
 
 function sortMaps(list, sort, order) {
     const direction = order === 'asc' ? 1 : -1;
-    return list.sort((a, b) => {
+    return list.slice().sort((a, b) => {
+        let cmp = 0;
         switch (sort) {
             case 'name':
-                return a.mapName.localeCompare(b.mapName, 'es') * direction;
-            case 'access':
-                return ((a.accessDepth ?? 99) - (b.accessDepth ?? 99)) * direction;
+                cmp = a.mapName.localeCompare(b.mapName, 'es');
+                break;
             case 'level':
-                return (a.maxMobLevel - b.maxMobLevel) * direction || b.weightedMzw - a.weightedMzw;
-            case 'zenyPerHp':
-                return (a.weightedZenyPerHp - b.weightedZenyPerHp) * direction || b.weightedMzw - a.weightedMzw;
+                cmp = a.maxMobLevel - b.maxMobLevel;
+                break;
+            case 'access':
+                cmp = (a.accessHops ?? 999) - (b.accessHops ?? 999);
+                break;
+            case 'difficulty':
+                cmp = (a.farmDifficultyPercentile ?? -1) - (b.farmDifficultyPercentile ?? -1);
+                break;
+            case 'combatThreat':
+                cmp = (a.combatThreatMax ?? -1) - (b.combatThreatMax ?? -1);
+                break;
             case 'totalAmount':
-                return (a.totalAmount - b.totalAmount) * direction || b.weightedMzw - a.weightedMzw;
+                cmp = a.totalAmount - b.totalAmount;
+                break;
+            case 'zenyPerKill':
+            case 'mzw':
+                cmp = a.weightedZenyPerKill - b.weightedZenyPerKill;
+                break;
+            case 'zenyPerHour':
             default:
-                return (a.weightedMzw - b.weightedMzw) * direction || b.weightedZenyPerHp - a.weightedZenyPerHp;
+                cmp = (a.zenyPerHour ?? -1) - (b.zenyPerHour ?? -1);
+                break;
         }
+        if (cmp === 0) cmp = a.map.localeCompare(b.map);
+        return cmp * direction;
     });
 }
 
-export function getFarmingMaps(params = {}) {
-    const { page, limit, offset } = parsePagination(params);
-    const level = parseIntParam(params.level);
-    const applyPenalty = parseBool(params.penalty) === true;
-    const term = typeof params.q === 'string' ? params.q.trim().toLowerCase() : '';
-    const levelMin = parseIntParam(params.levelMin);
-    const levelMax = parseIntParam(params.levelMax);
-    const minMzw = parseIntParam(params.minMzw);
-    const accessMax = parseIntParam(params.accessMax);
-    const minSpawnAmount = parseIntParam(params.minSpawnAmount);
-    const mapFilter = typeof params.map === 'string' ? params.map.trim() : '';
-    const mvp = parseBool(params.mvp);
+export function getFarmingMobs(queryParams = {}) {
+    const { page, limit, offset } = parsePagination(queryParams);
+    const term = String(queryParams.q || '').trim().toLowerCase();
+    const levelMin = parseIntParam(queryParams.levelMin);
+    const levelMax = parseIntParam(queryParams.levelMax);
+    const hpMin = parseIntParam(queryParams.hpMin);
+    const hpMax = parseIntParam(queryParams.hpMax);
+    const minZenyPerKill = queryParams.minZenyPerKill != null
+        ? Number(queryParams.minZenyPerKill)
+        : (queryParams.minMzw != null ? Number(queryParams.minMzw) : null);
+    const minZenyPerHour = queryParams.minZenyPerHour != null
+        ? Number(queryParams.minZenyPerHour)
+        : null;
+    const accessMax = parseIntParam(queryParams.accessMax);
+    const threatMin = queryParams.threatMin != null ? Number(queryParams.threatMin) : null;
+    const threatMax = queryParams.threatMax != null ? Number(queryParams.threatMax) : null;
+    const specialty = String(queryParams.specialty || '').trim() || null;
+    const hideBoss = parseBool(queryParams.hideBoss) === true;
+    const hideMvp = parseBool(queryParams.mvp) === false;
+    const playerLevel = parseIntParam(queryParams.level);
+    const applyPenalty = parseBool(queryParams.penalty) === true;
+    const sort = String(queryParams.sort || 'zenyPerHour');
+    const order = String(queryParams.order || 'desc');
 
-    let results = maps
-        .map((map) => decorateMap(map, level, applyPenalty, mvp))
-        .filter((map) => map.mobCount > 0);
-
-    results = results.filter((map) => {
-        if (mapFilter && map.map !== mapFilter) return false;
-        if (term) {
-            const haystack = `${map.map} ${map.mapName} ${map.mobs.map((mob) => `${mob.name} ${mob.nameAegis}`).join(' ')}`.toLowerCase();
-            if (!haystack.includes(term)) return false;
-        }
-        if (levelMin !== null && map.maxMobLevel < levelMin) return false;
-        if (levelMax !== null && map.minMobLevel > levelMax) return false;
-        if (minMzw !== null && map.weightedMzw < minMzw) return false;
-        if (minSpawnAmount !== null && map.totalAmount < minSpawnAmount) return false;
-        if (accessMax !== null && (map.accessDepth === null || map.accessDepth > accessMax)) return false;
+    let list = mobs.filter((mob) => {
+        if (!mob.hasWorldSpawn) return false;
+        if (term && !includesMobTerm(mob, term)) return false;
+        if (levelMin != null && mob.level < levelMin) return false;
+        if (levelMax != null && mob.level > levelMax) return false;
+        if (hpMin != null && mob.hp < hpMin) return false;
+        if (hpMax != null && mob.hp > hpMax) return false;
+        if (hideBoss && mob.isBoss) return false;
+        if (hideMvp && mob.isMvp) return false;
+        if (specialty && mob.specialtyTier !== specialty) return false;
+        if (threatMin != null && (mob.combatThreat == null || mob.combatThreat < threatMin)) return false;
+        if (threatMax != null && (mob.combatThreat == null || mob.combatThreat > threatMax)) return false;
+        if (accessMax != null && (mob.accessHops == null || mob.accessHops > accessMax)) return false;
         return true;
-    });
+    }).map((mob) => decorateMob(mob, playerLevel, applyPenalty));
 
-    results = sortMaps(results, params.sort, params.order);
-    const total = results.length;
-    const pageResults = results.slice(offset, offset + limit);
+    if (minZenyPerKill != null && Number.isFinite(minZenyPerKill)) {
+        list = list.filter((mob) => mob.zenyPerKill >= minZenyPerKill);
+    }
+    if (minZenyPerHour != null && Number.isFinite(minZenyPerHour)) {
+        list = list.filter((mob) => (mob.zenyPerHour ?? 0) >= minZenyPerHour);
+    }
+
+    list = sortMobs(list, sort, order);
+    const total = list.length;
+    const results = list.slice(offset, offset + limit).map((mob) => ({
+        ...mob,
+        drops: mob.drops.slice(0, 12)
+    }));
 
     return {
         total,
         page,
         limit,
-        valueSource: 'mixed',
-        playerLevel: level,
-        penaltyApplied: applyPenalty && level !== null,
-        results: pageResults
+        valueSource: 'npc',
+        playerLevel: applyPenalty ? playerLevel : null,
+        penaltyApplied: Boolean(applyPenalty && playerLevel != null),
+        results
     };
 }
 
-export function getFarmingMobById(id, params = {}) {
+export function getFarmingMobById(id, queryParams = {}) {
     const mob = mobById.get(Number(id));
     if (!mob) return null;
-    const level = parseIntParam(params.level);
-    const applyPenalty = parseBool(params.penalty) === true;
-    return decorateMob(mob, level, applyPenalty);
+    const playerLevel = parseIntParam(queryParams.level);
+    const applyPenalty = parseBool(queryParams.penalty) === true;
+    return decorateMob(mob, playerLevel, applyPenalty);
 }
 
-export function getFarmingMapByName(mapName, params = {}) {
-    if (isEventOrInstanceMap(mapName)) return null;
-    const map = maps.find((entry) => entry.map === mapName);
-    if (!map) return null;
-    const level = parseIntParam(params.level);
-    const applyPenalty = parseBool(params.penalty) === true;
-    return decorateMap(map, level, applyPenalty, parseBool(params.mvp));
+export function getFarmingMaps(queryParams = {}) {
+    const { page, limit, offset } = parsePagination(queryParams);
+    const term = String(queryParams.q || '').trim().toLowerCase();
+    const levelMin = parseIntParam(queryParams.levelMin);
+    const levelMax = parseIntParam(queryParams.levelMax);
+    const accessMax = parseIntParam(queryParams.accessMax);
+    const frictionMax = queryParams.frictionMax != null ? Number(queryParams.frictionMax) : null;
+    const minZenyPerHour = queryParams.minZenyPerHour != null
+        ? Number(queryParams.minZenyPerHour)
+        : (queryParams.minMzw != null ? Number(queryParams.minMzw) : null);
+    const difficulty = String(queryParams.difficulty || '').trim() || null;
+    const specialty = String(queryParams.specialty || '').trim() || null;
+    const oneshotMax = parseIntParam(queryParams.oneshotMax);
+    const reachableOnly = parseBool(queryParams.reachableOnly) !== false;
+    const sort = String(queryParams.sort || 'zenyPerHour');
+    const order = String(queryParams.order || 'desc');
+
+    let list = maps.filter((map) => {
+        if (term && !includesMapTerm(map, term)) return false;
+        if (reachableOnly && !map.accessReachable) return false;
+        if (levelMin != null && map.maxMobLevel < levelMin) return false;
+        if (levelMax != null && map.minMobLevel > levelMax) return false;
+        if (accessMax != null && (map.accessHops == null || map.accessHops > accessMax)) return false;
+        if (frictionMax != null && (map.accessFriction == null || map.accessFriction > frictionMax)) {
+            return false;
+        }
+        if (difficulty && map.farmDifficultyTier !== difficulty) return false;
+        if (specialty && map.specialtyTier !== specialty) return false;
+        if (oneshotMax != null && (map.oneshotDmgProxy == null || map.oneshotDmgProxy > oneshotMax)) {
+            return false;
+        }
+        if (minZenyPerHour != null && Number.isFinite(minZenyPerHour)) {
+            if ((map.zenyPerHour ?? 0) < minZenyPerHour) return false;
+        }
+        return true;
+    });
+
+    list = sortMaps(list, sort, order);
+    const total = list.length;
+    const results = list.slice(offset, offset + limit);
+
+    return {
+        total,
+        page,
+        limit,
+        valueSource: 'npc',
+        playerLevel: null,
+        penaltyApplied: false,
+        results
+    };
+}
+
+export function getFarmingMapByName(mapId, queryParams = {}) {
+    const found = maps.find((map) => map.map === mapId);
+    if (!found) return null;
+    // Maps don't apply per-player drop penalty in aggregate; return as-is.
+    void queryParams;
+    return found;
 }

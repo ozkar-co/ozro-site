@@ -1,7 +1,7 @@
 export interface FarmingDrop {
   id: number;
   name: string;
-  nameAegis: string;
+  nameAegis: string | null;
   type: 'normal' | 'mvp';
   chancePercent: number;
   sell: number;
@@ -12,6 +12,7 @@ export interface FarmingDrop {
 
 export interface FarmingSpawnMap {
   map: string;
+  mapName?: string;
   amount: number;
   points: number;
   boss: boolean;
@@ -19,7 +20,14 @@ export interface FarmingSpawnMap {
   respawnMs: number | null;
   respawnMaxMs: number | null;
   accessDepth: number | null;
+  accessHops?: number | null;
+  accessFriction?: number | null;
   accessLabel: string;
+  accessReachable?: boolean;
+  accessChannel?: string | null;
+  questGated?: boolean;
+  farmDifficultyTier?: string | null;
+  farmDifficultyPercentile?: number | null;
 }
 
 export interface FarmingMob {
@@ -28,6 +36,7 @@ export interface FarmingMob {
   nameAegis: string;
   level: number;
   hp: number;
+  hpStatus?: string | null;
   baseExp: number;
   jobExp: number;
   mvpExp: number;
@@ -35,6 +44,20 @@ export interface FarmingMob {
   isMvp: boolean;
   isBoss: boolean;
   fixedDrop: boolean;
+  combatThreat: number | null;
+  specialtyTier: string | null;
+  specialtyIndex: number | null;
+  farmerPoolShare: number | null;
+  killsPerHour: number | null;
+  killsPerHourByTier?: Record<string, number> | null;
+  oneshotDmgProxy: number | null;
+  zenyPerKill: number;
+  zenyPerKillBase: number;
+  zenyPerKillNormal: number;
+  zenyPerKillMvp: number;
+  zenyPerHour: number | null;
+  zenyPerHourBase: number | null;
+  /** @deprecated alias of zenyPerKill */
   mzw: number;
   mzwBase: number;
   mzwNormal: number;
@@ -49,7 +72,11 @@ export interface FarmingMob {
   spawnAmount: number;
   hasWorldSpawn: boolean;
   accessDepth: number | null;
+  accessHops: number | null;
+  accessFriction: number | null;
   accessLabel: string;
+  accessReachable: boolean;
+  accessChannel: string | null;
 }
 
 export interface FarmingMapMob {
@@ -57,28 +84,52 @@ export interface FarmingMapMob {
   name: string;
   nameAegis: string;
   level: number;
+  hp: number;
   amount: number;
   points: number;
   isMvp: boolean;
   isBoss: boolean;
+  combatThreat: number | null;
+  specialtyTier: string | null;
+  zenyPerKill: number;
+  zenyPerHour: number | null;
+  killsPerHour: number | null;
   mzw: number;
   mzwBase: number;
   zenyPerHp: number;
   zenyPerHpBase: number;
-  penaltyRate: number;
 }
 
 export interface FarmingMap {
   map: string;
   mapName: string;
   accessDepth: number | null;
+  accessHops: number | null;
+  accessFriction: number | null;
+  accessReachable: boolean;
+  accessChannel: string | null;
+  questGated: boolean;
   accessLabel: string;
+  farmDifficultyTier: string | null;
+  farmDifficultyPercentile: number | null;
+  specialtyTier: string | null;
+  specialtyIndex: number | null;
+  combatThreatMax: number | null;
+  oneshotDmgProxy: number | null;
+  clearKillsPerHour: number | null;
+  spawnEncountersPerHour: number | null;
+  spawnDensity: number | null;
+  farmerPoolShare: number | null;
   totalAmount: number;
   minRespawnMs: number | null;
   maxRespawnMs: number | null;
   mobCount: number;
+  farmPackMobCount: number;
   minMobLevel: number;
   maxMobLevel: number;
+  weightedZenyPerKill: number;
+  zenyPerHour: number | null;
+  /** @deprecated alias — prefers zenyPerHour */
   weightedMzw: number;
   weightedZenyPerHp: number;
   maxMzw: number;
@@ -119,23 +170,23 @@ async function fetchJson<T>(path: string): Promise<T> {
   const response = await fetch(`/api/farming${path}`);
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || body.hint || `API error ${response.status}`);
+    throw new Error(body.error || `Error de farmeo (${response.status})`);
   }
   return response.json() as Promise<T>;
 }
 
 export function fetchFarmingMobs(params: FarmingParams = {}): Promise<FarmingMobsResponse> {
-  return fetchJson<FarmingMobsResponse>(`/mobs${buildQuery(params)}`);
-}
-
-export function fetchFarmingMaps(params: FarmingParams = {}): Promise<FarmingMapsResponse> {
-  return fetchJson<FarmingMapsResponse>(`/maps${buildQuery(params)}`);
+  return fetchJson(`/mobs${buildQuery(params)}`);
 }
 
 export function fetchFarmingMob(id: number | string, params: FarmingParams = {}): Promise<FarmingMob> {
-  return fetchJson<FarmingMob>(`/mobs/${encodeURIComponent(String(id))}${buildQuery(params)}`);
+  return fetchJson(`/mobs/${id}${buildQuery(params)}`);
+}
+
+export function fetchFarmingMaps(params: FarmingParams = {}): Promise<FarmingMapsResponse> {
+  return fetchJson(`/maps${buildQuery(params)}`);
 }
 
 export function fetchFarmingMap(map: string, params: FarmingParams = {}): Promise<FarmingMap> {
-  return fetchJson<FarmingMap>(`/maps/${encodeURIComponent(map)}${buildQuery(params)}`);
+  return fetchJson(`/maps/${encodeURIComponent(map)}${buildQuery(params)}`);
 }
