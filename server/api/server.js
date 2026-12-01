@@ -18,6 +18,8 @@ import marketRouter from './routes/market.js';
 import penaltyRouter from './routes/penalty.js';
 import combosRouter from './routes/combos.js';
 import recipesRouter from './routes/recipes.js';
+import enchantsRouter from './routes/enchants.js';
+import socketsRouter from './routes/sockets.js';
 import { BANK_VAULT_KEY, bankVaultValueSql, T, excludeInternalAccountsSql, isMobDataAvailable, statsPlayerAccountSql, statsPlayerAccountWhereClause } from './services/gameDb.js';
 import { getCardCatalogIndex } from './services/cardCatalog.js';
 
@@ -65,6 +67,8 @@ api.use('/market', marketRouter);
 api.use('/penalty', penaltyRouter);
 api.use('/combos', combosRouter);
 api.use('/recipes', recipesRouter);
+api.use('/enchants', enchantsRouter);
+api.use('/sockets', socketsRouter);
 
 app.use('/api', api);
 

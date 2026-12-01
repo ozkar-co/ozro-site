@@ -935,6 +935,65 @@ export interface RecipeMetaResponse {
   };
 }
 
+export interface EnchantItemRef {
+  itemId: number | null;
+  name: string | null;
+  nameAegis: string | null;
+  type: string | null;
+  role?: string | null;
+}
+
+export interface EnchantSourceSummary {
+  id: string;
+  kind: string | null;
+  scriptPath: string | null;
+  label: string;
+  stoneCount: number;
+  targetCount: number;
+  transformCount: number;
+  getitem2Count: number;
+}
+
+export interface EnchantSourceDetail extends EnchantSourceSummary {
+  stones: EnchantItemRef[];
+  targets: EnchantItemRef[];
+  note: string;
+}
+
+export interface EnchantSearchParams {
+  q?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface EnchantMetaResponse {
+  enchantSources: number;
+  socketSources: number;
+  socketTransforms: number;
+}
+
+export interface SocketTransformSummary {
+  id: string;
+  sourceId: string | null;
+  scriptPath: string | null;
+  label: string;
+  funcName: string | null;
+  transformKind: string | null;
+  from: EnchantItemRef;
+  to: EnchantItemRef;
+}
+
+export interface SocketSearchParams {
+  q?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface SocketMetaResponse {
+  sources: number;
+  transforms: number;
+}
+
 export interface BoxGroupItem {
   rewardId: string;
   id: number;
@@ -1053,5 +1112,18 @@ export const apiClient = {
   getRecipe: (id: string) =>
     apiFetch<RecipeDetail>(`/recipes/${encodeURIComponent(id)}`),
 
-  getRecipeMeta: () => apiFetch<RecipeMetaResponse>('/recipes/meta')
+  getRecipeMeta: () => apiFetch<RecipeMetaResponse>('/recipes/meta'),
+
+  searchEnchants: (params: EnchantSearchParams) =>
+    apiFetch<PaginatedResponse<EnchantSourceSummary>>(`/enchants${buildQuery(params)}`),
+
+  getEnchant: (id: string) =>
+    apiFetch<EnchantSourceDetail>(`/enchants/${encodeURIComponent(id)}`),
+
+  getEnchantMeta: () => apiFetch<EnchantMetaResponse>('/enchants/meta'),
+
+  searchSockets: (params: SocketSearchParams) =>
+    apiFetch<PaginatedResponse<SocketTransformSummary>>(`/sockets${buildQuery(params)}`),
+
+  getSocketMeta: () => apiFetch<SocketMetaResponse>('/sockets/meta')
 };

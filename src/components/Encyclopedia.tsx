@@ -18,6 +18,8 @@ import {
   CookingCalculator,
   ForgingCalculator
 } from './encyclopedia/RecipeCatalog';
+import EnchantCatalog from './encyclopedia/EnchantCatalog';
+import SocketCatalog from './encyclopedia/SocketCatalog';
 import type { InfoSection } from './Information';
 import { episodes } from '../data/episodes';
 import '../styles/Encyclopedia.css';
@@ -142,25 +144,6 @@ const sections: InfoSection[] = [
 ];
 
 const PLACEHOLDERS: Record<string, { title: string; summary: string; references?: string[] }> = {
-  enchants: {
-    title: 'Enchants',
-    summary:
-      'Simulador completo pendiente. Catálogo thin deferido: datos en ozro_enchantments* sin UI cableada todavía.',
-    references: [
-      'ozro-data: ozro_enchantments / enchant_targets / enchant_options / …',
-      'rathena/docs/ozro-market/historia/brief-02/master_dataset.md',
-      'PENDING thin-catalog / full enchant simulator',
-    ],
-  },
-  'socket-enchants': {
-    title: 'Socket enchants',
-    summary:
-      'Catálogo thin deferido. Cobertura de socket/enchant en dataset aún sin vista en la enciclopedia.',
-    references: [
-      'ozro-data/README.md · DATA.md (socket / enchant coverage)',
-      'PENDING thin-catalog deferred',
-    ],
-  },
   'hat-quests': {
     title: 'Quests de sombreros',
     summary:
@@ -254,6 +237,8 @@ const Encyclopedia = () => {
               {selectedSection === 'transport' && <TransportMap />}
               {selectedSection === 'card-combos' && <CardCombos />}
               {selectedSection === 'equipment-sets' && <EquipmentSets />}
+              {selectedSection === 'enchants' && <EnchantCatalog />}
+              {selectedSection === 'socket-enchants' && <SocketCatalog />}
               {selectedSection === 'farming' && <FarmingCalculator />}
               {selectedSection === 'drops' && <DropCalculator />}
               {selectedSection === 'simulator' && <MarketSimulator />}
