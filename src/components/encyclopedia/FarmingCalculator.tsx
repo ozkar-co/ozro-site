@@ -69,6 +69,7 @@ function DropTable({ drops, title }: { drops: FarmingDrop[]; title?: string }) {
             <th>Drop</th>
             <th>Venta NPC</th>
             <th>Esperado</th>
+            <th title="P = R × S^α (reposición × escasez)">Estimado</th>
           </tr>
         </thead>
         <tbody>
@@ -81,6 +82,7 @@ function DropTable({ drops, title }: { drops: FarmingDrop[]; title?: string }) {
               <td>{formatPercent(drop.chancePercent)}</td>
               <td>{formatZeny(drop.sell)}</td>
               <td>{formatZeny(drop.expected)}</td>
+              <td>{formatZeny(drop.marketEstimate)}</td>
             </tr>
           ))}
         </tbody>
@@ -364,7 +366,9 @@ const FarmingCalculator = () => {
         <p>
           Ranking de mobs y mapas por zeny de venta a NPC. Combina drops ×
           <code> sell_effective</code> con kills/hora y dificultad de
-          <code> ozro_acq_*</code>. No usa Garrett ni mercado de jugadores.
+          <code> ozro_acq_*</code>. El estimado de ítem es
+          <code> P = R × S</code> (reposición × escasez; α=1), sin utilidad inventada
+          ni mercado externo.
           {' '}
           <Link to="/encyclopedia?tab=worldmap">Ver mapa del mundo</Link>
         </p>

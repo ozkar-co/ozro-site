@@ -1,7 +1,6 @@
 /**
- * Farming calculator index — NPC-sell zeny only.
- * Uses ozro_acq_mobs / ozro_acq_maps for kills/hour + difficulty;
- * zeny/kill and zeny/hour are computed downstream (sell_effective × chance × kph).
+ * Farming calculator index — NPC-sell zeny for farm throughput;
+ * market estimate P = R × S^α from acq_items (on the fly, no utility).
  */
 import { query } from '../../services/mariadb.js';
 import {
@@ -14,7 +13,12 @@ import {
     parsePagination,
     chanceToPercent
 } from './gameDb.js';
-import { npcValue } from './itemValue.js';
+import {
+    estimateMarketZeny,
+    getAcqPricing,
+    npcValue,
+    PRICE_SCARCITY_ALPHA
+} from './itemValue.js';
 import { getItemDisplayName } from './itemInfo.js';
 import {
     loadLevelPenaltyFromDb,
@@ -77,6 +81,11 @@ function buildDrop(dropRow, item) {
         ? 'mvp'
         : 'normal';
 
+    const acq = getAcqPricing(item.item_id);
+    const marketEstimate = acq
+        ? estimateMarketZeny(acq.replacementZeny, acq.scarcityFactor)
+        : null;
+
     return {
         id: Number(item.item_id),
         name: getItemDisplayName(item.item_id) ?? item.name ?? item.aegis_name,
@@ -86,7 +95,11 @@ function buildDrop(dropRow, item) {
         sell,
         valueSource: 'npc',
         expected,
-        expectedBase: expected
+        expectedBase: expected,
+        replacementZeny: acq?.replacementZeny ?? null,
+        scarcityFactor: acq?.scarcityFactor ?? null,
+        marketEstimate,
+        priceScarcityAlpha: PRICE_SCARCITY_ALPHA
     };
 }
 

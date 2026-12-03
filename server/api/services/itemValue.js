@@ -2,17 +2,40 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { query } from '../../services/mariadb.js';
+import { T } from './gameDb.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ASSETS_DIR = path.resolve(__dirname, '../../../assets');
 const GARRETT_PATH = path.join(ASSETS_DIR, 'items/garrett.json');
 
+/**
+ * Closed estimate from ozro-data (must match analyzers/acquisition_difficulty.py):
+ *   P = replacement_zeny × scarcity_factor ^ PRICE_SCARCITY_ALPHA
+ * No utility term; no external market. Recomputed on the fly from R and S.
+ */
+export const PRICE_SCARCITY_ALPHA = 1.0;
+
 let marketById = new Map();
+/** @type {Map<number, { replacementZeny: number|null, scarcityFactor: number|null }>} */
+let acqById = new Map();
 
 function numberOrNull(value) {
     if (value === null || value === undefined) return null;
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
+ * @param {number|null|undefined} replacementZeny R
+ * @param {number|null|undefined} scarcityFactor S
+ * @param {number} [alpha]
+ * @returns {number|null}
+ */
+export function estimateMarketZeny(replacementZeny, scarcityFactor, alpha = PRICE_SCARCITY_ALPHA) {
+    const r = numberOrNull(replacementZeny);
+    const s = numberOrNull(scarcityFactor);
+    if (r === null || s === null || r < 0 || s <= 0) return null;
+    return Math.round(r * s ** alpha);
 }
 
 function loadGarrettPrices() {
@@ -42,8 +65,7 @@ function loadGarrettPrices() {
 const garrettById = loadGarrettPrices();
 
 /**
- * Carga la proyección del master de mercado. Si la tabla no existe, el sitio
- * sigue funcionando con Garrett y el valor NPC de item_db.
+ * Carga anclas legacy (ozro_market_item) si existen, y R/S desde ozro_acq_items.
  */
 export async function initializeItemValues() {
     try {
@@ -65,6 +87,34 @@ export async function initializeItemValues() {
         marketById = new Map();
         console.warn(`No se pudo cargar ozro_market_item: ${error.message}`);
     }
+
+    try {
+        const rows = await query(
+            `SELECT item_id, replacement_zeny, effort_zeny_index, scarcity_factor
+             FROM \`${T.ACQ_ITEMS}\``
+        );
+        acqById = new Map(
+            rows.map((row) => {
+                const replacement =
+                    numberOrNull(row.replacement_zeny) ?? numberOrNull(row.effort_zeny_index);
+                return [
+                    Number(row.item_id),
+                    {
+                        replacementZeny: replacement,
+                        scarcityFactor: numberOrNull(row.scarcity_factor)
+                    }
+                ];
+            })
+        );
+        console.log(`Acq R/S cargados: ${acqById.size} items (α=${PRICE_SCARCITY_ALPHA})`);
+    } catch (error) {
+        acqById = new Map();
+        console.warn(`No se pudo cargar ${T.ACQ_ITEMS}: ${error.message}`);
+    }
+}
+
+export function getAcqPricing(itemId) {
+    return acqById.get(Number(itemId)) ?? null;
 }
 
 export function npcValue(item) {
@@ -104,8 +154,15 @@ export function marketMidValue(item) {
     return entry?.mid && entry.mid > 0 ? entry.mid : null;
 }
 
+/**
+ * Estimado de mercado OzRo: P = R × S^α from acq_items (on the fly).
+ * Soft reference for pawn/UI — not a listing price and not player-market data.
+ */
 export function tasadorValue(item) {
-    return null;
+    if (!item) return null;
+    const acq = acqById.get(Number(item.id ?? item.item_id));
+    if (!acq) return null;
+    return estimateMarketZeny(acq.replacementZeny, acq.scarcityFactor);
 }
 
 /**

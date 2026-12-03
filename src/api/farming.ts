@@ -8,6 +8,13 @@ export interface FarmingDrop {
   valueSource: string | null;
   expected: number;
   expectedBase: number;
+  /** Costo de reposición R from ozro_acq_items */
+  replacementZeny?: number | null;
+  /** Escasez estructural S */
+  scarcityFactor?: number | null;
+  /** Estimado P = R × S^α (al vuelo) */
+  marketEstimate?: number | null;
+  priceScarcityAlpha?: number | null;
 }
 
 export interface FarmingSpawnMap {
