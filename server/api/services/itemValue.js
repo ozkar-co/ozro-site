@@ -10,13 +10,17 @@ const GARRETT_PATH = path.join(ASSETS_DIR, 'items/garrett.json');
 
 /**
  * Closed estimate from ozro-data (must match analyzers/acquisition_difficulty.py):
- *   P = replacement_zeny × scarcity_factor ^ PRICE_SCARCITY_ALPHA
- * No utility term; no external market. Recomputed on the fly from R and S.
+ *   P = min(CAP, SCALE × log1p(H) × S^α × (1 + BOOST × H/(H+HALFSAT)))
+ * H = pricing_hours; pawn liquidity toward ~100M cap; not a zeny engine.
  */
-export const PRICE_SCARCITY_ALPHA = 1.0;
+export const PRICE_SCALE = 100_000;
+export const PRICE_SCARCITY_ALPHA = 0.4;
+export const PRICE_CAP = 100_000_000;
+export const PRICE_HOURS_BOOST = 40;
+export const PRICE_HOURS_HALFSAT = 50;
 
 let marketById = new Map();
-/** @type {Map<number, { replacementZeny: number|null, scarcityFactor: number|null }>} */
+/** @type {Map<number, { pricingHours: number|null, scarcityFactor: number|null, marketEstimate: number|null, replacementZeny: number|null }>} */
 let acqById = new Map();
 
 function numberOrNull(value) {
@@ -26,16 +30,17 @@ function numberOrNull(value) {
 }
 
 /**
- * @param {number|null|undefined} replacementZeny R
+ * @param {number|null|undefined} hours H (pricing_hours)
  * @param {number|null|undefined} scarcityFactor S
- * @param {number} [alpha]
  * @returns {number|null}
  */
-export function estimateMarketZeny(replacementZeny, scarcityFactor, alpha = PRICE_SCARCITY_ALPHA) {
-    const r = numberOrNull(replacementZeny);
+export function estimateMarketZeny(hours, scarcityFactor) {
+    const h = numberOrNull(hours);
     const s = numberOrNull(scarcityFactor);
-    if (r === null || s === null || r < 0 || s <= 0) return null;
-    return Math.round(r * s ** alpha);
+    if (h === null || s === null || h < 0 || s <= 0) return null;
+    const tail = 1 + (PRICE_HOURS_BOOST * h) / (h + PRICE_HOURS_HALFSAT);
+    const raw = PRICE_SCALE * Math.log1p(h) * s ** PRICE_SCARCITY_ALPHA * tail;
+    return Math.round(Math.min(PRICE_CAP, raw));
 }
 
 function loadGarrettPrices() {
@@ -90,23 +95,31 @@ export async function initializeItemValues() {
 
     try {
         const rows = await query(
-            `SELECT item_id, replacement_zeny, effort_zeny_index, scarcity_factor
+            `SELECT item_id, pricing_hours, replacement_zeny, effort_zeny_index,
+                    scarcity_factor, market_estimate_zeny
              FROM \`${T.ACQ_ITEMS}\``
         );
         acqById = new Map(
             rows.map((row) => {
+                const hours = numberOrNull(row.pricing_hours);
+                const scarcity = numberOrNull(row.scarcity_factor);
+                const stored = numberOrNull(row.market_estimate_zeny);
                 const replacement =
                     numberOrNull(row.replacement_zeny) ?? numberOrNull(row.effort_zeny_index);
                 return [
                     Number(row.item_id),
                     {
+                        pricingHours: hours,
+                        scarcityFactor: scarcity,
                         replacementZeny: replacement,
-                        scarcityFactor: numberOrNull(row.scarcity_factor)
+                        marketEstimate: stored ?? estimateMarketZeny(hours, scarcity)
                     }
                 ];
             })
         );
-        console.log(`Acq R/S cargados: ${acqById.size} items (α=${PRICE_SCARCITY_ALPHA})`);
+        console.log(
+            `Acq pricing cargados: ${acqById.size} items (scale=${PRICE_SCALE} α=${PRICE_SCARCITY_ALPHA} cap=${PRICE_CAP})`
+        );
     } catch (error) {
         acqById = new Map();
         console.warn(`No se pudo cargar ${T.ACQ_ITEMS}: ${error.message}`);
@@ -155,14 +168,15 @@ export function marketMidValue(item) {
 }
 
 /**
- * Estimado de mercado OzRo: P = R × S^α from acq_items (on the fly).
- * Soft reference for pawn/UI — not a listing price and not player-market data.
+ * Estimado pawn/mercado OzRo: min(cap, scale×log1p(H)×S^α).
+ * Soft reference — not player-market data. null = untasable.
  */
 export function tasadorValue(item) {
     if (!item) return null;
     const acq = acqById.get(Number(item.id ?? item.item_id));
     if (!acq) return null;
-    return estimateMarketZeny(acq.replacementZeny, acq.scarcityFactor);
+    if (acq.marketEstimate != null) return acq.marketEstimate;
+    return estimateMarketZeny(acq.pricingHours, acq.scarcityFactor);
 }
 
 /**

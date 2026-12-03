@@ -17,6 +17,8 @@ import {
     estimateMarketZeny,
     getAcqPricing,
     npcValue,
+    PRICE_CAP,
+    PRICE_SCALE,
     PRICE_SCARCITY_ALPHA
 } from './itemValue.js';
 import { getItemDisplayName } from './itemInfo.js';
@@ -83,7 +85,8 @@ function buildDrop(dropRow, item) {
 
     const acq = getAcqPricing(item.item_id);
     const marketEstimate = acq
-        ? estimateMarketZeny(acq.replacementZeny, acq.scarcityFactor)
+        ? acq.marketEstimate ??
+          estimateMarketZeny(acq.pricingHours, acq.scarcityFactor)
         : null;
 
     return {
@@ -96,10 +99,13 @@ function buildDrop(dropRow, item) {
         valueSource: 'npc',
         expected,
         expectedBase: expected,
+        pricingHours: acq?.pricingHours ?? null,
         replacementZeny: acq?.replacementZeny ?? null,
         scarcityFactor: acq?.scarcityFactor ?? null,
         marketEstimate,
-        priceScarcityAlpha: PRICE_SCARCITY_ALPHA
+        priceScale: PRICE_SCALE,
+        priceScarcityAlpha: PRICE_SCARCITY_ALPHA,
+        priceCap: PRICE_CAP
     };
 }
 
