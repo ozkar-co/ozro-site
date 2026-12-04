@@ -90,7 +90,30 @@ const MarketSimulator = () => {
   const [item, setItem] = useState<ItemSearchResult | null>(null);
   const [simulation, setSimulation] = useState<MarketSimulation | null>(null);
   const [loading, setLoading] = useState(false);
+  const [randomizing, setRandomizing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const pickRandomItem = async () => {
+    setRandomizing(true);
+    setError(null);
+    try {
+      const firstPage = await searchItems({ limit: 1, page: 1 });
+      if (firstPage.total <= 0) {
+        throw new Error('No hay items disponibles para elegir.');
+      }
+      const randomPage = Math.floor(Math.random() * firstPage.total) + 1;
+      const randomResult = await searchItems({ limit: 1, page: randomPage });
+      const randomItem = randomResult.results[0];
+      if (!randomItem) {
+        throw new Error('No se pudo seleccionar un item aleatorio.');
+      }
+      setItem(randomItem);
+    } catch (pickError: unknown) {
+      setError(pickError instanceof Error ? pickError.message : 'No se pudo elegir un item aleatorio.');
+    } finally {
+      setRandomizing(false);
+    }
+  };
 
   useEffect(() => {
     if (!item) {
@@ -140,6 +163,14 @@ const MarketSimulator = () => {
             placeholder="Nombre o ID"
             onSelect={(selected) => setItem(selected)}
           />
+          <button
+            type="button"
+            className="market-sim-run"
+            onClick={pickRandomItem}
+            disabled={randomizing || loading}
+          >
+            {randomizing ? 'Eligiendo item…' : 'Item aleatorio'}
+          </button>
 
           {item && (
             <div className="market-sim-selected">

@@ -56,6 +56,11 @@ export interface MarketSimulation {
   };
 }
 
+export interface MarketRawItem {
+  item: Record<string, unknown>;
+  tags?: unknown[];
+}
+
 async function fetchJson<T>(path: string): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`);
   if (!response.ok) {
