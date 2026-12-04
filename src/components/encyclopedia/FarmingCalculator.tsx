@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   fetchFarmingMaps,
@@ -6,13 +6,13 @@ import {
   fetchFarmingMobs,
   type FarmingDrop,
   type FarmingMap,
-  type FarmingMob
+  type FarmingMob,
+  type FarmingSpawnMap
 } from '../../api/farming';
 import '../../styles/Farming.css';
 
 type Mode = 'mobs' | 'maps';
 type SortMode =
-  | 'zenyPerHour'
   | 'zenyPerKill'
   | 'combatThreat'
   | 'difficulty'
@@ -20,7 +20,6 @@ type SortMode =
   | 'hp'
   | 'name'
   | 'access'
-  | 'killsPerHour'
   | 'totalAmount'
   | 'spawnAmount';
 
@@ -46,6 +45,27 @@ function formatPercent(value: number): string {
 function formatThreat(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) return '—';
   return value.toFixed(1);
+}
+
+function formatDurationSeconds(seconds: number): string {
+  if (seconds < 60) return `${Math.round(seconds)}s`;
+  if (seconds < 3600) {
+    const minutes = seconds / 60;
+    return Number.isInteger(minutes) ? `${minutes}m` : `${minutes.toFixed(1)}m`;
+  }
+  const hours = seconds / 3600;
+  return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
+}
+
+function formatRespawn(spawn: Pick<FarmingSpawnMap, 'respawnMs' | 'respawnMaxMs'>): string {
+  if (spawn.respawnMs == null || !Number.isFinite(spawn.respawnMs)) return 'respawn ?';
+  const minSec = spawn.respawnMs / 1000;
+  const maxSec =
+    spawn.respawnMaxMs != null && Number.isFinite(spawn.respawnMaxMs)
+      ? spawn.respawnMaxMs / 1000
+      : minSec;
+  if (Math.abs(maxSec - minSec) < 0.05) return formatDurationSeconds(minSec);
+  return `${formatDurationSeconds(minSec)}–${formatDurationSeconds(maxSec)}`;
 }
 
 function accessClass(hops: number | null | undefined): string {
@@ -107,24 +127,24 @@ function MobDetail({ mob, onClose }: { mob: FarmingMob; onClose: () => void }) {
 
       <div className="farm-detail-metrics">
         <div>
-          <span>Zeny/kill</span>
+          <span>Zeny/kill (NPC)</span>
           <strong>{formatZeny(mob.zenyPerKill)}</strong>
         </div>
         <div>
-          <span>Zeny/hora</span>
-          <strong>{formatZeny(mob.zenyPerHour)}</strong>
-        </div>
-        <div>
-          <span>Kills/hora</span>
-          <strong>{formatNumber(mob.killsPerHour, 0)}</strong>
+          <span>HP</span>
+          <strong>{formatNumber(mob.hp)}</strong>
         </div>
         <div>
           <span>Amenaza</span>
           <strong>{formatThreat(mob.combatThreat)}</strong>
         </div>
         <div>
-          <span>HP</span>
-          <strong>{formatNumber(mob.hp)}</strong>
+          <span>Spawn total</span>
+          <strong>×{formatNumber(mob.spawnAmount)}</strong>
+        </div>
+        <div>
+          <span>Mapas</span>
+          <strong>{formatNumber(mob.spawnMapCount)}</strong>
         </div>
         <div>
           <span>Acceso</span>
@@ -141,21 +161,61 @@ function MobDetail({ mob, onClose }: { mob: FarmingMob; onClose: () => void }) {
       {mob.spawnMaps.length > 0 && (
         <>
           <div className="farm-subtitle">Spawns permanentes</div>
-          <ul className="farm-spawn-list">
+          <div className="farm-spawn-list">
             {mob.spawnMaps.map((spawn) => (
-              <li key={spawn.map}>
+              <div key={spawn.map} className="farm-spawn-row">
                 <Link to={`/database?tab=maps&id=${encodeURIComponent(spawn.map)}`}>
                   {spawn.mapName || spawn.map}
                 </Link>
                 <span>×{spawn.amount}</span>
+                <span>{formatRespawn(spawn)}</span>
                 <span className={accessClass(spawn.accessHops ?? spawn.accessDepth)}>
                   {spawn.accessLabel}
                 </span>
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         </>
       )}
+    </div>
+  );
+}
+
+function FarmModal({
+  open,
+  onClose,
+  children
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div className="farm-modal-backdrop" onClick={onClose} role="presentation">
+      <div
+        className="farm-modal"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -167,7 +227,6 @@ const FarmingCalculator = () => {
   const [levelMax, setLevelMax] = useState('');
   const [hpMin, setHpMin] = useState('');
   const [hpMax, setHpMax] = useState('');
-  const [minZenyPerHour, setMinZenyPerHour] = useState('');
   const [minZenyPerKill, setMinZenyPerKill] = useState('');
   const [accessMax, setAccessMax] = useState('');
   const [specialty, setSpecialty] = useState('');
@@ -176,7 +235,7 @@ const FarmingCalculator = () => {
   const [hideBoss, setHideBoss] = useState(true);
   const [useLevelAdjust, setUseLevelAdjust] = useState(false);
   const [playerLevel, setPlayerLevel] = useState('99');
-  const [sort, setSort] = useState<SortMode>('zenyPerHour');
+  const [sort, setSort] = useState<SortMode>('zenyPerKill');
   const [page, setPage] = useState(0);
   const [limit, setLimit] = useState(30);
   const [total, setTotal] = useState(0);
@@ -203,7 +262,6 @@ const FarmingCalculator = () => {
     levelMax,
     hpMin,
     hpMax,
-    minZenyPerHour,
     minZenyPerKill,
     accessMax,
     specialty,
@@ -227,7 +285,6 @@ const FarmingCalculator = () => {
         levelMax: levelMax || undefined,
         accessMax: accessMax || undefined,
         specialty: specialty || undefined,
-        minZenyPerHour: minZenyPerHour || undefined,
         page: page + 1,
         limit,
         sort,
@@ -289,7 +346,6 @@ const FarmingCalculator = () => {
     levelMax,
     hpMin,
     hpMax,
-    minZenyPerHour,
     minZenyPerKill,
     accessMax,
     specialty,
@@ -304,43 +360,27 @@ const FarmingCalculator = () => {
     retryToken
   ]);
 
-  useEffect(() => {
-    if (!selectedMob && !selectedMap) return;
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSelectedMob(null);
-        setSelectedMap(null);
-        setMapMobDetail(null);
-      }
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [selectedMob, selectedMap]);
-
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   const sortOptions = useMemo<[SortMode, string][]>(() => {
     if (mode === 'mobs') {
       return [
-        ['zenyPerHour', 'Zeny/hora'],
         ['zenyPerKill', 'Zeny/kill'],
         ['combatThreat', 'Amenaza'],
-        ['killsPerHour', 'Kills/hora'],
+        ['spawnAmount', 'Spawn'],
         ['level', 'Nivel'],
         ['hp', 'HP'],
         ['access', 'Acceso'],
-        ['spawnAmount', 'Spawn'],
         ['name', 'Nombre']
       ];
     }
     return [
-      ['zenyPerHour', 'Zeny/hora'],
       ['zenyPerKill', 'Zeny/kill'],
       ['difficulty', 'Dificultad'],
       ['combatThreat', 'Amenaza'],
+      ['totalAmount', 'Spawn'],
       ['access', 'Acceso'],
       ['level', 'Nivel máx.'],
-      ['totalAmount', 'Spawn'],
       ['name', 'Nombre']
     ];
   }, [mode]);
@@ -357,14 +397,18 @@ const FarmingCalculator = () => {
     }
   };
 
+  const closeMap = () => {
+    setSelectedMap(null);
+    setMapMobDetail(null);
+  };
+
   return (
     <section className="farm-panel">
       <div className="farm-intro">
         <h2>Calculadora de farmeo</h2>
         <p>
-          Ranking de mobs y mapas por zeny de venta a NPC. Combina drops ×
-          <code> sell_effective</code> con kills/hora, acceso y dificultad de
-          <code> ozro_acq_*</code> para planear rutas de farmeo estándar.
+          Planifica rutas con datos directos: zeny esperado por kill (drops × venta NPC),
+          cantidad de spawn, respawn y acceso. No estima zeny/hora de combate.
           {' '}
           <Link to="/encyclopedia?tab=worldmap">Ver mapa del mundo</Link>
         </p>
@@ -377,7 +421,7 @@ const FarmingCalculator = () => {
             className={mode === 'mobs' ? 'active' : ''}
             onClick={() => {
               setMode('mobs');
-              setSort('zenyPerHour');
+              setSort('zenyPerKill');
             }}
           >
             Por mob
@@ -387,7 +431,7 @@ const FarmingCalculator = () => {
             className={mode === 'maps' ? 'active' : ''}
             onClick={() => {
               setMode('maps');
-              setSort('zenyPerHour');
+              setSort('zenyPerKill');
             }}
           >
             Por mapa
@@ -434,16 +478,6 @@ const FarmingCalculator = () => {
             </label>
           </>
         )}
-
-        <label className="farm-field">
-          <span>Z/hora mín.</span>
-          <input
-            type="number"
-            min="0"
-            value={minZenyPerHour}
-            onChange={(e) => setMinZenyPerHour(e.target.value)}
-          />
-        </label>
 
         <label className="farm-field">
           <span>Acceso máx. (saltos)</span>
@@ -553,7 +587,7 @@ const FarmingCalculator = () => {
                 <th>Amenaza</th>
                 <th>Spec</th>
                 <th>Z/kill</th>
-                <th>Z/hora</th>
+                <th>Spawn</th>
                 <th>Acceso</th>
               </tr>
             </thead>
@@ -569,7 +603,7 @@ const FarmingCalculator = () => {
                   <td>{formatThreat(mob.combatThreat)}</td>
                   <td>{mob.specialtyTier || '—'}</td>
                   <td>{formatZeny(mob.zenyPerKill)}</td>
-                  <td>{formatZeny(mob.zenyPerHour)}</td>
+                  <td>×{formatNumber(mob.spawnAmount)}</td>
                   <td>
                     <span className={accessClass(mob.accessHops)}>{mob.accessLabel}</span>
                   </td>
@@ -590,7 +624,7 @@ const FarmingCalculator = () => {
                 <th>Spec</th>
                 <th>Oneshot</th>
                 <th>Z/kill</th>
-                <th>Z/hora</th>
+                <th>Spawn</th>
                 <th>Acceso</th>
               </tr>
             </thead>
@@ -610,7 +644,7 @@ const FarmingCalculator = () => {
                   <td>{map.specialtyTier || '—'}</td>
                   <td>{formatNumber(map.oneshotDmgProxy)}</td>
                   <td>{formatZeny(map.weightedZenyPerKill)}</td>
-                  <td>{formatZeny(map.zenyPerHour)}</td>
+                  <td>×{formatNumber(map.totalAmount)}</td>
                   <td>
                     <span className={accessClass(map.accessHops)}>{map.accessLabel}</span>
                   </td>
@@ -643,93 +677,85 @@ const FarmingCalculator = () => {
         </div>
       )}
 
-      {selectedMob && (
-        <div className="farm-modal" onClick={() => setSelectedMob(null)}>
-          <div className="farm-modal-card" onClick={(event) => event.stopPropagation()}>
-            <MobDetail mob={selectedMob} onClose={() => setSelectedMob(null)} />
-          </div>
-        </div>
-      )}
+      <FarmModal open={selectedMob != null} onClose={() => setSelectedMob(null)}>
+        {selectedMob && (
+          <MobDetail mob={selectedMob} onClose={() => setSelectedMob(null)} />
+        )}
+      </FarmModal>
 
-      {selectedMap && (
-        <div className="farm-modal" onClick={() => setSelectedMap(null)}>
-          <div className="farm-modal-card" onClick={(event) => event.stopPropagation()}>
-            <div className="farm-detail">
-              <div className="farm-detail-head">
-                <div>
-                  <h3>{selectedMap.mapName}</h3>
-                  <p className="farm-muted">
-                    {selectedMap.map}
-                    {selectedMap.farmDifficultyTier
-                      ? ` · ${selectedMap.farmDifficultyTier}`
-                      : ''}
-                    {selectedMap.specialtyTier ? ` · ${selectedMap.specialtyTier}` : ''}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="farm-close"
-                  onClick={() => setSelectedMap(null)}
-                  aria-label="Cerrar"
-                >
-                  ×
-                </button>
+      <FarmModal open={selectedMap != null} onClose={closeMap}>
+        {selectedMap && (
+          <div className="farm-detail">
+            <div className="farm-detail-head">
+              <div>
+                <h3>{selectedMap.mapName}</h3>
+                <p className="farm-muted">
+                  {selectedMap.map}
+                  {selectedMap.farmDifficultyTier
+                    ? ` · ${selectedMap.farmDifficultyTier}`
+                    : ''}
+                  {selectedMap.specialtyTier ? ` · ${selectedMap.specialtyTier}` : ''}
+                </p>
               </div>
-
-              <div className="farm-detail-metrics">
-                <div>
-                  <span>Zeny/hora</span>
-                  <strong>{formatZeny(selectedMap.zenyPerHour)}</strong>
-                </div>
-                <div>
-                  <span>Zeny/kill (pack)</span>
-                  <strong>{formatZeny(selectedMap.weightedZenyPerKill)}</strong>
-                </div>
-                <div>
-                  <span>Clear k/h</span>
-                  <strong>{formatNumber(selectedMap.clearKillsPerHour, 0)}</strong>
-                </div>
-                <div>
-                  <span>Oneshot</span>
-                  <strong>{formatNumber(selectedMap.oneshotDmgProxy)}</strong>
-                </div>
-                <div>
-                  <span>Amenaza máx.</span>
-                  <strong>{formatThreat(selectedMap.combatThreatMax)}</strong>
-                </div>
-                <div>
-                  <span>Acceso</span>
-                  <strong className={accessClass(selectedMap.accessHops)}>
-                    {selectedMap.accessLabel}
-                  </strong>
-                </div>
-              </div>
-
-              <div className="farm-subtitle">Mobs del mapa</div>
-              <div className="farm-map-mobs">
-                {selectedMap.mobs.map((mob) => (
-                  <button
-                    key={mob.id}
-                    type="button"
-                    className="farm-map-mob"
-                    onClick={() => openMapMob(mob.id)}
-                  >
-                    <span>{mob.name}</span>
-                    <span>Nv. {mob.level}</span>
-                    <span>×{mob.amount}</span>
-                    <span>{formatZeny(mob.zenyPerKill)}</span>
-                    <span>{formatZeny(mob.zenyPerHour)}</span>
-                  </button>
-                ))}
-              </div>
-
-              {mapMobDetail && (
-                <MobDetail mob={mapMobDetail} onClose={() => setMapMobDetail(null)} />
-              )}
+              <button type="button" className="farm-close" onClick={closeMap} aria-label="Cerrar">
+                ×
+              </button>
             </div>
+
+            <div className="farm-detail-metrics">
+              <div>
+                <span>Zeny/kill (pack)</span>
+                <strong>{formatZeny(selectedMap.weightedZenyPerKill)}</strong>
+              </div>
+              <div>
+                <span>Spawn total</span>
+                <strong>×{formatNumber(selectedMap.totalAmount)}</strong>
+              </div>
+              <div>
+                <span>Encuentros/h</span>
+                <strong>{formatNumber(selectedMap.spawnEncountersPerHour, 0)}</strong>
+              </div>
+              <div>
+                <span>Oneshot</span>
+                <strong>{formatNumber(selectedMap.oneshotDmgProxy)}</strong>
+              </div>
+              <div>
+                <span>Amenaza máx.</span>
+                <strong>{formatThreat(selectedMap.combatThreatMax)}</strong>
+              </div>
+              <div>
+                <span>Acceso</span>
+                <strong className={accessClass(selectedMap.accessHops)}>
+                  {selectedMap.accessLabel}
+                </strong>
+              </div>
+            </div>
+
+            <div className="farm-subtitle">Mobs del mapa</div>
+            <div className="farm-map-mobs">
+              {selectedMap.mobs.map((mob) => (
+                <button
+                  key={mob.id}
+                  type="button"
+                  className="farm-map-mob"
+                  onClick={() => openMapMob(mob.id)}
+                >
+                  <span>{mob.name}</span>
+                  <span>Nv. {mob.level}</span>
+                  <span>×{mob.amount}</span>
+                  <span>{formatZeny(mob.zenyPerKill)}</span>
+                </button>
+              ))}
+            </div>
+
+            {mapMobDetail && (
+              <div className="farm-map-mob-detail">
+                <MobDetail mob={mapMobDetail} onClose={() => setMapMobDetail(null)} />
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        )}
+      </FarmModal>
     </section>
   );
 };
