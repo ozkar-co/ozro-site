@@ -8,17 +8,6 @@ export interface FarmingDrop {
   valueSource: string | null;
   expected: number;
   expectedBase: number;
-  /** Hours usadas para tasar (farm/box resuelto) */
-  pricingHours?: number | null;
-  /** Costo de reposición lineal R = H × Zh */
-  replacementZeny?: number | null;
-  /** Escasez estructural S */
-  scarcityFactor?: number | null;
-  /** Estimado pawn P = min(cap, scale×log1p(H)×S^α) */
-  marketEstimate?: number | null;
-  priceScale?: number | null;
-  priceScarcityAlpha?: number | null;
-  priceCap?: number | null;
 }
 
 export interface FarmingSpawnMap {

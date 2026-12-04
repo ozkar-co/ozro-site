@@ -69,7 +69,6 @@ function DropTable({ drops, title }: { drops: FarmingDrop[]; title?: string }) {
             <th>Drop</th>
             <th>Venta NPC</th>
             <th>Esperado</th>
-            <th title="P = min(100M, scale×log1p(H)×S^α×cola(H)) — estimado pawn">Estimado</th>
           </tr>
         </thead>
         <tbody>
@@ -82,7 +81,6 @@ function DropTable({ drops, title }: { drops: FarmingDrop[]; title?: string }) {
               <td>{formatPercent(drop.chancePercent)}</td>
               <td>{formatZeny(drop.sell)}</td>
               <td>{formatZeny(drop.expected)}</td>
-              <td>{formatZeny(drop.marketEstimate)}</td>
             </tr>
           ))}
         </tbody>
@@ -365,10 +363,8 @@ const FarmingCalculator = () => {
         <h2>Calculadora de farmeo</h2>
         <p>
           Ranking de mobs y mapas por zeny de venta a NPC. Combina drops ×
-          <code> sell_effective</code> con kills/hora y dificultad de
-          <code> ozro_acq_*</code>.           El estimado pawn es
-          <code> P = min(100M, scale × log1p(H) × S^α × cola(H))</code>
-          (liquidez de rarezas hacia ~100M; el farmeo a NPC sigue siendo el motor de zeny).
+          <code> sell_effective</code> con kills/hora, acceso y dificultad de
+          <code> ozro_acq_*</code> para planear rutas de farmeo estándar.
           {' '}
           <Link to="/encyclopedia?tab=worldmap">Ver mapa del mundo</Link>
         </p>
