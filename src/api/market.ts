@@ -90,3 +90,7 @@ export function simulateMarket(itemId: number): Promise<MarketSimulation> {
   search.set('itemId', String(itemId));
   return fetchJson<MarketSimulation>(`/market/simulate?${search.toString()}`);
 }
+
+export function pickRandomTasableItem(): Promise<ItemSearchResult> {
+  return fetchJson<ItemSearchResult>('/market/random');
+}

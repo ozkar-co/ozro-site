@@ -36,6 +36,10 @@ let marketById = new Map();
  *   specialtyTier: string|null
  * }>} */
 let acqById = new Map();
+/** @type {number[]} */
+let tasableItemIds = [];
+/** @type {Promise<void>|null} */
+let itemValuesLoadPromise = null;
 
 function numberOrNull(value) {
     if (value === null || value === undefined) return null;
@@ -182,19 +186,48 @@ export async function initializeItemValues() {
                 ];
             })
         );
-        const tasable = [...acqById.values()].filter((v) => v.marketEstimate != null).length;
+        tasableItemIds = [...acqById.entries()]
+            .filter(([, value]) => value.marketEstimate != null)
+            .map(([itemId]) => itemId);
         console.log(
-            `Acq pricing cargados: ${acqById.size} items, ${tasable} tasables ` +
+            `Acq pricing cargados: ${acqById.size} items, ${tasableItemIds.length} tasables ` +
                 `(P scale=${PRICE_SCALE} α=${PRICE_SCARCITY_ALPHA}; T base=${SELL_TIME_BASE})`
         );
     } catch (error) {
         acqById = new Map();
+        tasableItemIds = [];
         console.warn(`No se pudo cargar ${T.ACQ_ITEMS}: ${error.message}`);
+        // Propagar para que ensureItemValues pueda reintentar (p. ej. MariaDB aún no lista).
+        throw error;
     }
+}
+
+/**
+ * Carga anclas de mercado + pricing acq. Seguro ante llamadas concurrentes;
+ * si la carga falla, el próximo ensure vuelve a intentar.
+ */
+export function ensureItemValues() {
+    if (!itemValuesLoadPromise) {
+        itemValuesLoadPromise = initializeItemValues().catch((error) => {
+            itemValuesLoadPromise = null;
+            throw error;
+        });
+    }
+    return itemValuesLoadPromise;
 }
 
 export function getAcqPricing(itemId) {
     return acqById.get(Number(itemId)) ?? null;
+}
+
+export function getTasableItemIds() {
+    return tasableItemIds;
+}
+
+export function pickRandomTasableItemId() {
+    if (tasableItemIds.length === 0) return null;
+    const index = Math.floor(Math.random() * tasableItemIds.length);
+    return tasableItemIds[index] ?? null;
 }
 
 export function npcValue(item) {

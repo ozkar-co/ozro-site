@@ -15,9 +15,11 @@ import {
     SELL_TIME_BETA,
     SELL_TIME_GAMMA,
     SELL_TIME_K,
+    ensureItemValues,
     estimateMarketZeny,
     estimateSellTimeHours,
     getAcqPricing,
+    pickRandomTasableItemId,
     sellTimeBucket
 } from './itemValue.js';
 
@@ -44,13 +46,27 @@ function formatSellTimeLabel(hours, bucket) {
 
 async function loadItemRow(itemId) {
     const rows = await query(
-        `SELECT item_id, aegis_name, name, type, slots
+        `SELECT item_id, aegis_name, name, type, slots,
+                refineable, buy_effective, sell_effective, buy_base, sell_base
          FROM \`${T.ITEMS}\`
          WHERE item_id = ?
          LIMIT 1`,
         [itemId]
     );
     return rows[0] || null;
+}
+
+function mapSearchResult(row, itemId) {
+    return {
+        id: itemId,
+        name: getItemDisplayName(itemId) ?? row.name ?? row.aegis_name ?? `#${itemId}`,
+        nameAegis: row.aegis_name || '',
+        type: row.type || '',
+        slots: Number(row.slots) || 0,
+        refineable: Boolean(row.refineable),
+        priceBuy: Number(row.buy_effective ?? row.buy_base) || 0,
+        priceSell: Number(row.sell_effective ?? row.sell_base) || 0
+    };
 }
 
 /**
@@ -63,6 +79,8 @@ export async function simulateMarket({ itemId }) {
         error.status = 400;
         throw error;
     }
+
+    await ensureItemValues();
 
     const row = await loadItemRow(baseId);
     if (!row) {
@@ -154,6 +172,28 @@ export async function simulateMarket({ itemId }) {
                 'El tiempo de venta parte de una base fija y crece con el mismo esfuerzo y escasez: lo más raro o difícil de reponer tarda más en colocarse.'
         }
     };
+}
+
+/**
+ * Item aleatorio entre los ~10% con market_estimate (ruta de adquisición fiable).
+ */
+export async function pickRandomTasableItem() {
+    await ensureItemValues();
+    const itemId = pickRandomTasableItemId();
+    if (itemId == null) {
+        const error = new Error('No hay items tasables disponibles.');
+        error.status = 404;
+        throw error;
+    }
+
+    const row = await loadItemRow(itemId);
+    if (!row) {
+        const error = new Error('Item tasable no encontrado en item_db.');
+        error.status = 404;
+        throw error;
+    }
+
+    return mapSearchResult(row, itemId);
 }
 
 /** @deprecated raw master ya no se usa; se mantiene por compatibilidad de ruta */

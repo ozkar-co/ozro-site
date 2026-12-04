@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  pickRandomTasableItem,
   searchItems,
   simulateMarket,
   type ItemSearchResult,
@@ -97,16 +98,7 @@ const MarketSimulator = () => {
     setRandomizing(true);
     setError(null);
     try {
-      const firstPage = await searchItems({ limit: 1, page: 1 });
-      if (firstPage.total <= 0) {
-        throw new Error('No hay items disponibles para elegir.');
-      }
-      const randomPage = Math.floor(Math.random() * firstPage.total) + 1;
-      const randomResult = await searchItems({ limit: 1, page: randomPage });
-      const randomItem = randomResult.results[0];
-      if (!randomItem) {
-        throw new Error('No se pudo seleccionar un item aleatorio.');
-      }
+      const randomItem = await pickRandomTasableItem();
       setItem(randomItem);
     } catch (pickError: unknown) {
       setError(pickError instanceof Error ? pickError.message : 'No se pudo elegir un item aleatorio.');
