@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   pickRandomTasableItem,
   searchItems,
@@ -171,9 +172,12 @@ const MarketSimulator = () => {
                 #{item.id} · {item.type}
                 {item.slots ? ` · ${item.slots} slots` : ''}
               </span>
-              <button type="button" onClick={() => setItem(null)}>
-                Cambiar
-              </button>
+              <Link
+                className="market-sim-selected-link"
+                to={`/database?tab=items&q=${item.id}`}
+              >
+                Ver detalles
+              </Link>
             </div>
           )}
 

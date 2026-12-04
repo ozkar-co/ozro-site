@@ -94,7 +94,8 @@
   font-size: 0.8rem;
 }
 
-.market-sim-selected button {
+.market-sim-selected button,
+.market-sim-selected-link {
   margin-left: auto;
   border: 0;
   background: transparent;
@@ -102,6 +103,11 @@
   cursor: pointer;
   font: inherit;
   font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.market-sim-selected-link:hover {
+  text-decoration: underline;
 }
 
 .market-sim-cards {
