@@ -77,6 +77,59 @@ function accessClass(hops: number | null | undefined): string {
   return 'farm-access is-deep';
 }
 
+const MOB_COLUMN_TIPS: Record<string, string> = {
+  mob: 'Nombre del monstruo y su AegisName interno.',
+  nv: 'Nivel del monstruo.',
+  hp: 'HP efectivo del monstruo.',
+  amenaza: 'Índice relativo de dificultad de combate (HP, defensa, boss, skills).',
+  spec: 'Especialidad mínima sugerida para farmear este mob (novice → specialist).',
+  zkill: 'Zeny esperado por kill: suma de (chance × venta NPC) de drops vendibles.',
+  spawn: 'Cantidad total de spawns permanentes en mapas del mundo.',
+  acceso: 'Saltos desde un hub hasta el mejor mapa donde aparece. “Sin ruta” = sin camino conocido.'
+};
+
+const MAP_COLUMN_TIPS: Record<string, string> = {
+  mapa: 'Mapa del mundo y su id interno.',
+  dificultad: 'Banda de dificultad del pack de farmeo del mapa (percentil de oneshot).',
+  spec: 'Especialidad mínima del pack principal del mapa.',
+  oneshot: 'HP del mob más duro del pack: daño orientativo para one-shot.',
+  zkill: 'Zeny/kill ponderado por cantidad de spawn del pack del mapa.',
+  spawn: 'Suma de amounts de spawns permanentes en el mapa.',
+  acceso: 'Saltos desde un hub hasta este mapa. “Sin ruta” = sin camino conocido.'
+};
+
+function ColumnTip({
+  id,
+  label,
+  tip,
+  openId,
+  onToggle
+}: {
+  id: string;
+  label: string;
+  tip: string;
+  openId: string | null;
+  onToggle: (id: string | null) => void;
+}) {
+  const open = openId === id;
+  return (
+    <th className={`farm-th${open ? ' is-open' : ''}`}>
+      <button
+        type="button"
+        className="farm-th-btn"
+        aria-expanded={open}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggle(open ? null : id);
+        }}
+      >
+        {label}
+      </button>
+      {open && <div className="farm-th-tip">{tip}</div>}
+    </th>
+  );
+}
+
 function DropTable({ drops, title }: { drops: FarmingDrop[]; title?: string }) {
   return (
     <div className="farm-drops">
@@ -233,6 +286,7 @@ const FarmingCalculator = () => {
   const [difficulty, setDifficulty] = useState('');
   const [oneshotMax, setOneshotMax] = useState('');
   const [hideBoss, setHideBoss] = useState(true);
+  const [hideUnreachable, setHideUnreachable] = useState(true);
   const [useLevelAdjust, setUseLevelAdjust] = useState(false);
   const [playerLevel, setPlayerLevel] = useState('99');
   const [sort, setSort] = useState<SortMode>('zenyPerKill');
@@ -247,6 +301,7 @@ const FarmingCalculator = () => {
   const [selectedMap, setSelectedMap] = useState<FarmingMap | null>(null);
   const [mapMobDetail, setMapMobDetail] = useState<FarmingMob | null>(null);
   const [retryToken, setRetryToken] = useState(0);
+  const [openColumnTip, setOpenColumnTip] = useState<string | null>(null);
 
   const level = useLevelAdjust && playerLevel.trim() !== '' ? Number(playerLevel) : null;
 
@@ -255,6 +310,7 @@ const FarmingCalculator = () => {
     setSelectedMob(null);
     setSelectedMap(null);
     setMapMobDetail(null);
+    setOpenColumnTip(null);
   }, [
     mode,
     query,
@@ -268,6 +324,7 @@ const FarmingCalculator = () => {
     difficulty,
     oneshotMax,
     hideBoss,
+    hideUnreachable,
     useLevelAdjust,
     playerLevel,
     sort
@@ -299,6 +356,7 @@ const FarmingCalculator = () => {
               hpMax: hpMax || undefined,
               minZenyPerKill: minZenyPerKill || undefined,
               hideBoss: hideBoss ? true : undefined,
+              reachableOnly: hideUnreachable ? true : undefined,
               level: level ?? undefined,
               penalty: useLevelAdjust && level !== null ? true : undefined
             })
@@ -306,7 +364,7 @@ const FarmingCalculator = () => {
               ...shared,
               difficulty: difficulty || undefined,
               oneshotMax: oneshotMax || undefined,
-              reachableOnly: true
+              reachableOnly: hideUnreachable
             });
 
       request
@@ -352,6 +410,7 @@ const FarmingCalculator = () => {
     difficulty,
     oneshotMax,
     hideBoss,
+    hideUnreachable,
     useLevelAdjust,
     level,
     sort,
@@ -359,6 +418,13 @@ const FarmingCalculator = () => {
     limit,
     retryToken
   ]);
+
+  useEffect(() => {
+    if (openColumnTip == null) return;
+    const close = () => setOpenColumnTip(null);
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, [openColumnTip]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -415,154 +481,171 @@ const FarmingCalculator = () => {
       </div>
 
       <div className="farm-controls">
-        <div className="farm-mode">
-          <button
-            type="button"
-            className={mode === 'mobs' ? 'active' : ''}
-            onClick={() => {
-              setMode('mobs');
-              setSort('zenyPerKill');
-            }}
-          >
-            Por mob
-          </button>
-          <button
-            type="button"
-            className={mode === 'maps' ? 'active' : ''}
-            onClick={() => {
-              setMode('maps');
-              setSort('zenyPerKill');
-            }}
-          >
-            Por mapa
-          </button>
+        <div className="farm-controls-row">
+          <div className="farm-mode">
+            <button
+              type="button"
+              className={mode === 'mobs' ? 'active' : ''}
+              onClick={() => {
+                setMode('mobs');
+                setSort('zenyPerKill');
+              }}
+            >
+              Por mob
+            </button>
+            <button
+              type="button"
+              className={mode === 'maps' ? 'active' : ''}
+              onClick={() => {
+                setMode('maps');
+                setSort('zenyPerKill');
+              }}
+            >
+              Por mapa
+            </button>
+          </div>
+
+          <label className="farm-field farm-field-search">
+            <span>Buscar</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={mode === 'mobs' ? 'Mob, item o Aegis…' : 'Mapa o mob…'}
+            />
+          </label>
+
+          <label className="farm-field">
+            <span>Ordenar por</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
+              {sortOptions.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
-        <label className="farm-field farm-field-search">
-          <span>Buscar</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={mode === 'mobs' ? 'Mob, item o Aegis…' : 'Mapa o mob…'}
-          />
-        </label>
-
-        <label className="farm-field">
-          <span>Nivel mín.</span>
-          <input type="number" min="1" value={levelMin} onChange={(e) => setLevelMin(e.target.value)} />
-        </label>
-        <label className="farm-field">
-          <span>Nivel máx.</span>
-          <input type="number" min="1" value={levelMax} onChange={(e) => setLevelMax(e.target.value)} />
-        </label>
-
-        {mode === 'mobs' && (
-          <>
+        <div className="farm-controls-row">
+          <div className="farm-range">
             <label className="farm-field">
-              <span>HP mín.</span>
-              <input type="number" min="0" value={hpMin} onChange={(e) => setHpMin(e.target.value)} />
+              <span>Nivel mín.</span>
+              <input type="number" min="1" value={levelMin} onChange={(e) => setLevelMin(e.target.value)} />
             </label>
             <label className="farm-field">
-              <span>HP máx.</span>
-              <input type="number" min="0" value={hpMax} onChange={(e) => setHpMax(e.target.value)} />
+              <span>Nivel máx.</span>
+              <input type="number" min="1" value={levelMax} onChange={(e) => setLevelMax(e.target.value)} />
             </label>
-            <label className="farm-field">
-              <span>Z/kill mín.</span>
-              <input
-                type="number"
-                min="0"
-                value={minZenyPerKill}
-                onChange={(e) => setMinZenyPerKill(e.target.value)}
-              />
-            </label>
-          </>
-        )}
+          </div>
 
-        <label className="farm-field">
-          <span>Acceso máx. (saltos)</span>
-          <input type="number" min="0" value={accessMax} onChange={(e) => setAccessMax(e.target.value)} />
-        </label>
-
-        <label className="farm-field">
-          <span>Especialidad</span>
-          <select value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
-            <option value="">Todas</option>
-            {SPECIALTIES.map((tier) => (
-              <option key={tier} value={tier}>
-                {tier}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {mode === 'maps' && (
-          <>
-            <label className="farm-field">
-              <span>Dificultad</span>
-              <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-                <option value="">Todas</option>
-                {DIFFICULTIES.map((tier) => (
-                  <option key={tier} value={tier}>
-                    {tier}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="farm-field">
-              <span>Oneshot máx.</span>
-              <input
-                type="number"
-                min="0"
-                value={oneshotMax}
-                onChange={(e) => setOneshotMax(e.target.value)}
-              />
-            </label>
-          </>
-        )}
-
-        <label className="farm-field">
-          <span>Ordenar por</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
-            {sortOptions.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {mode === 'mobs' && (
-          <>
-            <label className="farm-check">
-              <input
-                type="checkbox"
-                checked={hideBoss}
-                onChange={(e) => setHideBoss(e.target.checked)}
-              />
-              <span>Ocultar bosses</span>
-            </label>
-            <label className="farm-check">
-              <input
-                type="checkbox"
-                checked={useLevelAdjust}
-                onChange={(e) => setUseLevelAdjust(e.target.checked)}
-              />
-              <span>Penalizar drop por nivel</span>
-            </label>
-            {useLevelAdjust && (
+          {mode === 'mobs' && (
+            <>
+              <div className="farm-range">
+                <label className="farm-field">
+                  <span>HP mín.</span>
+                  <input type="number" min="0" value={hpMin} onChange={(e) => setHpMin(e.target.value)} />
+                </label>
+                <label className="farm-field">
+                  <span>HP máx.</span>
+                  <input type="number" min="0" value={hpMax} onChange={(e) => setHpMax(e.target.value)} />
+                </label>
+              </div>
               <label className="farm-field">
+                <span>Z/kill mín.</span>
+                <input
+                  type="number"
+                  min="0"
+                  value={minZenyPerKill}
+                  onChange={(e) => setMinZenyPerKill(e.target.value)}
+                />
+              </label>
+            </>
+          )}
+
+          <label className="farm-field">
+            <span>Acceso máx.</span>
+            <input type="number" min="0" value={accessMax} onChange={(e) => setAccessMax(e.target.value)} />
+          </label>
+
+          <label className="farm-field">
+            <span>Especialidad</span>
+            <select value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
+              <option value="">Todas</option>
+              {SPECIALTIES.map((tier) => (
+                <option key={tier} value={tier}>
+                  {tier}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {mode === 'maps' && (
+            <>
+              <label className="farm-field">
+                <span>Dificultad</span>
+                <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+                  <option value="">Todas</option>
+                  {DIFFICULTIES.map((tier) => (
+                    <option key={tier} value={tier}>
+                      {tier}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="farm-field">
+                <span>Oneshot máx.</span>
+                <input
+                  type="number"
+                  min="0"
+                  value={oneshotMax}
+                  onChange={(e) => setOneshotMax(e.target.value)}
+                />
+              </label>
+            </>
+          )}
+        </div>
+
+        <div className="farm-checks">
+          <label className="farm-check">
+            <input
+              type="checkbox"
+              checked={hideUnreachable}
+              onChange={(e) => setHideUnreachable(e.target.checked)}
+            />
+            <span>Ocultar sin ruta</span>
+          </label>
+          {mode === 'mobs' && (
+            <>
+              <label className="farm-check">
+                <input
+                  type="checkbox"
+                  checked={hideBoss}
+                  onChange={(e) => setHideBoss(e.target.checked)}
+                />
+                <span>Ocultar bosses</span>
+              </label>
+              <label className="farm-check">
+                <input
+                  type="checkbox"
+                  checked={useLevelAdjust}
+                  onChange={(e) => setUseLevelAdjust(e.target.checked)}
+                />
+                <span>Penalizar drop por nivel</span>
+              </label>
+              <label className={`farm-field farm-field-player-level${useLevelAdjust ? '' : ' is-disabled'}`}>
                 <span>Tu nivel</span>
                 <input
                   type="number"
                   min="1"
                   value={playerLevel}
+                  disabled={!useLevelAdjust}
                   onChange={(e) => setPlayerLevel(e.target.value)}
                 />
               </label>
-            )}
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -580,15 +663,15 @@ const FarmingCalculator = () => {
         <div className="farm-table-wrap">
           <table className="farm-table">
             <thead>
-              <tr>
-                <th>Mob</th>
-                <th>Nv</th>
-                <th>HP</th>
-                <th>Amenaza</th>
-                <th>Spec</th>
-                <th>Z/kill</th>
-                <th>Spawn</th>
-                <th>Acceso</th>
+              <tr onClick={(event) => event.stopPropagation()}>
+                <ColumnTip id="mob" label="Mob" tip={MOB_COLUMN_TIPS.mob} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="nv" label="Nv" tip={MOB_COLUMN_TIPS.nv} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="hp" label="HP" tip={MOB_COLUMN_TIPS.hp} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="amenaza" label="Amenaza" tip={MOB_COLUMN_TIPS.amenaza} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="spec" label="Spec" tip={MOB_COLUMN_TIPS.spec} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="zkill" label="Z/kill" tip={MOB_COLUMN_TIPS.zkill} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="spawn" label="Spawn" tip={MOB_COLUMN_TIPS.spawn} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="acceso" label="Acceso" tip={MOB_COLUMN_TIPS.acceso} openId={openColumnTip} onToggle={setOpenColumnTip} />
               </tr>
             </thead>
             <tbody>
@@ -618,14 +701,14 @@ const FarmingCalculator = () => {
         <div className="farm-table-wrap">
           <table className="farm-table">
             <thead>
-              <tr>
-                <th>Mapa</th>
-                <th>Dificultad</th>
-                <th>Spec</th>
-                <th>Oneshot</th>
-                <th>Z/kill</th>
-                <th>Spawn</th>
-                <th>Acceso</th>
+              <tr onClick={(event) => event.stopPropagation()}>
+                <ColumnTip id="mapa" label="Mapa" tip={MAP_COLUMN_TIPS.mapa} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="dificultad" label="Dificultad" tip={MAP_COLUMN_TIPS.dificultad} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="map-spec" label="Spec" tip={MAP_COLUMN_TIPS.spec} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="oneshot" label="Oneshot" tip={MAP_COLUMN_TIPS.oneshot} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="map-zkill" label="Z/kill" tip={MAP_COLUMN_TIPS.zkill} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="map-spawn" label="Spawn" tip={MAP_COLUMN_TIPS.spawn} openId={openColumnTip} onToggle={setOpenColumnTip} />
+                <ColumnTip id="map-acceso" label="Acceso" tip={MAP_COLUMN_TIPS.acceso} openId={openColumnTip} onToggle={setOpenColumnTip} />
               </tr>
             </thead>
             <tbody>

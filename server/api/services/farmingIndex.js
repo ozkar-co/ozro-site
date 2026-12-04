@@ -603,14 +603,16 @@ export function getFarmingMobs(queryParams = {}) {
     const specialty = String(queryParams.specialty || '').trim() || null;
     const hideBoss = parseBool(queryParams.hideBoss) === true;
     const hideMvp = parseBool(queryParams.mvp) === false;
+    const reachableOnly = parseBool(queryParams.reachableOnly) === true;
     const playerLevel = parseIntParam(queryParams.level);
     const applyPenalty = parseBool(queryParams.penalty) === true;
-    const sort = String(queryParams.sort || 'zenyPerHour');
+    const sort = String(queryParams.sort || 'zenyPerKill');
     const order = String(queryParams.order || 'desc');
 
     let list = mobs.filter((mob) => {
         if (!mob.hasWorldSpawn) return false;
         if (term && !includesMobTerm(mob, term)) return false;
+        if (reachableOnly && !mob.accessReachable) return false;
         if (levelMin != null && mob.level < levelMin) return false;
         if (levelMax != null && mob.level > levelMax) return false;
         if (hpMin != null && mob.hp < hpMin) return false;
