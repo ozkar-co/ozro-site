@@ -1,226 +1,166 @@
-import fs from 'fs';
+/**
+ * Simulador de mercado — tasación media (P) + tiempo de venta esperado (T)
+ * desde ozro_acq_items. Reemplaza el experimento basado en ozro_market_item.
+ */
 import { query } from '../../services/mariadb.js';
+import { T } from './gameDb.js';
+import { getItemDisplayName } from './itemInfo.js';
+import {
+    PRICE_CAP,
+    PRICE_HOURS_BOOST,
+    PRICE_HOURS_HALFSAT,
+    PRICE_SCALE,
+    PRICE_SCARCITY_ALPHA,
+    SELL_TIME_BASE,
+    SELL_TIME_BETA,
+    SELL_TIME_GAMMA,
+    SELL_TIME_K,
+    estimateMarketZeny,
+    estimateSellTimeHours,
+    getAcqPricing,
+    sellTimeBucket
+} from './itemValue.js';
 
-const CONFIG_URL = new URL('../config/marketSimulator.json', import.meta.url);
-const config = JSON.parse(fs.readFileSync(CONFIG_URL, 'utf8'));
+const BUCKET_LABEL = {
+    horas: 'Horas',
+    dias: 'Días',
+    semanas: 'Semanas',
+    meses: 'Meses'
+};
 
-const MARKET_COLUMNS = `
-    item_id, name, type, slots, refineable, price_status,
-    low, mid, high, npc_buy, npc_sell,
-    supply_open, supply_percentile, abundance_tier,
-    difficulty_tier, demand_percentile, demand_tier,
-    market_pressure, stock_hint, restock_weight, market_eligible
-`;
-
-function clamp(value, min, max) {
-    return Math.max(min, Math.min(max, Number(value)));
-}
-
-export function liquidityFromRow(row, value) {
-    const demand = row.demand_percentile == null ? 0.5 : Number(row.demand_percentile) / 100;
-    const supply = row.supply_percentile == null ? 0.5 : Number(row.supply_percentile) / 100;
-    const pressure = row.market_pressure == null ? 0 : Number(row.market_pressure) / 100;
-    const cfg = config.liquidity;
-
-    const base = clamp(
-        0.10 + cfg.demandWeight * demand + cfg.pressureWeight * pressure - cfg.supplyWeight * supply,
-        cfg.min,
-        1
-    );
-    const priceDepth = 1 / (
-        1 + Math.pow(Math.max(1, value) / cfg.priceDepthUnit, cfg.priceDepthExponent)
-    );
-    const typeDepth = config.typeDepth[row.type] ?? 0.70;
-    return clamp(base * priceDepth * typeDepth, cfg.min, cfg.max);
-}
-
-export function saleFor(ask, fair, liquidity, dailyBase) {
-    const cfg = config.sale;
-    const ratio = fair > 0 ? fair / Math.max(1, ask) : 1;
-    const priceFactor = clamp(Math.pow(ratio, cfg.priceElasticity), 0.05, 5);
-    const dailyChance = clamp(
-        dailyBase * priceFactor,
-        cfg.minDailyChance,
-        cfg.maxDailyChance
-    );
-    const medianDays = dailyChance >= 1
-        ? 1
-        : Math.min(cfg.maxMedianDays, Math.log(0.5) / Math.log(1 - dailyChance));
-    const probability = (days) => 1 - Math.pow(1 - dailyChance, days);
-    return {
-        ask: Math.round(ask),
-        dailyChance: Number(dailyChance.toFixed(6)),
-        medianDays: Math.round(medianDays),
-        probability: Object.fromEntries(config.horizons.map((days) => [String(days), Number(probability(days).toFixed(4))])),
-        expected30: Math.round(ask * probability(30))
-    };
-}
-
-async function fetchRows(itemIds) {
-    const ids = [...new Set(itemIds.map(Number).filter((id) => Number.isFinite(id) && id > 0))];
-    if (ids.length === 0) return new Map();
-    const placeholders = ids.map(() => '?').join(', ');
-    const rows = await query(
-        `SELECT ${MARKET_COLUMNS} FROM \`ozro_market_item\` WHERE item_id IN (${placeholders})`,
-        ids
-    );
-    return new Map(rows.map((row) => [Number(row.item_id), row]));
-}
-
-export async function getMarketItemRaw(itemId) {
-    const id = Number(itemId);
-    if (!Number.isFinite(id) || id <= 0) {
-        const error = new Error('itemId inválido');
-        error.status = 400;
-        throw error;
+function formatSellTimeLabel(hours, bucket) {
+    if (hours == null || !Number.isFinite(hours)) return null;
+    if (bucket === 'horas' || hours < 24) {
+        return `~${hours.toFixed(1)} h`;
     }
-    const rows = await query(
-        'SELECT * FROM `ozro_market_item` WHERE item_id = ?',
-        [id]
-    );
-    if (rows.length === 0) {
-        const error = new Error('Item no encontrado en el master de mercado');
-        error.status = 404;
-        throw error;
+    if (bucket === 'dias' || hours < 24 * 7) {
+        return `~${(hours / 24).toFixed(1)} días`;
     }
-    const tags = await query(
-        'SELECT tag FROM `ozro_market_item_tag` WHERE item_id = ? ORDER BY tag',
-        [id]
-    );
-    return {
-        item: rows[0],
-        tags: tags.map((row) => row.tag)
-    };
+    if (bucket === 'semanas' || hours < 24 * 30) {
+        return `~${(hours / (24 * 7)).toFixed(1)} semanas`;
+    }
+    return `~${(hours / (24 * 30)).toFixed(1)} meses`;
 }
 
-export async function simulateMarket({ itemId, refine = 0, cardIds = [], enchantTier = 'none', randomValue = 0, ask = null }) {
+async function loadItemRow(itemId) {
+    const rows = await query(
+        `SELECT item_id, aegis_name, name, type, slots
+         FROM \`${T.ITEMS}\`
+         WHERE item_id = ?
+         LIMIT 1`,
+        [itemId]
+    );
+    return rows[0] || null;
+}
+
+/**
+ * @param {{ itemId: number }} params
+ */
+export async function simulateMarket({ itemId }) {
     const baseId = Number(itemId);
     if (!Number.isFinite(baseId) || baseId <= 0) {
         const error = new Error('itemId inválido');
         error.status = 400;
         throw error;
     }
-    if (cardIds.length > 4) {
-        const error = new Error('Máximo 4 cartas');
-        error.status = 400;
-        throw error;
-    }
 
-    const rows = await fetchRows([baseId, ...cardIds]);
-    const base = rows.get(baseId);
-    if (!base) {
-        const error = new Error('Item no encontrado en el master de mercado');
+    const row = await loadItemRow(baseId);
+    if (!row) {
+        const error = new Error('Item no encontrado');
         error.status = 404;
         throw error;
     }
 
-    const cards = cardIds.map((id) => {
-        const row = rows.get(Number(id));
-        if (!row || String(row.type).toLowerCase() !== 'card') {
-            const error = new Error(`Carta inválida: ${id}`);
-            error.status = 400;
-            throw error;
+    const name =
+        getItemDisplayName(baseId) ?? row.name ?? row.aegis_name ?? `#${baseId}`;
+    const item = {
+        itemId: baseId,
+        name,
+        nameAegis: row.aegis_name || null,
+        type: row.type || null,
+        slots: Number(row.slots) || 0
+    };
+
+    const acq = getAcqPricing(baseId);
+    const hours = acq?.pricingHours ?? null;
+    const scarcity = acq?.scarcityFactor ?? null;
+    const price =
+        acq?.marketEstimate ?? estimateMarketZeny(hours, scarcity);
+    const sellHours =
+        acq?.sellTimeHours ?? estimateSellTimeHours(hours, scarcity);
+    const bucket =
+        acq?.sellTimeBucket ?? sellTimeBucket(sellHours);
+
+    const model = {
+        price:
+            'P = min(cap, scale × log1p(H) × S^α × (1 + boost×H/(H+halfsat)))',
+        sellTime: 'T = base + k × H^β × S^γ',
+        constants: {
+            priceScale: PRICE_SCALE,
+            priceScarcityAlpha: PRICE_SCARCITY_ALPHA,
+            priceCap: PRICE_CAP,
+            priceHoursBoost: PRICE_HOURS_BOOST,
+            priceHoursHalfsat: PRICE_HOURS_HALFSAT,
+            sellTimeBase: SELL_TIME_BASE,
+            sellTimeK: SELL_TIME_K,
+            sellTimeBeta: SELL_TIME_BETA,
+            sellTimeGamma: SELL_TIME_GAMMA
         }
-        return row;
-    });
+    };
 
-
-    if (cards.length > Number(base.slots || 0)) {
-        const error = new Error('La cantidad de cartas supera los slots del item');
-        error.status = 400;
-        throw error;
+    if (price == null || sellHours == null) {
+        return {
+            schemaVersion: 2,
+            tasable: false,
+            item,
+            reason:
+                'Este objeto no tiene una ruta de adquisición fiable para tasar (faltan horas de farmeo/box resueltas).',
+            model,
+            explain: {
+                summary:
+                    'La tasación usa el esfuerzo mínimo fiable para conseguir el ítem (H) y su escasez estructural (S). Sin ambos, el NPC comprador no ofrece precio.',
+                price: null,
+                sellTime: null
+            }
+        };
     }
 
-    const tier = Object.prototype.hasOwnProperty.call(config.enchant.tiers, enchantTier)
-        ? enchantTier
-        : 'none';
-    const refineable = Number(base.refineable) === 1;
-    const safeRefine = refineable ? Math.round(clamp(refine, 0, config.refineFactors.length - 1)) : 0;
-    const refineFactor = config.refineFactors[safeRefine];
-    const baseValue = Number(base.mid) * refineFactor;
-    const cardValue = cards.reduce((sum, card) => sum + Number(card.mid), 0) * config.cardDiscount;
-    const randomOptionsValue = Math.max(0, Number(randomValue) || 0);
-    const subtotal = baseValue + cardValue + randomOptionsValue;
-    const enchantValue = subtotal * config.enchant.tiers[tier];
-    const fair = subtotal + enchantValue;
-
-    const instant = fair * config.price.instant;
-    const patient = fair * config.price.patient;
-    const requestedAsk = Number.isFinite(Number(ask)) && Number(ask) > 0 ? Number(ask) : fair;
-
-    const baseLiquidity = liquidityFromRow(base, fair);
-    const cardLiquidity = cards.map((card) => liquidityFromRow(card, Number(card.mid)));
-    const cardDepth = cardLiquidity.length
-        ? config.liquidity.cardDepthFloor + (1 - config.liquidity.cardDepthFloor) * Math.min(...cardLiquidity)
-        : 1;
-    const refineDepth = clamp(1 - safeRefine * config.liquidity.refinePenalty, 0.55, 1);
-    const enchantDepth = config.enchant.depth[tier] ?? 1;
-    const liquidity = clamp(
-        baseLiquidity * cardDepth * refineDepth * enchantDepth,
-        config.liquidity.min,
-        config.liquidity.max
-    );
-    const dailyBase = 1 - Math.exp(-config.liquidity.baseDailyRate * liquidity);
-
-    const sale = saleFor(requestedAsk, fair, liquidity, dailyBase);
-    const fairSale = saleFor(fair, fair, liquidity, dailyBase);
-    const curve = config.curveAsks.map((multiplier) => saleFor(fair * multiplier, fair, liquidity, dailyBase));
-
     return {
-        schemaVersion: 1,
-        item: {
-            itemId: baseId,
-            name: base.name,
-            type: base.type,
-            slots: Number(base.slots) || 0,
-            refineable,
-            priceStatus: base.price_status,
-            mid: Number(base.mid),
-            npcBuy: Number(base.npc_buy),
-            npcSell: Number(base.npc_sell),
-            demandTier: base.demand_tier,
-            abundanceTier: base.abundance_tier,
-            stockHint: base.stock_hint
+        schemaVersion: 2,
+        tasable: true,
+        item,
+        appraisal: {
+            zeny: price
         },
-        cards: cards.map((card) => ({
-            itemId: Number(card.item_id),
-            name: card.name,
-            mid: Number(card.mid),
-            demandTier: card.demand_tier,
-            abundanceTier: card.abundance_tier
-        })),
-        composition: {
-            refine: safeRefine,
-            refineFactor,
-            baseValue: Math.round(baseValue),
-            cardValue: Math.round(cardValue),
-            randomValue: Math.round(randomOptionsValue),
-            enchantTier: tier,
-            enchantValue: Math.round(enchantValue),
-            fair: Math.round(fair)
+        sellTime: {
+            hours: sellHours,
+            bucket,
+            bucketLabel: BUCKET_LABEL[bucket] || bucket,
+            label: formatSellTimeLabel(sellHours, bucket)
         },
-        prices: {
-            instant: Math.round(instant),
-            fair: Math.round(fair),
-            patient: Math.round(patient)
+        inputs: {
+            pricingHours: hours,
+            scarcityFactor: scarcity,
+            pricingRouteKind: acq?.pricingRouteKind ?? null,
+            specialtyTier: acq?.specialtyTier ?? null
         },
-        liquidity: {
-            score: Number(liquidity.toFixed(6)),
-            base: Number(baseLiquidity.toFixed(6)),
-            cardDepth: Number(cardDepth.toFixed(6)),
-            refineDepth: Number(refineDepth.toFixed(6)),
-            enchantDepth: Number(enchantDepth.toFixed(6)),
-            dailyBase: Number(dailyBase.toFixed(6))
-        },
-        sale,
-        fairSale,
-        curve,
-        assumptions: {
-            note: 'Simulación, no oferta. La venta real requiere custodia y worker.',
-            typeDepth: config.typeDepth[base.type] ?? 0.70,
-            cardDiscount: config.cardDiscount,
-            priceElasticity: config.sale.priceElasticity,
-            horizons: config.horizons
+        model,
+        explain: {
+            summary:
+                'Estimación de lo que pagaría un NPC comprador y del tiempo esperado hasta que el objeto “salga” de su stock. No es una oferta P2P ni un mercado de jugadores.',
+            price:
+                'El precio medio comprime el esfuerzo de obtención (H) y la escasez (S), con tope para que la compra no compita con el farmeo a NPC como motor de zeny.',
+            sellTime:
+                'El tiempo de venta parte de una base fija y crece con el mismo esfuerzo y escasez: lo más raro o difícil de reponer tarda más en colocarse.'
         }
+    };
+}
+
+/** @deprecated raw master ya no se usa; se mantiene por compatibilidad de ruta */
+export async function getMarketItemRaw(itemId) {
+    const result = await simulateMarket({ itemId });
+    return {
+        item: result,
+        tags: []
     };
 }

@@ -11,7 +11,7 @@ const GARRETT_PATH = path.join(ASSETS_DIR, 'items/garrett.json');
 /**
  * Closed estimate from ozro-data (must match analyzers/acquisition_difficulty.py):
  *   P = min(CAP, SCALE × log1p(H) × S^α × (1 + BOOST × H/(H+HALFSAT)))
- * H = pricing_hours; pawn liquidity toward ~100M cap; not a zeny engine.
+ *   T = BASE + K × H^β × S^γ
  */
 export const PRICE_SCALE = 100_000;
 export const PRICE_SCARCITY_ALPHA = 0.4;
@@ -19,8 +19,22 @@ export const PRICE_CAP = 100_000_000;
 export const PRICE_HOURS_BOOST = 40;
 export const PRICE_HOURS_HALFSAT = 50;
 
+export const SELL_TIME_BASE = 6;
+export const SELL_TIME_K = 24;
+export const SELL_TIME_BETA = 0.55;
+export const SELL_TIME_GAMMA = 0.85;
+
 let marketById = new Map();
-/** @type {Map<number, { pricingHours: number|null, scarcityFactor: number|null, marketEstimate: number|null, replacementZeny: number|null }>} */
+/** @type {Map<number, {
+ *   pricingHours: number|null,
+ *   scarcityFactor: number|null,
+ *   marketEstimate: number|null,
+ *   replacementZeny: number|null,
+ *   sellTimeHours: number|null,
+ *   sellTimeBucket: string|null,
+ *   pricingRouteKind: string|null,
+ *   specialtyTier: string|null
+ * }>} */
 let acqById = new Map();
 
 function numberOrNull(value) {
@@ -41,6 +55,33 @@ export function estimateMarketZeny(hours, scarcityFactor) {
     const tail = 1 + (PRICE_HOURS_BOOST * h) / (h + PRICE_HOURS_HALFSAT);
     const raw = PRICE_SCALE * Math.log1p(h) * s ** PRICE_SCARCITY_ALPHA * tail;
     return Math.round(Math.min(PRICE_CAP, raw));
+}
+
+/**
+ * @param {number|null|undefined} hours
+ * @param {number|null|undefined} scarcityFactor
+ * @returns {number|null}
+ */
+export function estimateSellTimeHours(hours, scarcityFactor) {
+    const h = numberOrNull(hours);
+    const s = numberOrNull(scarcityFactor);
+    if (h === null || s === null || h < 0 || s <= 0) return null;
+    return Number(
+        (SELL_TIME_BASE + SELL_TIME_K * h ** SELL_TIME_BETA * s ** SELL_TIME_GAMMA).toFixed(4)
+    );
+}
+
+/**
+ * @param {number|null|undefined} sellHours
+ * @returns {string|null}
+ */
+export function sellTimeBucket(sellHours) {
+    const h = numberOrNull(sellHours);
+    if (h === null || h < 0) return null;
+    if (h < 24) return 'horas';
+    if (h < 24 * 7) return 'dias';
+    if (h < 24 * 30) return 'semanas';
+    return 'meses';
 }
 
 function loadGarrettPrices() {
@@ -70,7 +111,7 @@ function loadGarrettPrices() {
 const garrettById = loadGarrettPrices();
 
 /**
- * Carga anclas legacy (ozro_market_item) si existen, y R/S desde ozro_acq_items.
+ * Carga anclas legacy (ozro_market_item) si existen, y P/T desde ozro_acq_items.
  */
 export async function initializeItemValues() {
     try {
@@ -94,11 +135,27 @@ export async function initializeItemValues() {
     }
 
     try {
-        const rows = await query(
-            `SELECT item_id, pricing_hours, replacement_zeny, effort_zeny_index,
-                    scarcity_factor, market_estimate_zeny
-             FROM \`${T.ACQ_ITEMS}\``
-        );
+        let rows;
+        try {
+            rows = await query(
+                `SELECT item_id, pricing_hours, replacement_zeny, effort_zeny_index,
+                        scarcity_factor, market_estimate_zeny,
+                        sell_time_hours, sell_time_bucket,
+                        pricing_route_kind, specialty_tier
+                 FROM \`${T.ACQ_ITEMS}\``
+            );
+        } catch (columnError) {
+            // DB aún sin columnas sell_time_* — recalcular T en memoria.
+            console.warn(
+                `${T.ACQ_ITEMS} sin sell_time_*: ${columnError.message}; fallback en memoria`
+            );
+            rows = await query(
+                `SELECT item_id, pricing_hours, replacement_zeny, effort_zeny_index,
+                        scarcity_factor, market_estimate_zeny,
+                        pricing_route_kind, specialty_tier
+                 FROM \`${T.ACQ_ITEMS}\``
+            );
+        }
         acqById = new Map(
             rows.map((row) => {
                 const hours = numberOrNull(row.pricing_hours);
@@ -106,19 +163,29 @@ export async function initializeItemValues() {
                 const stored = numberOrNull(row.market_estimate_zeny);
                 const replacement =
                     numberOrNull(row.replacement_zeny) ?? numberOrNull(row.effort_zeny_index);
+                const sellStored = numberOrNull(row.sell_time_hours);
+                const sellHours = sellStored ?? estimateSellTimeHours(hours, scarcity);
+                const sellBucket =
+                    row.sell_time_bucket || sellTimeBucket(sellHours);
                 return [
                     Number(row.item_id),
                     {
                         pricingHours: hours,
                         scarcityFactor: scarcity,
                         replacementZeny: replacement,
-                        marketEstimate: stored ?? estimateMarketZeny(hours, scarcity)
+                        marketEstimate: stored ?? estimateMarketZeny(hours, scarcity),
+                        sellTimeHours: sellHours,
+                        sellTimeBucket: sellBucket,
+                        pricingRouteKind: row.pricing_route_kind || null,
+                        specialtyTier: row.specialty_tier || null
                     }
                 ];
             })
         );
+        const tasable = [...acqById.values()].filter((v) => v.marketEstimate != null).length;
         console.log(
-            `Acq pricing cargados: ${acqById.size} items (scale=${PRICE_SCALE} α=${PRICE_SCARCITY_ALPHA} cap=${PRICE_CAP})`
+            `Acq pricing cargados: ${acqById.size} items, ${tasable} tasables ` +
+                `(P scale=${PRICE_SCALE} α=${PRICE_SCARCITY_ALPHA}; T base=${SELL_TIME_BASE})`
         );
     } catch (error) {
         acqById = new Map();
@@ -168,8 +235,7 @@ export function marketMidValue(item) {
 }
 
 /**
- * Estimado pawn/mercado OzRo: min(cap, scale×log1p(H)×S^α).
- * Soft reference — not player-market data. null = untasable.
+ * Estimado pawn/mercado OzRo. null = untasable.
  */
 export function tasadorValue(item) {
     if (!item) return null;

@@ -8,6 +8,16 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '4 de diciembre de 2026',
+    milestone: true,
+    title: 'Simulador de mercado: modelo final de tasación',
+    paragraphs: [
+      'Se cierra el trabajo de meses sobre adquisición, escasez y liquidez: el Simulador de mercado de la Enciclopedia pasa a usar el modelo definitivo de tasación para cerca de 2.500 objetos con ruta fiable.',
+      'Cada objeto tasable muestra una tasación media de compra y un tiempo esperado de venta (horas, días, semanas o meses), derivados del esfuerzo mínimo de obtención y de la escasez estructural del farmeo. Los objetos sin fuente fiable quedan sin tasar.',
+      'La calculadora de farmeo se mantiene aparte, centrada en venta a NPC, zeny por kill/hora, acceso y dificultad para planear rutas estándar.',
+    ],
+  },
+  {
     date: '23 de noviembre de 2026',
     title: 'Storage a 800 items',
     paragraphs: [
