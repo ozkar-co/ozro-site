@@ -865,12 +865,12 @@ export interface ComboGroupDetail {
 
 export type ComboDetail = ComboSetSummary | ComboGroupDetail;
 
-export interface ComboSearchParams {
+export type ComboSearchParams = {
   q?: string;
   kind?: 'card' | 'equipment';
   page?: number;
   limit?: number;
-}
+};
 
 export interface ComboMetaResponse {
   kinds: { card: number; equipment: number };
@@ -918,12 +918,12 @@ export interface RecipeDetail extends RecipeSummary {
   sourceFile: string | null;
 }
 
-export interface RecipeSearchParams {
+export type RecipeSearchParams = {
   q?: string;
   family?: string;
   page?: number;
   limit?: number;
-}
+};
 
 export interface RecipeMetaResponse {
   families: Record<string, number>;
@@ -960,11 +960,11 @@ export interface EnchantSourceDetail extends EnchantSourceSummary {
   note: string;
 }
 
-export interface EnchantSearchParams {
+export type EnchantSearchParams = {
   q?: string;
   page?: number;
   limit?: number;
-}
+};
 
 export interface EnchantMetaResponse {
   enchantSources: number;
@@ -983,11 +983,11 @@ export interface SocketTransformSummary {
   to: EnchantItemRef;
 }
 
-export interface SocketSearchParams {
+export type SocketSearchParams = {
   q?: string;
   page?: number;
   limit?: number;
-}
+};
 
 export interface SocketMetaResponse {
   sources: number;
