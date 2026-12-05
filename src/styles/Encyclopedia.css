@@ -1053,6 +1053,18 @@
   height: 260px;
 }
 
+.custom-npc-modal .custom-npc-portrait.has-cutin {
+  width: 200px;
+  height: 300px;
+  padding: 0.35rem;
+  background: transparent;
+  border-color: #e8dcc0;
+}
+
+.custom-npc-modal .custom-npc-portrait.has-cutin img {
+  image-rendering: auto;
+}
+
 .custom-npc-modal-heading h4 {
   margin: 0.35rem 0 0.6rem;
   color: #333;
@@ -1124,6 +1136,11 @@
     width: 150px;
     height: 180px;
     margin: 0 auto;
+  }
+
+  .custom-npc-modal .custom-npc-portrait.has-cutin {
+    width: 140px;
+    height: 210px;
   }
 
   .custom-npc-modal-heading h4 {

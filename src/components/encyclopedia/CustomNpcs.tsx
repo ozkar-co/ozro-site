@@ -10,7 +10,10 @@ const FALLBACK_SPRITE = '/icons/npc.png';
 
 const NpcPortrait = ({ npc, large = false }: { npc: CustomNpc; large?: boolean }) => {
   const [sprite, setSprite] = useState<SpriteRect | null>(null);
+  const useCutin = Boolean(large && npc.cutin);
+
   useEffect(() => {
+    if (useCutin) return;
     let cancelled = false;
     resolveNpcSprite(npc.sprite).then((resolved) => {
       if (!cancelled) setSprite(resolved);
@@ -18,7 +21,15 @@ const NpcPortrait = ({ npc, large = false }: { npc: CustomNpc; large?: boolean }
     return () => {
       cancelled = true;
     };
-  }, [npc.sprite]);
+  }, [npc.sprite, useCutin]);
+
+  if (useCutin) {
+    return (
+      <div className="custom-npc-portrait is-large has-cutin">
+        <img src={npc.cutin} alt={npc.name} />
+      </div>
+    );
+  }
 
   return (
     <div className={large ? 'custom-npc-portrait is-large' : 'npc-sprite'}>

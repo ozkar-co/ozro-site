@@ -8,6 +8,22 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '5 de diciembre de 2026',
+    title: 'Retratos para NPCs custom',
+    paragraphs: [
+      'Los NPCs personalizados empiezan a tener retrato propio: ilustración de diálogo en el juego y en la ficha de detalles de la Enciclopedia.',
+      'Los primeros en estrenarlo son Garrett el Recolector y el Banquero de Rune-Midgard; el resto se irá sumando.',
+    ],
+  },
+  {
+    date: '4 de diciembre de 2026',
+    title: 'Garrett: más chatarra y mejor trato',
+    paragraphs: [
+      'Garrett el Recolector suma 274 objetos nuevos a su catálogo de compra (cerca de 470 tipos de chatarra) y amplía los encargos posibles.',
+      'Se rehizo su interacción: mesa corta del día por cuenta, regateo ocasional, presupuesto diario variable y diálogos más vivos. El encargo sigue aparte del cupo de compras.',
+    ],
+  },
+  {
     date: '4 de diciembre de 2026',
     milestone: true,
     title: 'Simulador de mercado: modelo final de tasación',

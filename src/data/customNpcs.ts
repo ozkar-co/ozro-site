@@ -8,6 +8,8 @@ export interface CustomNpc {
   name: string;
   role: string;
   sprite: string;
+  /** Dialogue cutin for the details modal (`/assets/npcs/cutins/…`). */
+  cutin?: string;
   summary: string;
   description: string[];
   services: string[];
@@ -38,6 +40,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Banquero de Rune-Midgard',
         role: 'Banco oficial',
         sprite: sprite('109'),
+        cutin: '/assets/npcs/cutins/ozro_banker.webp',
         summary:
           'Abre y consulta tu cuenta bancaria en las principales ciudades de Rune-Midgard.',
         description: [
@@ -70,6 +73,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Garrett el Recolector',
         role: 'Recolector de Geffen',
         sprite: sprite('1_M_SIGN1'),
+        cutin: '/assets/npcs/cutins/ozro_garrett.webp',
         summary:
           'Compra lo que otros tiran y ofrece contratos a quienes saben encontrar valor en lo que nadie mira.',
         description: [
@@ -80,11 +84,11 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Detrás de su tono socarrón hay un hombre que conoce el valor de las cosas pequeñas. En un mundo obsesionado con héroes y dragones, Garrett sigue creyendo que la basura de un hombre es el tesoro de otro.',
         ],
         services: [
-          'Compra chatarra del día',
-          'Contratos de recolección con tiempo límite',
+          'Mesa corta de chatarra del día (2–6 ítems)',
+          'Regateo ocasional que cambia el precio del día',
+          'Encargo diario con tiempo límite (aparte del cap)',
+          'Presupuesto diario variable por cuenta',
           'Paga en zeny y monedas OzRo',
-          'Ofertas y contratos rotan a diario',
-          'Trato por cuenta',
         ],
         locations: ['Geffen (143, 70)'],
         featured: true,
