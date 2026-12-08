@@ -127,12 +127,12 @@ const contentMap: Record<string, ReactNode> = {
         <h3>Patch OzRo (requerido)</h3>
         <p>
           Extrae sobre la carpeta del cliente despues de instalarlo. Este archivo se actualiza
-          con frecuencia; el enlace permanece fijo.
+          con frecuencia.
         </p>
         <ul>
           <li>
-            <a href="https://drive.google.com/file/d/1i9QjmnQFGhWL3amj-7_R7fViPIfaR-zH/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
-              Patch OzRo (Google Drive)
+            <a href="https://github.com/ozkar-co/ozro-cli/releases/latest/download/patch.zip" target="_blank" rel="noopener noreferrer">
+              Patch OzRo
             </a>
           </li>
         </ul>
