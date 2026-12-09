@@ -162,10 +162,20 @@ export async function loadAcquisitionForItems(itemIds) {
         loadNpcs([...npcIds])
     ]);
 
+    const floatingShopIds = [
+        ...new Set(
+            [...shopMap.values()]
+                .filter((s) => s.shopId && !s.mapId)
+                .map((s) => s.shopId)
+        )
+    ];
+    const shopVendors = await loadShopVendors(floatingShopIds);
+
     const result = new Map();
     for (const id of ids) {
         result.set(id, buildPayload(byItem.get(id) || [], {
             shopMap,
+            shopVendors,
             openerMap,
             boxChanceMap,
             recipeMap,
@@ -221,9 +231,43 @@ function buildPayload(rows, ctx) {
         if (type === 'mob_drop') continue;
 
         if (type === 'npc_shop') {
-            if (shops.length >= SHOP_LIST_CAP) continue;
             const meta = ctx.shopMap.get(row.source_ref) || {};
             const npc = ctx.npcMap.get(row.npc_id) || ctx.npcMap.get(meta.npcId) || {};
+            const price = n(meta.priceEffective) ?? n(row.price);
+            const priceSource = meta.priceSource || null;
+            const runtimeMutated = Boolean(meta.runtimeMutated);
+            const inventoryDeclared = meta.inventoryDeclared != null
+                ? Boolean(meta.inventoryDeclared)
+                : null;
+            const stock = n(row.stock) ?? n(meta.stock);
+            const vendors = (!meta.mapId && meta.shopId)
+                ? (ctx.shopVendors?.get(meta.shopId) || [])
+                : [];
+
+            if (vendors.length > 0) {
+                for (const vendor of vendors) {
+                    if (shops.length >= SHOP_LIST_CAP) break;
+                    shops.push({
+                        shopId: meta.shopId || null,
+                        shopName: cleanNpcName(vendor.name)
+                            || cleanNpcName(meta.shopName)
+                            || 'Tienda',
+                        npcId: vendor.npcId,
+                        mapId: vendor.mapId,
+                        x: vendor.x,
+                        y: vendor.y,
+                        price,
+                        priceSource,
+                        runtimeMutated,
+                        inventoryDeclared,
+                        stock,
+                        locationCount: vendors.length
+                    });
+                }
+                continue;
+            }
+
+            if (shops.length >= SHOP_LIST_CAP) continue;
             shops.push({
                 shopId: meta.shopId || null,
                 shopName: cleanNpcName(meta.shopName) || cleanNpcName(npc.name) || 'Tienda',
@@ -231,13 +275,12 @@ function buildPayload(rows, ctx) {
                 mapId: meta.mapId || npc.mapId || row.map_id || null,
                 x: meta.x ?? npc.x ?? null,
                 y: meta.y ?? npc.y ?? null,
-                price: n(meta.priceEffective) ?? n(row.price),
-                priceSource: meta.priceSource || null,
-                runtimeMutated: Boolean(meta.runtimeMutated),
-                inventoryDeclared: meta.inventoryDeclared != null
-                    ? Boolean(meta.inventoryDeclared)
-                    : null,
-                stock: n(row.stock) ?? n(meta.stock)
+                price,
+                priceSource,
+                runtimeMutated,
+                inventoryDeclared,
+                stock,
+                locationCount: 1
             });
             continue;
         }
@@ -352,7 +395,7 @@ function buildPayload(rows, ctx) {
         summary,
         labels: SOURCE_LABELS,
         shops,
-        shopTotal: summary.npc_shop || 0,
+        shopTotal: shops.length || summary.npc_shop || 0,
         boxes,
         boxTotal: summary.box_reward || 0,
         crafting,
@@ -401,6 +444,91 @@ async function loadShopMeta(sourceRefs) {
             inventoryDeclared: row.inventory_declared
         });
     }
+    return map;
+}
+
+/**
+ * Floating shops (- map) are sold via callshop. Resolve callers and their
+ * placed duplicates so the encyclopedia can link to a real map NPC.
+ * @returns {Map<string, Array<{npcId:string,name:string|null,mapId:string,x:number|null,y:number|null}>>}
+ */
+async function loadShopVendors(shopIds) {
+    const map = new Map();
+    const ids = [...new Set((shopIds || []).filter(Boolean))];
+    if (ids.length === 0) return map;
+
+    const linksTable = `${OZRO_PREFIX}npc_shop_links`;
+    const linkShopsTable = `${OZRO_PREFIX}npc_shop_link_shops`;
+    const npcsTable = `${OZRO_PREFIX}npcs`;
+    const placeholders = ids.map(() => '?').join(', ');
+
+    const callerRows = await query(
+        `SELECT ls.shop_id, l.caller_npc_id AS npc_id, n.name, n.map_id, n.x, n.y
+         FROM \`${linkShopsTable}\` ls
+         JOIN \`${linksTable}\` l ON l.link_id = ls.link_id
+         LEFT JOIN \`${npcsTable}\` n ON n.npc_id = l.caller_npc_id
+         WHERE ls.shop_id IN (${placeholders})
+           AND l.caller_npc_id IS NOT NULL`,
+        ids
+    );
+
+    const callersByShop = new Map();
+    const callerNames = new Set();
+    for (const row of callerRows) {
+        const list = callersByShop.get(row.shop_id) || [];
+        list.push(row);
+        callersByShop.set(row.shop_id, list);
+        if (row.name) callerNames.add(row.name);
+    }
+
+    const dupsByParent = new Map();
+    if (callerNames.size > 0) {
+        const nameList = [...callerNames];
+        const namePlaceholders = nameList.map(() => '?').join(', ');
+        const dupRows = await query(
+            `SELECT npc_id, name, map_id, x, y, duplicate_of
+             FROM \`${npcsTable}\`
+             WHERE duplicate_of IN (${namePlaceholders})
+               AND map_id IS NOT NULL
+               AND map_id <> ''
+             ORDER BY map_id ASC, x ASC, y ASC`,
+            nameList
+        );
+        for (const row of dupRows) {
+            const list = dupsByParent.get(row.duplicate_of) || [];
+            list.push(row);
+            dupsByParent.set(row.duplicate_of, list);
+        }
+    }
+
+    for (const shopId of ids) {
+        const seen = new Set();
+        const vendors = [];
+        const add = (row) => {
+            if (!row?.npc_id || !row.map_id || seen.has(row.npc_id)) return;
+            seen.add(row.npc_id);
+            vendors.push({
+                npcId: row.npc_id,
+                name: row.name || null,
+                mapId: row.map_id,
+                x: n(row.x),
+                y: n(row.y)
+            });
+        };
+
+        for (const caller of callersByShop.get(shopId) || []) {
+            if (caller.map_id) add(caller);
+            for (const dup of dupsByParent.get(caller.name) || []) add(dup);
+        }
+
+        vendors.sort((a, b) => {
+            const mapCmp = String(a.mapId).localeCompare(String(b.mapId));
+            if (mapCmp !== 0) return mapCmp;
+            return (a.x ?? 0) - (b.x ?? 0) || (a.y ?? 0) - (b.y ?? 0);
+        });
+        map.set(shopId, vendors);
+    }
+
     return map;
 }
 

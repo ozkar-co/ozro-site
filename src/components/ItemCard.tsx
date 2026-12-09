@@ -730,7 +730,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ result, compact = false }) => {
                   >
                     <ul className="acquisition-list">
                       {acquisition.shops.map((shop, index) => (
-                        <li key={`${shop.shopId || shop.shopName}-${index}`}>
+                        <li key={`${shop.shopId || shop.shopName}-${shop.mapId || ''}-${index}`}>
                           {shop.npcId ? (
                             <Link
                               to={`/database?tab=npcs&q=${encodeURIComponent(shop.npcId)}&run=1`}
@@ -745,7 +745,11 @@ const ItemCard: React.FC<ItemCardProps> = ({ result, compact = false }) => {
                             <>
                               {' · '}
                               <Link
-                                to={`/database?tab=maps&map=${encodeURIComponent(shop.mapId)}`}
+                                to={
+                                  shop.npcId
+                                    ? `/database?tab=maps&map=${encodeURIComponent(shop.mapId)}&npc=${encodeURIComponent(shop.npcId)}`
+                                    : `/database?tab=maps&map=${encodeURIComponent(shop.mapId)}`
+                                }
                                 className="dropped-by-map"
                               >
                                 {shop.mapId}

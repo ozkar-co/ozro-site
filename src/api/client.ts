@@ -302,6 +302,8 @@ export interface ItemAcquisition {
     runtimeMutated?: boolean;
     inventoryDeclared?: boolean | null;
     stock?: number | null;
+    /** Placed vendors resolved from callshop (+ duplicates); >1 for floating shops. */
+    locationCount?: number | null;
   }[];
   shopTotal?: number;
   boxes: {
