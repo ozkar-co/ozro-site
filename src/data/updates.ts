@@ -8,6 +8,13 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '8 de diciembre de 2026',
+    title: 'Tiendas vacías corregidas',
+    paragraphs: [
+      'Se solucionó un bug por el que varias tiendas (máquinas de soda, flechas y munición) abrían la ventana vacía y no dejaban comprar.',
+    ],
+  },
+  {
     date: '5 de diciembre de 2026',
     title: 'Retratos para NPCs custom',
     paragraphs: [
