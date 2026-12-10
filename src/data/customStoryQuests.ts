@@ -27,7 +27,7 @@ export const customStoryQuests: CustomStoryQuest[] = [
       'Tres caminos se cruzan: la forja de Geffen, el magma de Thor y el naufragio. Quien los recorre no sigue un mapa de encargos; sigue la voluntad de Volundr.',
     ],
     result:
-      'Cuando la cadena se completa, Sigrid forja Bendiciones del Herrero a cambio de Monedas de Bronce… y su retrato cambia: ya no solo cuenta la leyenda, la trabaja contigo.',
+      'Cuando la cadena se completa, Sigrid forja Bendiciones del Herrero a cambio de Monedas de Bronce.',
     npcs: [
       {
         id: 'sigrid',
