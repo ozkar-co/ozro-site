@@ -11,8 +11,8 @@ export const recentUpdates: UpdateEntry[] = [
     date: '9 de diciembre de 2026',
     title: 'Maretta: pociones por encargo en Aldebaran',
     paragraphs: [
-      'Nueva auxiliar del gremio de alquimistas en Aldebaran: Maretta prepara Red, Yellow, White y Blue Potion si le llevas los materiales y un fee bajo.',
-      'Trabaja por intentos con la misma fórmula del gremio (60% de éxito): verás el efecto de acierto o fallo de Pharmacy en cada uno y al final te entrega las que salieron.',
+      'Nueva auxiliar del gremio de alquimistas en Aldebaran: Maretta prepara Red, Yellow, White y Blue Potion si le llevas los materiales y un fee bajo. Incluido su cutin de diálogo.',
+      'Trabaja por intentos con la misma fórmula del gremio (60% de éxito): resuelve el lote en silencio y al final muestra un solo efecto de Pharmacy según si salió más de la mitad bien.',
     ],
   },
   {

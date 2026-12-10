@@ -175,6 +175,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Maretta',
         role: 'Aprendiz de alquimia',
         sprite: sprite('749'),
+        cutin: '/assets/npcs/cutins/ozro_maretta.webp',
         summary:
           'Aprendiz del gremio de Aldebaran: prepara pociones con tus materiales mientras perfecciona su técnica.',
         description: [
@@ -186,7 +187,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Elaboración de Red, Yellow, White y Blue Potion',
           'Materiales oficiales de Pharmacy + Medicine Bowl',
           'Fee bajo por intento (10z / 50z / 150z / 400z)',
-          '60% de éxito por intento, con efectos de Pharmacy',
+          '60% de éxito por intento; un efecto de Pharmacy al terminar el lote',
           'Hasta 50 intentos seguidos por encargo',
         ],
         locations: ['Aldebaran (133, 234)'],
