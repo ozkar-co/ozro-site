@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { customNpcGroups, type CustomNpc } from '../../data/customNpcs';
 import { resolveNpcSprite } from '../../api/npcData';
 import type { SpriteRect } from '../../api/assets';
 import AtlasSprite from '../AtlasSprite';
 import '../../styles/Information.css';
 import '../../styles/Encyclopedia.css';
+
+function findNpc(id: string): CustomNpc | null {
+  for (const group of customNpcGroups) {
+    const match = group.npcs.find((npc) => npc.id === id);
+    if (match) return match;
+  }
+  return null;
+}
 
 const FALLBACK_SPRITE = '/icons/npc.png';
 
@@ -110,7 +119,15 @@ const NpcCard = ({ npc, onOpen }: { npc: CustomNpc; onOpen: (npc: CustomNpc) => 
   </article>
 );
 
-const NpcModal = ({ npc, onClose }: { npc: CustomNpc; onClose: () => void }) => {
+const NpcModal = ({
+  npc,
+  onClose,
+  onOpenQuest,
+}: {
+  npc: CustomNpc;
+  onClose: () => void;
+  onOpenQuest: (questId: string) => void;
+}) => {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -154,6 +171,20 @@ const NpcModal = ({ npc, onClose }: { npc: CustomNpc; onClose: () => void }) => 
           {npc.description.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+          {npc.quest && (
+            <>
+              <h5>Quest relacionada</h5>
+              <p>
+                <button
+                  type="button"
+                  className="custom-quest-link"
+                  onClick={() => onOpenQuest(npc.quest!.id)}
+                >
+                  {npc.quest.title}
+                </button>
+              </p>
+            </>
+          )}
           <NpcDetails npc={npc} />
         </div>
       </div>
@@ -162,7 +193,33 @@ const NpcModal = ({ npc, onClose }: { npc: CustomNpc; onClose: () => void }) => 
 };
 
 const CustomNpcs = () => {
-  const [selectedNpc, setSelectedNpc] = useState<CustomNpc | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const npcParam = searchParams.get('npc');
+  const [selectedNpc, setSelectedNpc] = useState<CustomNpc | null>(
+    () => (npcParam ? findNpc(npcParam) : null)
+  );
+
+  useEffect(() => {
+    if (!npcParam) {
+      setSelectedNpc(null);
+      return;
+    }
+    setSelectedNpc(findNpc(npcParam));
+  }, [npcParam]);
+
+  const openNpc = (npc: CustomNpc) => {
+    setSelectedNpc(npc);
+    setSearchParams({ tab: 'npcs', npc: npc.id }, { replace: true });
+  };
+
+  const closeNpc = () => {
+    setSelectedNpc(null);
+    setSearchParams({ tab: 'npcs' }, { replace: true });
+  };
+
+  const openQuest = (questId: string) => {
+    setSearchParams({ tab: 'quests', quest: questId }, { replace: true });
+  };
 
   return (
     <div className="info-content custom-npcs">
@@ -178,14 +235,18 @@ const CustomNpcs = () => {
           <p>{group.description}</p>
           <div className="custom-npc-list">
             {group.npcs.map((npc) => (
-              <NpcCard key={npc.id} npc={npc} onOpen={setSelectedNpc} />
+              <NpcCard key={npc.id} npc={npc} onOpen={openNpc} />
             ))}
           </div>
         </section>
       ))}
 
       {selectedNpc && (
-        <NpcModal npc={selectedNpc} onClose={() => setSelectedNpc(null)} />
+        <NpcModal
+          npc={selectedNpc}
+          onClose={closeNpc}
+          onOpenQuest={openQuest}
+        />
       )}
     </div>
   );

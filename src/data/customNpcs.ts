@@ -3,6 +3,11 @@ export interface InvocationCostGroup {
   mvps: { name: string; keys: string[] }[];
 }
 
+export interface CustomNpcQuestLink {
+  id: string;
+  title: string;
+}
+
 export interface CustomNpc {
   id: string;
   name: string;
@@ -14,6 +19,8 @@ export interface CustomNpc {
   description: string[];
   services: string[];
   locations: string[];
+  /** Lore quest this NPC belongs to (encyclopedia story entry). */
+  quest?: CustomNpcQuestLink;
   invocationCosts?: InvocationCostGroup[];
   featured?: boolean;
 }
@@ -220,6 +227,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Consejo sobre mineral HD y Enriched',
         ],
         locations: ['Geffen, interior (geffen_in 99, 164)'],
+        quest: { id: 'volundr', title: 'Forja de Volundr' },
         featured: true,
       },
       {
@@ -240,6 +248,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Cooldown de 1 hora si fallas',
         ],
         locations: ['thor_v01 (49, 137)'],
+        quest: { id: 'volundr', title: 'Forja de Volundr' },
       },
       {
         id: 'kael',
@@ -258,6 +267,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Permiso de taller (progreso de quest)',
         ],
         locations: ['alb2trea (94, 107)'],
+        quest: { id: 'volundr', title: 'Forja de Volundr' },
       },
     ],
   },

@@ -5,20 +5,14 @@ import InfoSidebar from './InfoSidebar';
 import BountyBoards from './BountyBoards';
 import CustomNpcs from './encyclopedia/CustomNpcs';
 import CustomQuests from './encyclopedia/CustomQuests';
+import StoryQuests from './encyclopedia/StoryQuests';
+import CalculatorsHub from './encyclopedia/CalculatorsHub';
 import JunoMonsterSociety from './encyclopedia/JunoMonsterSociety';
 import EncyclopediaPlaceholder from './encyclopedia/EncyclopediaPlaceholder';
-import FarmingCalculator from './encyclopedia/FarmingCalculator';
-import DropCalculator from './encyclopedia/DropCalculator';
-import MarketSimulator from './encyclopedia/MarketSimulator';
 import WorldMap from './encyclopedia/WorldMap';
 import TransportMap from './encyclopedia/TransportMap';
 import References from './encyclopedia/References';
 import { CardCombos, EquipmentSets } from './encyclopedia/ComboCatalog';
-import {
-  AlchemyCalculator,
-  CookingCalculator,
-  ForgingCalculator
-} from './encyclopedia/RecipeCatalog';
 import EnchantCatalog from './encyclopedia/EnchantCatalog';
 import SocketCatalog from './encyclopedia/SocketCatalog';
 import type { InfoSection } from './Information';
@@ -30,123 +24,93 @@ const sections: InfoSection[] = [
     id: 'npcs',
     title: 'NPCs personalizados',
     icon: '/icons/npc.png',
-    category: 'Contenido personalizado',
+    category: 'Contenido OzRo',
+  },
+  {
+    id: 'quests',
+    title: 'Quests personalizadas',
+    icon: '/icons/hunt.png',
+    category: 'Contenido OzRo',
   },
   {
     id: 'bounty',
     title: 'Bounty Boards',
     icon: '/icons/bounty.png',
     iconItemId: 2272,
-    category: 'Contenido personalizado',
+    category: 'Contenido OzRo',
   },
   {
     id: 'repeatables',
     title: 'Quests repetibles',
     icon: '/icons/hunt.png',
-    category: 'Contenido personalizado',
+    category: 'Contenido OzRo',
   },
   {
     id: 'juno-society',
     title: 'Sociedad de Monstruos',
     icon: '/icons/hunt.png',
-    category: 'Contenido personalizado',
+    category: 'Contenido OzRo',
   },
   {
     id: 'episodes',
     title: 'Episodios',
     icon: '/icons/feature.png',
-    category: 'General',
+    category: 'Mundo y referencia',
   },
   {
     id: 'worldmap',
     title: 'Mapa del mundo',
     icon: '/icons/feature.png',
     iconItemId: 28354,
-    category: 'General',
+    category: 'Mundo y referencia',
   },
   {
     id: 'transport',
     title: 'Transporte',
     icon: '/icons/feature.png',
-    category: 'General',
+    category: 'Mundo y referencia',
   },
   {
     id: 'card-combos',
     title: 'Combos de cartas',
     icon: '/icons/unique.png',
-    category: 'General',
+    category: 'Mundo y referencia',
   },
   {
     id: 'equipment-sets',
     title: 'Sets de equipos',
     icon: '/icons/unique.png',
-    category: 'General',
+    category: 'Mundo y referencia',
   },
   {
     id: 'enchants',
     title: 'Enchants',
     icon: '/icons/buff.png',
-    category: 'General',
+    category: 'Mundo y referencia',
   },
   {
     id: 'socket-enchants',
     title: 'Socket enchants',
     icon: '/icons/buff.png',
-    category: 'General',
+    category: 'Mundo y referencia',
   },
   {
     id: 'hat-quests',
     title: 'Quests de sombreros',
     icon: '/icons/hunt.png',
-    category: 'General',
+    category: 'Mundo y referencia',
   },
   {
     id: 'creation-quests',
     title: 'Otras quests de creación',
     icon: '/icons/hunt.png',
-    category: 'General',
+    category: 'Mundo y referencia',
   },
   {
-    id: 'farming',
-    title: 'Calculadora de farmeo',
-    icon: '/icons/drop.png',
-    category: 'Utilidades',
-  },
-  {
-    id: 'drops',
-    title: 'Calculadora de drops',
-    icon: '/icons/hunt.png',
-    category: 'Utilidades',
-  },
-  {
-    id: 'simulator',
-    title: 'Simulador de mercado',
+    id: 'calculators',
+    title: 'Calculadoras',
     icon: '/icons/exp.png',
-    category: 'Utilidades',
-  },
-  {
-    id: 'references',
-    title: 'Calculadora de penalización',
-    icon: '/icons/exp.png',
-    category: 'Utilidades',
-  },
-  {
-    id: 'cooking',
-    title: 'Calculadora de cocina',
-    icon: '/icons/drop.png',
-    category: 'Utilidades',
-  },
-  {
-    id: 'alchemy',
-    title: 'Calculadora de alquimia',
-    icon: '/icons/drop.png',
-    category: 'Utilidades',
-  },
-  {
-    id: 'forging',
-    title: 'Calculadora de forja',
-    icon: '/icons/drop.png',
-    category: 'Utilidades',
+    category: 'Herramientas',
   },
 ];
 
@@ -189,7 +153,7 @@ const Encyclopedia = () => {
           <section className="encyclopedia-hero">
             <h1>Enciclopedia</h1>
             <p>
-              Guía de Rune-Midgard: lore personalizado, mapas, combos y utilidades del servidor.
+              Lore de OzRo, mapas, combos y herramientas del servidor.
             </p>
           </section>
 
@@ -197,11 +161,14 @@ const Encyclopedia = () => {
             <InfoSidebar
               sections={sections}
               selectedSection={selectedSection}
-              onSectionChange={(sectionId) => setSearchParams({ tab: sectionId }, { replace: true })}
+              onSectionChange={(sectionId) =>
+                setSearchParams({ tab: sectionId }, { replace: true })
+              }
             />
 
             <div className="encyclopedia-main">
               {selectedSection === 'npcs' && <CustomNpcs />}
+              {selectedSection === 'quests' && <StoryQuests />}
               {selectedSection === 'bounty' && (
                 <div className="info-content">
                   <BountyBoards embedded />
@@ -209,6 +176,7 @@ const Encyclopedia = () => {
               )}
               {selectedSection === 'repeatables' && <CustomQuests />}
               {selectedSection === 'juno-society' && <JunoMonsterSociety />}
+              {selectedSection === 'calculators' && <CalculatorsHub />}
 
               {selectedSection === 'episodes' && (
                 <section className="encyclopedia-episodes">
@@ -247,13 +215,6 @@ const Encyclopedia = () => {
               {selectedSection === 'equipment-sets' && <EquipmentSets />}
               {selectedSection === 'enchants' && <EnchantCatalog />}
               {selectedSection === 'socket-enchants' && <SocketCatalog />}
-              {selectedSection === 'farming' && <FarmingCalculator />}
-              {selectedSection === 'drops' && <DropCalculator />}
-              {selectedSection === 'simulator' && <MarketSimulator />}
-              {selectedSection === 'references' && <References />}
-              {selectedSection === 'cooking' && <CookingCalculator />}
-              {selectedSection === 'alchemy' && <AlchemyCalculator />}
-              {selectedSection === 'forging' && <ForgingCalculator />}
 
               {placeholder && (
                 <EncyclopediaPlaceholder
