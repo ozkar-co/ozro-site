@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import FarmingCalculator from './FarmingCalculator';
 import DropCalculator from './DropCalculator';

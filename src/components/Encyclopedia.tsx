@@ -11,7 +11,6 @@ import JunoMonsterSociety from './encyclopedia/JunoMonsterSociety';
 import EncyclopediaPlaceholder from './encyclopedia/EncyclopediaPlaceholder';
 import WorldMap from './encyclopedia/WorldMap';
 import TransportMap from './encyclopedia/TransportMap';
-import References from './encyclopedia/References';
 import { CardCombos, EquipmentSets } from './encyclopedia/ComboCatalog';
 import EnchantCatalog from './encyclopedia/EnchantCatalog';
 import SocketCatalog from './encyclopedia/SocketCatalog';
