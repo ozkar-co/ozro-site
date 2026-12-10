@@ -1294,25 +1294,32 @@
   grid-template-columns: 1fr;
 }
 
-.custom-calc-modal {
-  width: min(1100px, 96vw);
-  max-height: 92vh;
+.custom-calc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2c5aa0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-.custom-calc-modal-body {
-  padding: 0 1.25rem 1.25rem;
-  overflow: auto;
-  max-height: calc(92vh - 140px);
+.custom-calc-back:hover {
+  color: #1a3f75;
+}
+
+.custom-calc-view-body {
+  margin-top: 0.5rem;
 }
 
 @media (max-width: 720px) {
   .custom-quest-cast {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .custom-calc-modal {
-    width: 100vw;
-    max-height: 100vh;
-    border-radius: 0;
   }
 }

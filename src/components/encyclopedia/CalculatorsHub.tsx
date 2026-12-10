@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import FarmingCalculator from './FarmingCalculator';
 import DropCalculator from './DropCalculator';
@@ -81,55 +81,6 @@ const CALCULATORS: CalculatorEntry[] = [
   },
 ];
 
-const CalculatorModal = ({
-  entry,
-  onClose,
-}: {
-  entry: CalculatorEntry;
-  onClose: () => void;
-}) => {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
-
-  return (
-    <div className="custom-npc-modal-backdrop" onClick={onClose} role="presentation">
-      <div
-        className="custom-npc-modal custom-calc-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={entry.title}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <button
-          type="button"
-          className="custom-npc-modal-close"
-          onClick={onClose}
-          aria-label="Cerrar"
-        >
-          ×
-        </button>
-        <div className="custom-npc-modal-hero">
-          <div className="custom-npc-modal-heading">
-            <span className="custom-npc-role">Herramienta</span>
-            <h4>{entry.title}</h4>
-            <p>{entry.summary}</p>
-          </div>
-        </div>
-        <div className="custom-calc-modal-body">{entry.body}</div>
-      </div>
-    </div>
-  );
-};
-
 const CalculatorsHub = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const toolParam = searchParams.get('tool') as CalculatorId | null;
@@ -144,12 +95,28 @@ const CalculatorsHub = () => {
     setSearchParams({ tab: 'calculators' }, { replace: true });
   };
 
+  if (selected) {
+    return (
+      <div className="info-content custom-npcs custom-calc-view">
+        <button
+          type="button"
+          className="custom-calc-back"
+          onClick={closeTool}
+        >
+          ← Volver a calculadoras
+        </button>
+        <h2>{selected.title}</h2>
+        <p className="custom-section-intro">{selected.summary}</p>
+        <div className="custom-calc-view-body">{selected.body}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="info-content custom-npcs">
       <h2>Calculadoras</h2>
       <p className="custom-section-intro">
-        Herramientas de OzRo para farmeo, craft, mercado y penalización. Abrí cada
-        una en el panel de detalle.
+        Herramientas de OzRo para farmeo, craft, mercado y penalización.
       </p>
 
       <div className="custom-npc-list">
@@ -175,8 +142,6 @@ const CalculatorsHub = () => {
           </article>
         ))}
       </div>
-
-      {selected && <CalculatorModal entry={selected} onClose={closeTool} />}
     </div>
   );
 };
