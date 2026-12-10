@@ -170,6 +170,27 @@ export const customNpcGroups: CustomNpcGroup[] = [
         ],
         locations: ['Morroc'],
       },
+      {
+        id: 'maretta',
+        name: 'Maretta',
+        role: 'Aprendiz de alquimia',
+        sprite: sprite('749'),
+        summary:
+          'Aprendiz del gremio de Aldebaran: prepara pociones con tus materiales mientras perfecciona su técnica.',
+        description: [
+          'Maretta entró al Gremio de Alquimistas de Aldebaran con más entusiasmo que pulso. Todavía no confía del todo en sus manos, así que cada mezcla es un ensayo: a veces la fórmula cuaja, a veces se echa a perder.',
+          'Para ganar práctica —y un poco de fee— ofrece sus servicios al público. Tú pones hierbas, frascos y Medicine Bowl; ella pone el fuego, el nervio y la fórmula del gremio.',
+          'No promete milagros. Promete intentos. Y si sale bien, te llevas Red, Yellow, White o Blue Potion hechas como manda Pharmacy.',
+        ],
+        services: [
+          'Elaboración de Red, Yellow, White y Blue Potion',
+          'Materiales oficiales de Pharmacy + Medicine Bowl',
+          'Fee bajo por intento (10z / 50z / 150z / 400z)',
+          '60% de éxito por intento, con efectos de Pharmacy',
+          'Hasta 50 intentos seguidos por encargo',
+        ],
+        locations: ['Aldebaran (133, 234)'],
+      },
     ],
   },
   {

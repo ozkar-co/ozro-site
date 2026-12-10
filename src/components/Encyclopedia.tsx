@@ -5,6 +5,7 @@ import InfoSidebar from './InfoSidebar';
 import BountyBoards from './BountyBoards';
 import CustomNpcs from './encyclopedia/CustomNpcs';
 import CustomQuests from './encyclopedia/CustomQuests';
+import JunoMonsterSociety from './encyclopedia/JunoMonsterSociety';
 import EncyclopediaPlaceholder from './encyclopedia/EncyclopediaPlaceholder';
 import FarmingCalculator from './encyclopedia/FarmingCalculator';
 import DropCalculator from './encyclopedia/DropCalculator';
@@ -41,6 +42,12 @@ const sections: InfoSection[] = [
   {
     id: 'repeatables',
     title: 'Quests repetibles',
+    icon: '/icons/hunt.png',
+    category: 'Contenido personalizado',
+  },
+  {
+    id: 'juno-society',
+    title: 'Sociedad de Monstruos',
     icon: '/icons/hunt.png',
     category: 'Contenido personalizado',
   },
@@ -201,6 +208,7 @@ const Encyclopedia = () => {
                 </div>
               )}
               {selectedSection === 'repeatables' && <CustomQuests />}
+              {selectedSection === 'juno-society' && <JunoMonsterSociety />}
 
               {selectedSection === 'episodes' && (
                 <section className="encyclopedia-episodes">

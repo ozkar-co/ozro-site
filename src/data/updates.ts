@@ -8,6 +8,36 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '9 de diciembre de 2026',
+    title: 'Maretta: pociones por encargo en Aldebaran',
+    paragraphs: [
+      'Nueva auxiliar del gremio de alquimistas en Aldebaran: Maretta prepara Red, Yellow, White y Blue Potion si le llevas los materiales y un fee bajo.',
+      'Trabaja por intentos con la misma fórmula del gremio (60% de éxito): verás el efecto de acierto o fallo de Pharmacy en cada uno y al final te entrega las que salieron.',
+    ],
+  },
+  {
+    date: '9 de diciembre de 2026',
+    title: 'Balanceo de consumibles',
+    paragraphs: [
+      'Se ajustó el drop de algunos consumibles demasiado generosos en zonas y instancias concretas.',
+    ],
+  },
+  {
+    date: '9 de diciembre de 2026',
+    title: 'Sociedad de Monstruos de Juno',
+    paragraphs: [
+      'Los NPCs de la Sociedad de Monstruos de Juno pasan a español.',
+      'Se rediseñaron los viajes: en las ciudades solo lore y reclutamiento hacia la sede; desde Juno, teletransporte a los examinadores a cambio de 1 Blue Gemstone y 10.000 zeny; en los examinadores, 1 soda para iniciar el diario, 3 para acelerarlo, y regreso gratis a Juno.',
+    ],
+  },
+  {
+    date: '9 de diciembre de 2026',
+    title: 'NPCs OzRo en español',
+    paragraphs: [
+      'Se tradujeron al español nombres visibles y destinos de warps de NPCs custom OzRo: tablones de recompensas, warps Kafra, archivista de cartas y títulos de quests repetibles.',
+    ],
+  },
+  {
     date: '8 de diciembre de 2026',
     title: 'Tiendas vacías corregidas',
     paragraphs: [
