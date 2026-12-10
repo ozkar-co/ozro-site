@@ -1294,24 +1294,21 @@
   grid-template-columns: 1fr;
 }
 
-.custom-calc-back {
-  display: inline-flex;
+.custom-calc-view-header {
+  display: flex;
   align-items: center;
-  gap: 0.25rem;
-  margin: 0 0 0.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #2c5aa0;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.35rem;
 }
 
-.custom-calc-back:hover {
-  color: #1a3f75;
+.custom-calc-view-header h2 {
+  margin: 0;
+}
+
+.custom-calc-view-header .custom-calc-back {
+  flex-shrink: 0;
+  margin: 0;
 }
 
 .custom-calc-view-body {

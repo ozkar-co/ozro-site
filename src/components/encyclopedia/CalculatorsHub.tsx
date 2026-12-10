@@ -98,14 +98,16 @@ const CalculatorsHub = () => {
   if (selected) {
     return (
       <div className="info-content custom-npcs custom-calc-view">
-        <button
-          type="button"
-          className="custom-calc-back"
-          onClick={closeTool}
-        >
-          ← Volver a calculadoras
-        </button>
-        <h2>{selected.title}</h2>
+        <div className="custom-calc-view-header">
+          <h2>{selected.title}</h2>
+          <button
+            type="button"
+            className="custom-npc-details custom-calc-back"
+            onClick={closeTool}
+          >
+            Volver
+          </button>
+        </div>
         <p className="custom-section-intro">{selected.summary}</p>
         <div className="custom-calc-view-body">{selected.body}</div>
       </div>
