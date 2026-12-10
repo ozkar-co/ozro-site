@@ -8,11 +8,11 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
-    date: '9 de diciembre de 2026',
-    title: 'Forja de Volundr: Sigrid, Logi y Kael',
+    date: '10 de diciembre de 2026',
+    title: 'Quest Forja de Volundr',
     paragraphs: [
-      'Cadena nueva de Bendiciones del Herrero: Sigrid en Geffen, el diablillo Logi en el Volcán de Thor y el alquimista Kael en la isla frente a Alberta. Incluidos cutins de diálogo.',
-      'Tras completar la quest, Sigrid forja Blacksmith Blessing por dos Monedas de Bronce y cambia de retrato cuando ya puede vender.',
+      'Nueva quest personalizada: Forja de Volundr. Sigrid (Geffen), Logi (Volcán de Thor) y Kael (isla frente a Alberta) abren el camino a las Bendiciones del Herrero, con cutins de diálogo.',
+      'Al completar la cadena, Sigrid forja Blacksmith Blessing a cambio de dos Monedas de Bronce. La entrada de lore está en Enciclopedia → Quests personalizadas.',
     ],
   },
   {
