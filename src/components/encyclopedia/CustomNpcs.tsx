@@ -226,7 +226,7 @@ const CustomNpcs = () => {
       <h2>NPCs personalizados</h2>
       <p className="custom-section-intro">
         Habitantes de Rune-Midgard con funciones propias de OzRo: economía, soporte,
-        colecciones y lore. Las descripciones salen de los scripts activos del servidor.
+        colecciones y lore.
       </p>
 
       {customNpcGroups.map((group) => (

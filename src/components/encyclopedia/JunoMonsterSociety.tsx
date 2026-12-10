@@ -27,14 +27,15 @@ const JunoMonsterSociety = () => (
           a un examinador por 1 Blue Gemstone + 10.000 zeny, según tu nivel.
         </li>
         <li>
-          <strong>Ciudades:</strong> asistentes solo dan lore y te apuntan a Juno
-          ({junoSocietyHubs.cityAssistants.map((a) => a.city).join(', ')}).
+          <strong>Ciudades:</strong> los asistentes cuentan de la Sociedad y te
+          envían a Juno (
+          {junoSocietyHubs.cityAssistants.map((a) => a.city).join(', ')}).
         </li>
         <li>
           <strong>Soda:</strong> {junoSocietyHubs.soda.itemName}. Hace falta{' '}
           {junoSocietyHubs.soda.startCost} para aceptar la misión; con{' '}
-          {junoSocietyHubs.soda.cooldownSkipCost} puedes saltar el cooldown diario
-          si el examinador ya “cerró” por hoy. Máquinas a{' '}
+          {junoSocietyHubs.soda.cooldownSkipCost} puedes volver a hablar con el
+          examinador si ya cerró por hoy. Máquinas a{' '}
           {formatExp(junoSocietyHubs.soda.shopPrice)}z en{' '}
           {junoSocietyHubs.soda.machines.join(', ')}.
         </li>

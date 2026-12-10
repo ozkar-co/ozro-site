@@ -40,7 +40,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
     id: 'commerce',
     title: 'Comercio y colección',
     description:
-      'NPCs que mueven la economía del servidor: compran chatarra, venden gemas, cambian puntos y administran el archivo de cartas.',
+      'Comerciantes y coleccionistas: compran chatarra, venden gemas, cambian puntos y llevan el archivo de cartas.',
     npcs: [
       {
         id: 'banker',
@@ -93,11 +93,31 @@ export const customNpcGroups: CustomNpcGroup[] = [
         services: [
           'Mesa corta de chatarra del día (2–6 ítems)',
           'Regateo ocasional que cambia el precio del día',
-          'Encargo diario con tiempo límite (aparte del cap)',
-          'Presupuesto diario variable por cuenta',
+          'Encargo diario con tiempo límite, aparte del presupuesto de compra',
+          'Presupuesto diario compartido por la cuenta',
           'Paga en zeny y monedas OzRo',
         ],
         locations: ['Geffen (143, 70)'],
+        featured: true,
+      },
+      {
+        id: 'einar',
+        name: 'Einar el Carretero',
+        role: 'Carretero de paso',
+        sprite: sprite('85'),
+        summary:
+          'Aparece en Alberta alrededor de las 15:00 y las 19:00. Si se le perdieron monedas en el camino, puede decirte por dónde pasó.',
+        description: [
+          'Einar recorre Rune-Midgard con una carreta que siempre parece a punto de desarmarse. Llega a Alberta, revisa la mercancía, se queja del eje… y a veces admite que se le escaparon monedas en la ruta del día.',
+          'No está todo el día en la plaza: se le ve una hora antes de cada ventana, durante media hora de “pérdidas” y una hora después lamentando lo tarde que ya es. El resto del tiempo, la carreta ya no está.',
+          'Quien pregunte a tiempo puede saber cerca de qué campo pasó. Las monedas no las reclama: serán del primero que las encuentre entre los monstruos del camino.',
+        ],
+        services: [
+          'Ventanas diarias a las 15:00 y 19:00 (30 minutos)',
+          'Indica el campo por el que pasó ese día',
+          'Monedas de Bronce, Plata y Oro en ese campo mientras dura la ventana',
+        ],
+        locations: ['Alberta (186, 155) — solo alrededor de las ventanas'],
         featured: true,
       },
       {
@@ -127,14 +147,12 @@ export const customNpcGroups: CustomNpcGroup[] = [
         description: [
           'La Iniciativa de Archivo Arcano documenta las cartas que vas encontrando. Al registrarlas, el progreso queda guardado en la cuenta y no se pierde al cambiar de personaje.',
           'El archivo separa las cartas por categorías, muestra el porcentaje completado, permite explorar la colección y lista las cartas que todavía faltan.',
-          'Es una de las metas de largo plazo del servidor. Sus datos existentes deben preservarse en cualquier cambio futuro.',
         ],
         services: [
           'Registrar cartas del inventario',
           'Progreso general y por categoría',
           'Explorar la colección',
           'Lista de cartas faltantes',
-          'Datos persistentes por cuenta (#CARD_SEEN_*, #CARD_CT_*)',
         ],
         locations: ['Geffen (158, 40)', 'Prontera (123, 98)'],
       },
@@ -188,13 +206,13 @@ export const customNpcGroups: CustomNpcGroup[] = [
         description: [
           'Maretta entró al Gremio de Alquimistas de Aldebaran con más entusiasmo que pulso. Todavía no confía del todo en sus manos, así que cada mezcla es un ensayo: a veces la fórmula cuaja, a veces se echa a perder.',
           'Para ganar práctica —y un poco de fee— ofrece sus servicios al público. Tú pones hierbas, frascos y Medicine Bowl; ella pone el fuego, el nervio y la fórmula del gremio.',
-          'No promete milagros. Promete intentos. Y si sale bien, te llevas Red, Yellow, White o Blue Potion hechas como manda Pharmacy.',
+          'No promete milagros. Promete intentos. Y si sale bien, te llevas Red, Yellow, White o Blue Potion.',
         ],
         services: [
           'Elaboración de Red, Yellow, White y Blue Potion',
-          'Materiales oficiales de Pharmacy + Medicine Bowl',
+          'Materiales del gremio + Medicine Bowl',
           'Fee bajo por intento (10z / 50z / 150z / 400z)',
-          '60% de éxito por intento; un efecto de Pharmacy al terminar el lote',
+          '60% de éxito por intento',
           'Hasta 50 intentos seguidos por encargo',
         ],
         locations: ['Aldebaran (133, 234)'],
@@ -222,11 +240,11 @@ export const customNpcGroups: CustomNpcGroup[] = [
         ],
         services: [
           'Historia de Volundr',
-          'Quest del ascua y el taller (ozro_volund)',
-          'Fabricación de Blacksmith Blessing (2× Moneda de Bronce)',
+          'Cadena del ascua y el taller',
+          'Fabricación de Bendición del Herrero (2× Moneda de Bronce)',
           'Consejo sobre mineral HD y Enriched',
         ],
-        locations: ['Geffen, interior (geffen_in 99, 164)'],
+        locations: ['Geffen, interior de la forja (99, 164)'],
         quest: { id: 'volundr', title: 'Forja de Volundr' },
         featured: true,
       },
@@ -243,11 +261,11 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Acepta una prueba de tres preguntas sobre el herrero legendario. Si aciertas, te da el ascua; si fallas, se enfurece y hay que esperar a que se calme.',
         ],
         services: [
-          'Quiz sobre Volundr',
-          'Entrega del ascua (progreso de quest)',
-          'Cooldown de 1 hora si fallas',
+          'Prueba sobre Volundr',
+          'Entrega del ascua',
+          'Si fallas, hay que esperar una hora a que se calme',
         ],
-        locations: ['thor_v01 (49, 137)'],
+        locations: ['Volcán de Thor (49, 137)'],
         quest: { id: 'volundr', title: 'Forja de Volundr' },
       },
       {
@@ -264,9 +282,9 @@ export const customNpcGroups: CustomNpcGroup[] = [
         ],
         services: [
           'Encargo de muestras del naufragio',
-          'Permiso de taller (progreso de quest)',
+          'Permiso para usar su taller',
         ],
-        locations: ['alb2trea (94, 107)'],
+        locations: ['Isla frente a Alberta (94, 107)'],
         quest: { id: 'volundr', title: 'Forja de Volundr' },
       },
     ],
@@ -367,14 +385,13 @@ export const customNpcGroups: CustomNpcGroup[] = [
         summary:
           'Entrega un Soul Link de 20 minutos por 20.000 zeny, según el job del personaje.',
         description: [
-          'Kessinger invoca el espíritu ancestral que corresponde al job base del personaje. El vínculo dura 20 minutos y cuesta 20.000 zeny.',
-          'Cubre jobs 2-1 y 2-2, y también algunos jobs extendidos. Si el job no tiene un espíritu asociado, no realiza el ritual.',
+          'Kessinger invoca el espíritu ancestral que corresponde a la clase del personaje. El vínculo dura 20 minutos y cuesta 20.000 zeny.',
+          'Sirve para clases de segunda y algunas rutas posteriores. Si no hay un espíritu asociado a tu clase, no realiza el ritual.',
         ],
         services: [
-          'Soul Link según BaseJob',
+          'Soul Link según la clase',
           'Duración: 20 minutos',
           'Costo: 20.000 zeny',
-          'Compatible con jobs 2-1, 2-2 y algunos extendidos',
         ],
         locations: [
           'Yuno (145, 185)',
@@ -536,7 +553,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         summary:
           'Lleva la cuenta de tus muertes y de los ecos de muerte de todo el reino.',
         description: [
-          'Ludovico escucha los ecos de quienes caen en Rune-Midgard. Puede decirte cuántas veces ha muerto tu personaje y cuántas muertes se han registrado en todo el servidor.',
+          'Ludovico escucha los ecos de quienes caen en Rune-Midgard. Puede decirte cuántas veces ha muerto tu personaje y cuántas muertes se han registrado en todo el reino.',
         ],
         services: [
           'Muertes del personaje',
