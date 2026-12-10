@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '10 de diciembre de 2026',
+    title: 'Liora y Othman: rastreadores de Midgard',
+    paragraphs: [
+      'Nuevos NPCs itinerantes: Liora ofrece contratos de caza a cambio de zeny y Monedas de Plata; Othman canjea esas monedas por sombreros y trofeos de ruta.',
+      'Rotan juntos por Prontera, Izlude, Geffen, Payon, Morocc, Alberta y Al De Baran. Detalles y listado de trofeos en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '10 de diciembre de 2026',
     title: 'Próximo evento en la home',
     paragraphs: [
       'La tarjeta de estado del servidor muestra el próximo evento recurrente: Einar el Carretero, con ventanas diarias a las 15:00 y 19:00 (hora del servidor) y aviso cuando está en curso.',

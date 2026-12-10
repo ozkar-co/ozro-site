@@ -220,6 +220,76 @@ export const customNpcGroups: CustomNpcGroup[] = [
     ],
   },
   {
+    id: 'rastreadores',
+    title: 'Rastreadores de Midgard',
+    description:
+      'Una cazadora de plagas y un mercader de trofeos que trabajan fuera del radar. Cambian de ciudad cada día.',
+    npcs: [
+      {
+        id: 'liora',
+        name: 'Liora',
+        role: 'Cazadora de plagas',
+        sprite: sprite('4_F_EDEN_MASTER'),
+        cutin: '/assets/npcs/cutins/ozro_liora.webp',
+        summary:
+          'Contratos de caza por zeny y Monedas de Plata. No firma con cualquiera… ni se queda mucho tiempo en el mismo mapa.',
+        description: [
+          'Liora limpia rutas y granjas de alimañas por contrato. Cobra porque le conviene, no porque el reino lo pida.',
+          'Quien busca medallas o himnos se equivoca de sombra: ella paga en monedas y espera resultados, no discursos.',
+          'Viaja con su socio mercader. Si un día no la encuentras en una ciudad, prueba otra: el puesto se mueve.',
+        ],
+        services: [
+          'Contratos de caza de plagas (un trabajo a la vez)',
+          'Pago en zeny y Monedas de Plata',
+          'Puesto itinerante por las ciudades principales',
+        ],
+        locations: [
+          'Prontera (202, 247)',
+          'Izlude (137, 127)',
+          'Geffen (95, 178)',
+          'Payon (228, 182)',
+          'Morocc (236, 150)',
+          'Alberta (117, 160)',
+          'Al De Baran (182, 170)',
+          'Un puesto activo por día (junto a Othman)',
+        ],
+        featured: true,
+      },
+      {
+        id: 'othman',
+        name: 'Othman',
+        role: 'Mercader de trofeos',
+        sprite: sprite('4_M_04'),
+        cutin: '/assets/npcs/cutins/ozro_othman.webp',
+        summary:
+          'Cambia Monedas de Plata por sombreros y rarezas de ruta. Cuanto más arriesgas, más raro puede salir el trofeo.',
+        description: [
+          'Othman vende lo que el camino deja… y a veces lo que la gente no quiere admitir que necesita. Trabaja a la sombra de Liora: ella caza, él limpia el rastro y las deudas.',
+          'Sus “trofeos de campaña” se pagan solo con Monedas de Plata. Tú eliges cuánto arriesgar; él no promete el sombrero que imaginas, solo una tirada del montón correspondiente.',
+          'Lo común es lo que se ve en ferias y caminos. Lo raro ya huele a campaña seria. Lo único… casi nadie lo ve dos veces.',
+        ],
+        services: [
+          'Gacha de sombreros a cambio de Monedas de Plata',
+          'Trofeos comunes: Observer, Ayothaya King\'s Hat, Classic Hat, Beanie, Straw Hat, Parcel Hat, Party Hat, Grand Peco Hairband, Snake Head Hat, Frog Hat, Puppy Hat, Smokie Leaf, Mini Propeller, Ear Muffs, Engineer Cap, Lunatic Hat, General Helmet, Apple of Archer, Deviruchi Hat, Alice Doll, Ship Captain Hat',
+          'Trofeos raros: Hunter\'s Cap, Cat Ear Beret, Fancy Phantom Mask, Korean Judge Hat, Magician Knit Hat, Raccoon Hat, Mercury Riser, Garuda Hat, Gryphon Hat, Magic Eyes',
+          'Sombreros únicos: Evil Marcher Hat, Dragon Arhat Mask',
+          'Mismo puesto itinerante que Liora',
+        ],
+        locations: [
+          'Prontera (204, 247)',
+          'Izlude (137, 124)',
+          'Geffen (93, 177)',
+          'Payon (229, 180)',
+          'Morocc (238, 148)',
+          'Alberta (119, 160)',
+          'Al De Baran (184, 170)',
+          'Un puesto activo por día (junto a Liora)',
+        ],
+        featured: true,
+      },
+    ],
+  },
+  {
     id: 'volundr',
     title: 'Forja de Volundr',
     description:
