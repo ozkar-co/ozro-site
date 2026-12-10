@@ -9,12 +9,20 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '10 de diciembre de 2026',
+    title: 'Próximo evento en la home',
+    paragraphs: [
+      'La tarjeta de estado del servidor muestra el próximo evento recurrente: Einar el Carretero, con ventanas diarias a las 15:00 y 19:00 (hora del servidor) y aviso cuando está en curso.',
+    ],
+  },
+  {
+    date: '10 de diciembre de 2026',
     title: 'Quest Forja de Volundr',
     paragraphs: [
       'Nueva quest personalizada: Forja de Volundr. Sigrid (Geffen), Logi (Volcán de Thor) y Kael (isla frente a Alberta) abren el camino a las Bendiciones del Herrero, con cutins de diálogo.',
       'Al completar la cadena, Sigrid forja Blacksmith Blessing a cambio de dos Monedas de Bronce. La entrada de lore está en Enciclopedia → Quests personalizadas.',
     ],
   },
+
   {
     date: '9 de diciembre de 2026',
     title: 'Maretta: pociones por encargo en Aldebaran',

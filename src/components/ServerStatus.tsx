@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import '../styles/ServerStatus.css';
 import { apiClient } from '../api/client';
+import { formatEventCard, getEventOccurrence, type EventCardCopy } from '../data/events';
 
 interface StatusItemProps {
   title: string;
@@ -16,8 +17,6 @@ interface ServerStatusData {
   serverStatusClass: string;
   players: number;
   ping: number;
-  eventName: string;
-  eventDate: string;
 }
 
 const SERVER_STATUS_LABELS: Record<string, string> = {
@@ -51,6 +50,19 @@ function resolveServerStatus(services: ServiceStatus): { label: string; classNam
   return { label: SERVER_STATUS_LABELS.Offline, className: 'offline' };
 }
 
+function readEventCard(now = new Date()): EventCardCopy {
+  const occurrence = getEventOccurrence(now);
+  if (!occurrence) {
+    return {
+      label: 'Próximo Evento',
+      time: '—',
+      title: 'Sin eventos programados',
+      subtitle: '',
+    };
+  }
+  return formatEventCard(occurrence, now);
+}
+
 const StatusItem = ({ title, icon, value, type = 'status', statusClass }: StatusItemProps) => (
   <div className="status-item">
     <div className="status-icon">
@@ -74,9 +86,8 @@ const ServerStatus = () => {
     serverStatusClass: 'offline',
     players: 0,
     ping: -1,
-    eventName: 'Por definir',
-    eventDate: 'Por definir'
   });
+  const [eventCard, setEventCard] = useState<EventCardCopy>(() => readEventCard());
 
   const fetchStatus = useCallback(async () => {
     const startTime = performance.now();
@@ -96,14 +107,13 @@ const ServerStatus = () => {
       };
       const { label, className } = resolveServerStatus(services);
 
-      setStatusData((prev) => ({
-        ...prev,
+      setStatusData({
         uptime: formatUptime(uptimeRes.uptime.formatted),
         server: label,
         serverStatusClass: className,
         players: playersRes.online,
         ping
-      }));
+      });
     } catch (error) {
       console.error('Error al conectar con la API:', error);
       setStatusData((prev) => ({
@@ -120,6 +130,13 @@ const ServerStatus = () => {
     const interval = setInterval(fetchStatus, 30000);
     return () => clearInterval(interval);
   }, [fetchStatus]);
+
+  useEffect(() => {
+    const refreshEvent = () => setEventCard(readEventCard());
+    refreshEvent();
+    const interval = setInterval(refreshEvent, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -160,10 +177,13 @@ const ServerStatus = () => {
             </div>
             <div className="event-info">
               <div className="event-header">
-                <span className="event-label">Próximo Evento</span>
-                <span className="event-time">{statusData.eventDate}</span>
+                <span className="event-label">{eventCard.label}</span>
+                <span className="event-time">{eventCard.time}</span>
               </div>
-              <h4 className="event-title">{statusData.eventName}</h4>
+              <h4 className="event-title">{eventCard.title}</h4>
+              {eventCard.subtitle ? (
+                <p className="event-subtitle">{eventCard.subtitle}</p>
+              ) : null}
             </div>
           </div>
         </div>
