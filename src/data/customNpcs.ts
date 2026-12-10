@@ -195,6 +195,73 @@ export const customNpcGroups: CustomNpcGroup[] = [
     ],
   },
   {
+    id: 'volundr',
+    title: 'Forja de Volundr',
+    description:
+      'La cadena de Sigrid, Logi y Kael: el pulso del herrero legendario, el ascua del diablillo y el taller del alquimista.',
+    npcs: [
+      {
+        id: 'sigrid',
+        name: 'Sigrid',
+        role: 'Forjadora de Geffen',
+        sprite: sprite('4_F_JOB_BLACKSMITH'),
+        cutin: '/assets/npcs/cutins/ozro_sigrid.webp',
+        summary:
+          'Heredó el pulso de Volundr. Tras ayudarla, forja Bendiciones del Herrero a cambio de Monedas de Bronce.',
+        description: [
+          'Sigrid trabaja en el interior de Geffen con técnicas que aprendió de Volundr en una sola noche: no el rencor del príncipe herrero, sino el pulso.',
+          'Para fabricar Bendiciones del Herrero necesita un ascua digna —en manos de Logi, en el Volcán de Thor— y un taller de alquimista decente, el de Kael en la isla frente a Alberta.',
+          'Cuando la cadena está completa, Sigrid forja Bendiciones por dos Monedas de Bronce cada una y puede hablar del mineral HD, el Enriched y la historia de Volundr.',
+        ],
+        services: [
+          'Historia de Volundr',
+          'Quest del ascua y el taller (ozro_volund)',
+          'Fabricación de Blacksmith Blessing (2× Moneda de Bronce)',
+          'Consejo sobre mineral HD y Enriched',
+        ],
+        locations: ['Geffen, interior (geffen_in 99, 164)'],
+        featured: true,
+      },
+      {
+        id: 'logi',
+        name: 'Logi',
+        role: 'Diablillo del Volcán de Thor',
+        sprite: sprite('1837'),
+        cutin: '/assets/npcs/cutins/ozro_logi.webp',
+        summary:
+          'Amigo gruñón de Volundr. Si demuestras conocer su historia, te entrega el ascua.',
+        description: [
+          'Logi ronda el Volcán de Thor entre charcos de magma. Fue amigo de Volundr y no se fía de cualquiera que llegue en su nombre.',
+          'Acepta una prueba de tres preguntas sobre el herrero legendario. Si aciertas, te da el ascua; si fallas, se enfurece y hay que esperar a que se calme.',
+        ],
+        services: [
+          'Quiz sobre Volundr',
+          'Entrega del ascua (progreso de quest)',
+          'Cooldown de 1 hora si fallas',
+        ],
+        locations: ['thor_v01 (49, 137)'],
+      },
+      {
+        id: 'kael',
+        name: 'Kael',
+        role: 'Alquimista del naufragio',
+        sprite: sprite('754'),
+        cutin: '/assets/npcs/cutins/ozro_kael.webp',
+        summary:
+          'Investiga el Barco Hundido. A cambio de muestras, cede su taller para la forja de Sigrid.',
+        description: [
+          'Kael trabaja en la isla del tesoro frente a Alberta, concentrado en el naufragio y en los monstruos que lo habitan.',
+          'Si ya tienes el ascua de Logi, te pide 20 Huesos de Esqueleto y 10 Mucosas Pegajosas. Con eso, su taller queda disponible para Sigrid.',
+        ],
+        services: [
+          'Encargo de muestras del naufragio',
+          'Permiso de taller (progreso de quest)',
+        ],
+        locations: ['alb2trea (94, 107)'],
+      },
+    ],
+  },
+  {
     id: 'support',
     title: 'Soporte y utilidades',
     description:

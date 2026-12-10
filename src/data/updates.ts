@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '9 de diciembre de 2026',
+    title: 'Forja de Volundr: Sigrid, Logi y Kael',
+    paragraphs: [
+      'Cadena nueva de Bendiciones del Herrero: Sigrid en Geffen, el diablillo Logi en el Volcán de Thor y el alquimista Kael en la isla frente a Alberta. Incluidos cutins de diálogo.',
+      'Tras completar la quest, Sigrid forja Blacksmith Blessing por dos Monedas de Bronce y cambia de retrato cuando ya puede vender.',
+    ],
+  },
+  {
+    date: '9 de diciembre de 2026',
     title: 'Maretta: pociones por encargo en Aldebaran',
     paragraphs: [
       'Nueva auxiliar del gremio de alquimistas en Aldebaran: Maretta prepara Red, Yellow, White y Blue Potion si le llevas los materiales y un fee bajo. Incluido su cutin de diálogo.',
