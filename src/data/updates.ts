@@ -8,6 +8,14 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '11 de diciembre de 2026',
+    title: 'Rastreadores: contratos más duros',
+    paragraphs: [
+      'Los contratos de Liora suben de exigencia y de paga: más cupos, zeny en torno al millón, experiencia por encima de un bounty comparable y Monedas de Plata variables según lo sucio del trabajo.',
+      'Entre un contrato y el siguiente hay que esperar; ella no detalla tiempos. Othman sigue canjeando plata por trofeos.',
+    ],
+  },
+  {
     date: '10 de diciembre de 2026',
     title: 'Enciclopedia: Misiones y caza',
     paragraphs: [
