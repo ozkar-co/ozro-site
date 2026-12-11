@@ -129,9 +129,12 @@ export const customNpcGroups: CustomNpcGroup[] = [
         services: [
           'Ventanas diarias a las 15:00 y 19:00 (30 minutos)',
           'Indica el campo por el que pasó ese día',
-          'Monedas de Bronce, Plata y Oro en ese campo mientras dura la ventana',
+          'Drops por kill en ese campo: Bronce 10%, Plata 2%, Oro 0.5%',
         ],
-        locations: ['Alberta (186, 155) — solo alrededor de las ventanas'],
+        locations: [
+          'Alberta (37, 240) — solo alrededor de las ventanas',
+          'Carreta rota (38, 243)',
+        ],
         featured: true,
       },
       {
@@ -381,7 +384,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Fabricación de Bendición del Herrero (2× Moneda de Bronce)',
           'Consejo sobre mineral HD y Enriched',
         ],
-        locations: ['Geffen, interior de la forja (99, 164)'],
+        locations: ['geffen_in (99, 164) — interior de la forja'],
         quest: { id: 'volundr', title: 'Forja de Volundr' },
         featured: true,
       },
@@ -402,7 +405,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Entrega del ascua',
           'Si fallas, hay que esperar una hora a que se calme',
         ],
-        locations: ['Volcán de Thor (49, 137)'],
+        locations: ['thor_v01 (49, 137)'],
         quest: { id: 'volundr', title: 'Forja de Volundr' },
       },
       {
@@ -421,7 +424,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Encargo de muestras del naufragio',
           'Permiso para usar su taller',
         ],
-        locations: ['Isla frente a Alberta (94, 107)'],
+        locations: ['alb2trea (94, 107) — isla frente a Alberta'],
         quest: { id: 'volundr', title: 'Forja de Volundr' },
       },
     ],
