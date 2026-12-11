@@ -11,7 +11,7 @@ const identity: Field[] = [
   ['Base', 'rAthena master de enero de 2026'],
   ['Modo', 'Renewal'],
   ['Contenido principal', 'Episode 17.1'],
-  ['Contenido deshabilitado', 'Episode 17.2, Episode 18, Novice Academy, 4th jobs'],
+  ['Contenido deshabilitado', 'Episode 17.2, Episode 18, Novice Academy, 4th jobs, mapas RSW > 2.1'],
   ['Nivel máximo', '175 base / 60 job para 3rd jobs'],
   ['Protocolo servidor', <code>PACKETVER 20190605</code>],
   ['Cliente', 'Ragexe 2019-06-05'],
@@ -30,6 +30,7 @@ const client: Field[] = [
   ['Codificación de textos', 'ISO-8859-1 / Latin-1'],
   ['Acentos y eñes', 'Soportados por el cliente actual'],
   ['Nombres de recursos coreanos', 'CP949; no se tocan ni se reinterpretan'],
+  ['Formato de mapas (RSW)', 'Carga GRSW 2.1; versiones 2.2+ provocan crash al entrar'],
   ['Items custom', '5 (4 monedas + Alma de MVP)'],
   ['Quest IDs', 'Cada ID debe existir en servidor y en la lista del cliente'],
   ['Navegación', 'Desactivada: sin botón, ventana ni rutas'],
@@ -133,6 +134,9 @@ const limitations: Field[] = [
   ['Navegación', 'Eliminada por parche binario; el cliente no se actualiza'],
   ['Login', 'Selector y botones ocultos, no eliminados del binario'],
   ['4th jobs', 'Bloqueados: cliente 2019 y bugs de la base'],
+  ['Mapas RSW > 2.1', 'Unload en servidor: el exe 2019-06-05 no los carga (crash / C3dWorldRes)'],
+  ['Episodios 17.2 / 18 y hubs asociados', 'Fuera del set jugable (p. ej. ba_*, wolfvill, paramk / Mercado Eden)'],
+  ['Spirit Handler', 'Job deshabilitado: su instancia usa un mapa RSW incompatible'],
   ['Cliente limpio', 'No abre con el overlay; no usar como reemplazo'],
   ['Mapas de job quest', 'Dependen de clones; no están en los clientes disponibles'],
   ['Sincronización de quests', 'Manual; un ID faltante rompe la ventana de quests'],
@@ -197,6 +201,13 @@ const InfoTechSheet = () => (
       <p>
         Nota: una base limpia con el overlay no abrió; el ejecutable está parcheado de forma particular.
         Tocar la base o reconstruir el cliente es más riesgoso que alinear el servidor.
+      </p>
+      <p>
+        Limitación de mapas: el Ragexe 2019-06-05 solo entiende mundos en formato{' '}
+        <code>GRSW 2.1</code>. Archivos <code>.rsw</code> en 2.2 o superior (comunes en contenido
+        posterior a Ep17.1) hacen caer el cliente al warp, aunque el GRF tenga el mapa “completo”
+        (rsw+gat+gnd). OzRo no actualiza el exe: el servidor descarga esos mapas y el contenido
+        que solo sirve para llegar a ellos. Tener el recurso en el GRF no implica que sea jugable.
       </p>
     </div>
 
@@ -264,6 +275,11 @@ const InfoTechSheet = () => (
     <div className="content-section">
       <h3>Limitaciones conocidas</h3>
       <Fields rows={limitations} />
+      <p>
+        Política: el set jugable es el que el cliente actual puede abrir sin fallar. El contenido
+        nuevo de OzRo se construye sobre ese set; no se reintroducen mapas ni sistemas que
+        dependan de un cliente más nuevo.
+      </p>
     </div>
   </div>
 );

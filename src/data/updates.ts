@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '11 de diciembre de 2026',
+    title: 'Purga de mapas incompatibles con el cliente',
+    paragraphs: [
+      'Se retiraron del servidor los mapas cuyo formato de mundo el cliente 2019-06-05 no puede cargar (el mismo problema que hacía caer el cliente al entrar a ciertas zonas de episodios posteriores).',
+      'Con ellos salieron warps, spawns, quests, instancias y NPCs que solo existían para ese contenido, más el Mercado Eden (paramk) y el cambio de job Spirit Handler. El objetivo es un mundo estable: todo lo que queda debe funcionar con el cliente actual.',
+    ],
+  },
+  {
+    date: '11 de diciembre de 2026',
     title: 'Rastreadores: contratos más duros',
     paragraphs: [
       'Los contratos de Liora suben de exigencia y de paga: más cupos, zeny en torno al millón, experiencia por encima de un bounty comparable y Monedas de Plata variables según lo sucio del trabajo.',
