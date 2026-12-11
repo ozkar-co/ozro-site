@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import FarmingCalculator from './FarmingCalculator';
 import DropCalculator from './DropCalculator';
+import ExpCalculator from './ExpCalculator';
 import MarketSimulator from './MarketSimulator';
 import References from './References';
 import {
@@ -15,6 +16,7 @@ import '../../styles/Encyclopedia.css';
 type CalculatorId =
   | 'farming'
   | 'drops'
+  | 'experience'
   | 'simulator'
   | 'references'
   | 'cooking'
@@ -43,6 +45,13 @@ const CALCULATORS: CalculatorEntry[] = [
     summary: 'Probabilidades y expectativas de drop según rates del servidor.',
     icon: '/icons/hunt.png',
     body: <DropCalculator />,
+  },
+  {
+    id: 'experience',
+    title: 'Calculadora de experiencia',
+    summary: 'EXP base y job: para subir, acumulado y faltante al máximo.',
+    icon: '/icons/exp.png',
+    body: <ExpCalculator />,
   },
   {
     id: 'simulator',
@@ -118,7 +127,8 @@ const CalculatorsHub = () => {
     <div className="info-content custom-npcs">
       <h2>Calculadoras</h2>
       <p className="custom-section-intro">
-        Herramientas de OzRo para farmeo, craft, mercado y penalización.
+        Herramientas de OzRo para farmeo, experiencia, craft, mercado y
+        penalización.
       </p>
 
       <div className="custom-npc-list">

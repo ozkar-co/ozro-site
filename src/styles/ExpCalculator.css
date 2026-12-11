@@ -1,0 +1,181 @@
+.exp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.exp-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.06);
+}
+
+.exp-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.exp-tabs button {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #ddd6cc;
+  border-radius: 6px;
+  background: #faf7f2;
+  color: #555;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.exp-tabs button:hover {
+  border-color: #ff8d7f;
+}
+
+.exp-tabs button.is-active {
+  background: #fff;
+  border-color: #ff8d7f;
+  color: #b85a4b;
+  box-shadow: 0 0 0 2px rgba(255, 141, 127, 0.15);
+}
+
+.exp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.exp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 140px;
+  flex: 1;
+}
+
+.exp-field-wide {
+  flex: 2;
+  min-width: 200px;
+}
+
+.exp-field span {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+  font-weight: 600;
+}
+
+.exp-field input,
+.exp-field select {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #ddd6cc;
+  border-radius: 6px;
+  background: white;
+  color: #333;
+  font-size: 0.88rem;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.exp-field input:focus,
+.exp-field select:focus {
+  outline: none;
+  border-color: #ff8d7f;
+  box-shadow: 0 0 0 2px rgba(255, 141, 127, 0.15);
+}
+
+.exp-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.exp-stat {
+  background: #faf7f2;
+  border: 1px solid #eee0d8;
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+}
+
+.exp-stat span {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #777;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.exp-stat strong {
+  color: #333;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.exp-table-wrap {
+  margin-top: 1rem;
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid #eee0d8;
+  border-radius: 8px;
+}
+
+.exp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.exp-table th,
+.exp-table td {
+  padding: 0.35rem 0.65rem;
+  text-align: right;
+  border-bottom: 1px solid #f0ebe4;
+}
+
+.exp-table th:first-child,
+.exp-table td:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: #fff;
+}
+
+.exp-table thead th {
+  position: sticky;
+  top: 0;
+  background: #faf7f2;
+  color: #666;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  z-index: 1;
+}
+
+.exp-table thead th:first-child {
+  background: #faf7f2;
+  z-index: 2;
+}
+
+.exp-table tr.is-current td {
+  background: rgba(255, 141, 127, 0.12);
+  font-weight: 600;
+}
+
+.exp-table tr.is-current td:first-child {
+  background: rgba(255, 141, 127, 0.12);
+}
+
+.exp-table tbody tr:last-child td {
+  border-bottom: none;
+}
