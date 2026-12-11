@@ -8,6 +8,19 @@ export interface CustomNpcQuestLink {
   title: string;
 }
 
+export interface CustomNpcItemRef {
+  id: number;
+  name: string;
+}
+
+/** Loot / gacha pools shown as icon grids in the NPC modal. */
+export interface CustomNpcItemGroup {
+  id: string;
+  title: string;
+  blurb?: string;
+  items: CustomNpcItemRef[];
+}
+
 export interface CustomNpc {
   id: string;
   name: string;
@@ -21,6 +34,7 @@ export interface CustomNpc {
   locations: string[];
   /** Lore quest this NPC belongs to (encyclopedia story entry). */
   quest?: CustomNpcQuestLink;
+  itemGroups?: CustomNpcItemGroup[];
   invocationCosts?: InvocationCostGroup[];
   featured?: boolean;
 }
@@ -229,7 +243,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         id: 'liora',
         name: 'Liora',
         role: 'Cazadora de plagas',
-        sprite: sprite('4_F_EDEN_MASTER'),
+        sprite: sprite('ozro_liora'),
         cutin: '/assets/npcs/cutins/ozro_liora.webp',
         summary:
           'Contratos de caza por zeny y Monedas de Plata. No firma con cualquiera… ni se queda mucho tiempo en el mismo mapa.',
@@ -259,7 +273,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         id: 'othman',
         name: 'Othman',
         role: 'Mercader de trofeos',
-        sprite: sprite('4_M_04'),
+        sprite: sprite('ozro_othman'),
         cutin: '/assets/npcs/cutins/ozro_othman.webp',
         summary:
           'Cambia Monedas de Plata por sombreros y rarezas de ruta. Cuanto más arriesgas, más raro puede salir el trofeo.',
@@ -270,10 +284,63 @@ export const customNpcGroups: CustomNpcGroup[] = [
         ],
         services: [
           'Gacha de sombreros a cambio de Monedas de Plata',
-          'Trofeos comunes: Observer, Ayothaya King\'s Hat, Classic Hat, Beanie, Straw Hat, Parcel Hat, Party Hat, Grand Peco Hairband, Snake Head Hat, Frog Hat, Puppy Hat, Smokie Leaf, Mini Propeller, Ear Muffs, Engineer Cap, Lunatic Hat, General Helmet, Apple of Archer, Deviruchi Hat, Alice Doll, Ship Captain Hat',
-          'Trofeos raros: Hunter\'s Cap, Cat Ear Beret, Fancy Phantom Mask, Korean Judge Hat, Magician Knit Hat, Raccoon Hat, Mercury Riser, Garuda Hat, Gryphon Hat, Magic Eyes',
-          'Sombreros únicos: Evil Marcher Hat, Dragon Arhat Mask',
           'Mismo puesto itinerante que Liora',
+        ],
+        itemGroups: [
+          {
+            id: 'othman-common',
+            title: 'Trofeos comunes',
+            blurb: 'Piezas de feria y de ruta: lo que más suele salir del saco.',
+            items: [
+              { id: 5315, name: 'Observer' },
+              { id: 5312, name: "Ayothaya King's Hat" },
+              { id: 5815, name: 'Classic Hat' },
+              { id: 5076, name: 'Beanie' },
+              { id: 5062, name: 'Straw Hat' },
+              { id: 5023, name: 'Parcel Hat' },
+              { id: 5060, name: 'Party Hat' },
+              { id: 5476, name: 'Grand Peco Hairband' },
+              { id: 5388, name: 'Snake Head Hat' },
+              { id: 5447, name: 'Frog Hat' },
+              { id: 5182, name: 'Puppy Hat' },
+              { id: 5064, name: 'Smokie Leaf' },
+              { id: 2259, name: 'Mini Propeller' },
+              { id: 2283, name: 'Ear Muffs' },
+              { id: 5679, name: 'Engineer Cap' },
+              { id: 5527, name: 'Lunatic Hat' },
+              { id: 18555, name: 'General Helmet' },
+              { id: 5265, name: 'Apple of Archer' },
+              { id: 5038, name: 'Deviruchi Hat' },
+              { id: 5137, name: 'Alice Doll' },
+              { id: 5359, name: 'Ship Captain Hat' },
+            ],
+          },
+          {
+            id: 'othman-rare',
+            title: 'Trofeos raros',
+            blurb: 'Cuando el riesgo sube, el montón huele a campaña seria.',
+            items: [
+              { id: 5383, name: "Hunter's Cap" },
+              { id: 18600, name: 'Cat Ear Beret' },
+              { id: 18534, name: 'Fancy Phantom Mask' },
+              { id: 18572, name: 'Korean Judge Hat' },
+              { id: 19171, name: 'Magician Knit Hat' },
+              { id: 5033, name: 'Raccoon Hat' },
+              { id: 18597, name: 'Mercury Riser' },
+              { id: 18508, name: 'Garuda Hat' },
+              { id: 5660, name: 'Gryphon Hat' },
+              { id: 5138, name: 'Magic Eyes' },
+            ],
+          },
+          {
+            id: 'othman-unique',
+            title: 'Sombreros únicos',
+            blurb: 'Casi nadie los ve dos veces.',
+            items: [
+              { id: 18522, name: 'Evil Marcher Hat' },
+              { id: 5565, name: 'Dragon Arhat Mask' },
+            ],
+          },
         ],
         locations: [
           'Prontera (204, 247)',

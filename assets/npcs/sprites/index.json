@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-27T21:12:36.028371+00:00",
+  "generatedAt": "2026-12-10T20:53:51.386127+00:00",
   "source": "ozro-cli/tools/atlas (GRF spr+act)",
-  "count": 2436,
+  "count": 2438,
   "keys": [
     "14_3_mercenary_a",
     "14_3_mercenary_b",
@@ -2047,6 +2047,8 @@
     "owl_duke",
     "owl_marquees",
     "owl_viscount",
+    "ozro_liora",
+    "ozro_othman",
     "p_amdarais",
     "p_archer_skeleton",
     "p_skeleton",

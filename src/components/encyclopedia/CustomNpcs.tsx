@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { customNpcGroups, type CustomNpc } from '../../data/customNpcs';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  customNpcGroups,
+  type CustomNpc,
+  type CustomNpcItemGroup,
+  type CustomNpcItemRef,
+} from '../../data/customNpcs';
 import { resolveNpcSprite } from '../../api/npcData';
-import type { SpriteRect } from '../../api/assets';
+import { resolveSprite, type SpriteRect } from '../../api/assets';
+import { PLACEHOLDER_ITEM_ICON } from '../../api/placeholders';
 import AtlasSprite from '../AtlasSprite';
 import '../../styles/Information.css';
 import '../../styles/Encyclopedia.css';
@@ -51,6 +57,47 @@ const NpcPortrait = ({ npc, large = false }: { npc: CustomNpc; large?: boolean }
   );
 };
 
+const ItemTile = ({ item }: { item: CustomNpcItemRef }) => {
+  const [icon, setIcon] = useState<SpriteRect | string>(PLACEHOLDER_ITEM_ICON);
+
+  useEffect(() => {
+    let cancelled = false;
+    resolveSprite(item.id, 'items/icons').then((resolved) => {
+      if (!cancelled) setIcon(resolved ?? PLACEHOLDER_ITEM_ICON);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [item.id]);
+
+  return (
+    <Link
+      className="custom-npc-item-tile"
+      to={`/database?tab=items&q=${item.id}`}
+      title={item.name}
+    >
+      <AtlasSprite sprite={icon} alt={item.name} className="custom-npc-item-icon" />
+      <span className="custom-npc-item-name">{item.name}</span>
+    </Link>
+  );
+};
+
+const ItemGroups = ({ groups }: { groups: CustomNpcItemGroup[] }) => (
+  <>
+    {groups.map((group) => (
+      <section className="custom-npc-item-group" key={group.id}>
+        <h5>{group.title}</h5>
+        {group.blurb && <p className="custom-npc-item-blurb">{group.blurb}</p>}
+        <div className="custom-npc-item-grid">
+          {group.items.map((item) => (
+            <ItemTile key={`${group.id}-${item.id}`} item={item} />
+          ))}
+        </div>
+      </section>
+    ))}
+  </>
+);
+
 const NpcDetails = ({ npc }: { npc: CustomNpc }) => (
   <>
     <h5>Qué ofrece</h5>
@@ -59,6 +106,9 @@ const NpcDetails = ({ npc }: { npc: CustomNpc }) => (
         <li key={service}>{service}</li>
       ))}
     </ul>
+    {npc.itemGroups && npc.itemGroups.length > 0 && (
+      <ItemGroups groups={npc.itemGroups} />
+    )}
     <h5>Dónde encontrarlo</h5>
     <ul>
       {npc.locations.map((location) => (

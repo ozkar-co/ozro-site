@@ -1,15 +1,12 @@
 {
-  "generated_at": "2026-11-27T21:12:36.028371+00:00",
+  "generated_at": "2026-12-10T20:53:51.386127+00:00",
   "grfs": [
-    "ozro_fix.grf",
+    "ozro_cutins.grf",
     "ozro.grf",
     "gefenia.grf",
     "rdata.grf",
     "renewal2021.grf",
     "resources2021.grf",
-    "data.grf",
-    "ozro.grf",
-    "gefenia.grf",
     "data.grf"
   ],
   "items_icons": {},
@@ -17,7 +14,7 @@
   "skills_icons": {},
   "mobs": {},
   "npcs": {
-    "unique": 2436,
-    "keys": 9215
+    "unique": 2438,
+    "keys": 9219
   }
 }
