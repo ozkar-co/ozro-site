@@ -585,8 +585,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '10 Requiem',
         baseExp: 15000,
-        jobExp: 0,,
-        zone: 'Mazmorra de la Esfinge'
+        jobExp: 0,
+        zone: 'Mazmorra de la Esfinge',
         targets: [{ mob: 'Requiem', count: 10 }],
       },
       {
@@ -595,8 +595,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '10 Marduk',
         baseExp: 15000,
-        jobExp: 0,,
-        zone: 'Mazmorra de la Esfinge'
+        jobExp: 0,
+        zone: 'Mazmorra de la Esfinge',
         targets: [{ mob: 'Marduk', count: 10 }],
       },
       {
@@ -605,8 +605,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '10 Pasana',
         baseExp: 15000,
-        jobExp: 0,,
-        zone: 'Mazmorra de la Esfinge'
+        jobExp: 0,
+        zone: 'Mazmorra de la Esfinge',
         targets: [{ mob: 'Pasana', count: 10 }],
       },
       {
@@ -615,8 +615,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '10 Dark Frame',
         baseExp: 20000,
-        jobExp: 0,,
-        zone: 'Glast Heim'
+        jobExp: 0,
+        zone: 'Glast Heim',
         targets: [{ mob: 'Dark Frame', count: 10 }],
       },
       {
@@ -625,8 +625,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '10 Evil Druid',
         baseExp: 20000,
-        jobExp: 0,,
-        zone: 'Glast Heim'
+        jobExp: 0,
+        zone: 'Glast Heim',
         targets: [{ mob: 'Evil Druid', count: 10 }],
       },
       {
@@ -635,8 +635,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '10 Wraith',
         baseExp: 20000,
-        jobExp: 0,,
-        zone: 'Glast Heim'
+        jobExp: 0,
+        zone: 'Glast Heim',
         targets: [{ mob: 'Wraith', count: 10 }],
       },
       {
@@ -645,8 +645,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '10 Raydric Archer',
         baseExp: 20000,
-        jobExp: 0,,
-        zone: 'Glast Heim'
+        jobExp: 0,
+        zone: 'Glast Heim',
         targets: [{ mob: 'Raydric Archer', count: 10 }],
       },
       {
@@ -655,8 +655,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '20 Grand Peco',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Zona de Juno'
+        jobExp: 0,
+        zone: 'Zona de Juno',
         targets: [{ mob: 'Grand Peco', count: 20 }],
       },
       {
@@ -665,8 +665,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '20 Sleeper',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Zona de Juno'
+        jobExp: 0,
+        zone: 'Zona de Juno',
         targets: [{ mob: 'Sleeper', count: 20 }],
       },
       {
@@ -675,8 +675,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '20 Goat',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Zona de Juno'
+        jobExp: 0,
+        zone: 'Zona de Juno',
         targets: [{ mob: 'Goat', count: 20 }],
       },
       {
@@ -685,8 +685,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '20 Harpy',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Zona de Juno'
+        jobExp: 0,
+        zone: 'Zona de Juno',
         targets: [{ mob: 'Harpy', count: 20 }],
       },
       {
@@ -695,8 +695,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '15 Clock',
         baseExp: 25000,
-        jobExp: 0,,
-        zone: 'Torre del Reloj'
+        jobExp: 0,
+        zone: 'Torre del Reloj',
         targets: [{ mob: 'Clock', count: 15 }],
       },
       {
@@ -705,8 +705,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '15 Punk',
         baseExp: 25000,
-        jobExp: 0,,
-        zone: 'Torre del Reloj'
+        jobExp: 0,
+        zone: 'Torre del Reloj',
         targets: [{ mob: 'Punk', count: 15 }],
       },
       {
@@ -715,8 +715,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '15 Rideword',
         baseExp: 25000,
-        jobExp: 0,,
-        zone: 'Torre del Reloj'
+        jobExp: 0,
+        zone: 'Torre del Reloj',
         targets: [{ mob: 'Rideword', count: 15 }],
       },
       {
@@ -725,8 +725,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '15 Uzhas',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Ciudades locales'
+        jobExp: 0,
+        zone: 'Ciudades locales',
         targets: [{ mob: 'Uzhas', count: 15 }],
       },
       {
@@ -735,8 +735,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '15 Miyabi Ningyo',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Ciudades locales'
+        jobExp: 0,
+        zone: 'Ciudades locales',
         targets: [{ mob: 'Miyabi Ningyo', count: 15 }],
       },
       {
@@ -745,8 +745,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '15 Increase Soil',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Ciudades locales'
+        jobExp: 0,
+        zone: 'Ciudades locales',
         targets: [{ mob: 'Increase Soil', count: 15 }],
       },
       {
@@ -755,8 +755,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '15 Headless Mule',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Ciudades locales'
+        jobExp: 0,
+        zone: 'Ciudades locales',
         targets: [{ mob: 'Headless Mule', count: 15 }],
       },
       {
@@ -765,8 +765,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'hunt',
         objective: '15 Tamruan',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Ciudades locales'
+        jobExp: 0,
+        zone: 'Ciudades locales',
         targets: [{ mob: 'Tamruan', count: 15 }],
       },
       {
@@ -775,8 +775,8 @@ export const edenBrackets: EdenBracket[] = [
         kind: 'collect',
         objective: 'Local Rising - Ready the Festival',
         baseExp: 30000,
-        jobExp: 0,,
-        zone: 'Ciudades locales'
+        jobExp: 0,
+        zone: 'Ciudades locales',
         targets: [],
       },
     ],

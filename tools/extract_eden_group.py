@@ -533,14 +533,15 @@ def emit_ts(brackets: list[Bracket], out_path: Path) -> None:
                 f"{{ mob: '{esc(pretty_mob(mob))}', count: {count} }}"
                 for mob, count in m.targets
             )
-            zone = f",\n        zone: '{esc(m.zone)}'" if m.zone else ""
             lines.append("      {")
             lines.append(f"        questId: {m.quest_id},")
             lines.append(f"        title: '{esc(m.title)}',")
             lines.append(f"        kind: '{m.kind}',")
             lines.append(f"        objective: '{esc(m.objective)}',")
             lines.append(f"        baseExp: {m.base_exp},")
-            lines.append(f"        jobExp: {m.job_exp},{zone}")
+            lines.append(f"        jobExp: {m.job_exp},")
+            if m.zone:
+                lines.append(f"        zone: '{esc(m.zone)}',")
             lines.append(f"        targets: [{targets}],")
             lines.append("      },")
         lines.append("    ],")
