@@ -8,6 +8,7 @@ import CustomQuests from './encyclopedia/CustomQuests';
 import StoryQuests from './encyclopedia/StoryQuests';
 import CalculatorsHub from './encyclopedia/CalculatorsHub';
 import JunoMonsterSociety from './encyclopedia/JunoMonsterSociety';
+import EdenGroup from './encyclopedia/EdenGroup';
 import EncyclopediaPlaceholder from './encyclopedia/EncyclopediaPlaceholder';
 import WorldMap from './encyclopedia/WorldMap';
 import TransportMap from './encyclopedia/TransportMap';
@@ -36,19 +37,26 @@ const sections: InfoSection[] = [
     title: 'Bounty Boards',
     icon: '/icons/bounty.png',
     iconItemId: 2272,
-    category: 'Contenido OzRo',
+    category: 'Misiones y caza',
   },
   {
     id: 'repeatables',
     title: 'Quests repetibles',
     icon: '/icons/hunt.png',
-    category: 'Contenido OzRo',
+    category: 'Misiones y caza',
   },
   {
     id: 'juno-society',
     title: 'Sociedad de Monstruos',
     icon: '/icons/hunt.png',
-    category: 'Contenido OzRo',
+    category: 'Misiones y caza',
+  },
+  {
+    id: 'eden',
+    title: 'Grupo Eden',
+    icon: '/icons/bounty.png',
+    iconItemId: 22508,
+    category: 'Misiones y caza',
   },
   {
     id: 'episodes',
@@ -175,6 +183,7 @@ const Encyclopedia = () => {
               )}
               {selectedSection === 'repeatables' && <CustomQuests />}
               {selectedSection === 'juno-society' && <JunoMonsterSociety />}
+              {selectedSection === 'eden' && <EdenGroup />}
               {selectedSection === 'calculators' && <CalculatorsHub />}
 
               {selectedSection === 'episodes' && (

@@ -9,6 +9,29 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '10 de diciembre de 2026',
+    title: 'Enciclopedia: Misiones y caza',
+    paragraphs: [
+      'Nueva sección Misiones y caza con Bounty Boards, quests repetibles, Sociedad de Monstruos y Grupo Eden.',
+      'Grupo Eden documenta los tablones por rango (11–140) con objetivos y recompensas de EXP.',
+    ],
+  },
+  {
+    date: '10 de diciembre de 2026',
+    title: 'Grupo Eden en español',
+    paragraphs: [
+      'Todo el Grupo Eden pasa a español: sede, misiones por rangos de nivel, tutorial y mercado Eden.',
+    ],
+  },
+  {
+    date: '10 de diciembre de 2026',
+    title: 'Carteles de ciudad y dungeon en español',
+    paragraphs: [
+      'Los carteles de dungeon (Adventurer Boards) y los tablones informativos de ciudad pasan a español: reseñas por piso, menús y notas.',
+      'Se actualizaron nombres de mazmorras y las cantidades de monstruos por spawn; se retiró la búsqueda de información de monstruos del cartel.',
+    ],
+  },
+  {
+    date: '10 de diciembre de 2026',
     title: 'Liora y Othman: rastreadores de Midgard',
     paragraphs: [
       'Nuevos NPCs itinerantes: Liora ofrece contratos de caza a cambio de zeny y Monedas de Plata; Othman canjea esas monedas por sombreros y trofeos de ruta.',

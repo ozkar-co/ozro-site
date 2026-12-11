@@ -270,6 +270,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Al De Baran (182, 170)',
           'Un puesto activo por día (junto a Othman)',
         ],
+        quest: { id: 'rastreadores', title: 'Rastreadores de Midgard' },
         featured: true,
       },
       {
@@ -355,6 +356,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Al De Baran (184, 170)',
           'Un puesto activo por día (junto a Liora)',
         ],
+        quest: { id: 'rastreadores', title: 'Rastreadores de Midgard' },
         featured: true,
       },
     ],

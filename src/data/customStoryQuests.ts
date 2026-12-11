@@ -17,6 +17,33 @@ export interface CustomStoryQuest {
 
 export const customStoryQuests: CustomStoryQuest[] = [
   {
+    id: 'rastreadores',
+    title: 'Rastreadores de Midgard',
+    summary:
+      'Una cazadora fuera del radar y un mercader de trofeos. Confianza a cuentagotas, deudas que se pagan… y luego, contratos.',
+    lore: [
+      'Liora limpia rutas y granjas de alimañas por contrato. Cobra porque le conviene, no porque el reino lo pida. Tras una rencilla con gremios e insignias, trabaja lejos de los tablones oficiales: un día en Prontera, otro en Payon; el puesto se mueve.',
+      'A su sombra viaja Othman. Él mide a quien se acerca, cuenta a medias lo de la rencilla y cobra favores antes de que ella abra la mano. Quien insiste demasiado pronto solo oye silencio… o una deuda: materiales de ruta, sin mapa ni promesa de gloria.',
+      'Cuando las cuentas con el mercader quedan en cero, Liora empieza a hablar de trabajo de verdad. No hay himnos: hay cupos, zonas y pago en zeny y Monedas de Plata. Othman, por su parte, cambia esa plata por trofeos de campaña —sombreros y rarezas— cuanto más arriesgas, más raro puede salir el montón.',
+    ],
+    result:
+      'Contratos de caza con Liora (zeny y Monedas de Plata) y canje de trofeos con Othman. Rotan juntos por siete ciudades, un puesto activo por día.',
+    npcs: [
+      {
+        id: 'liora',
+        name: 'Liora',
+        role: 'Cazadora de plagas',
+        cutin: '/assets/npcs/cutins/ozro_liora.webp',
+      },
+      {
+        id: 'othman',
+        name: 'Othman',
+        role: 'Mercader de trofeos',
+        cutin: '/assets/npcs/cutins/ozro_othman.webp',
+      },
+    ],
+  },
+  {
     id: 'volundr',
     title: 'Forja de Volundr',
     summary:
