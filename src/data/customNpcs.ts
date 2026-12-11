@@ -249,14 +249,14 @@ export const customNpcGroups: CustomNpcGroup[] = [
         sprite: sprite('ozro_liora'),
         cutin: '/assets/npcs/cutins/ozro_liora.webp',
         summary:
-          'Contratos duros: mucha caza, zeny alto, experiencia y a veces plata. No firma con cualquiera… ni ofrece trabajo a cada rato.',
+          'Contratos de caza por zeny, experiencia y a veces Monedas de Plata. No firma con cualquiera… ni se queda mucho tiempo en el mismo mapa.',
         description: [
           'Liora limpia rutas y granjas de alimañas por contrato. Cobra porque le conviene, no porque el reino lo pida.',
-          'Quien busca medallas o himnos se equivoca de sombra: ella paga bien, exige cupos serios y no detalla cuándo habrá otro encargo.',
+          'Quien busca medallas o himnos se equivoca de sombra: ella paga en monedas y espera resultados, no discursos.',
           'Viaja con su socio mercader. Si un día no la encuentras en una ciudad, prueba otra: el puesto se mueve.',
         ],
         services: [
-          'Contratos de caza difíciles (un trabajo a la vez)',
+          'Contratos de caza de plagas (un trabajo a la vez)',
           'Pago en zeny, EXP y a veces Monedas de Plata',
           'Puesto itinerante por las ciudades principales',
         ],
