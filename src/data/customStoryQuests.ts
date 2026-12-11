@@ -24,10 +24,10 @@ export const customStoryQuests: CustomStoryQuest[] = [
     lore: [
       'Liora limpia rutas y granjas de alimañas por contrato. Cobra porque le conviene, no porque el reino lo pida. Tras una rencilla con gremios e insignias, trabaja lejos de los tablones oficiales: un día en Prontera, otro en Payon; el puesto se mueve.',
       'A su sombra viaja Othman. Él mide a quien se acerca, cuenta a medias lo de la rencilla y cobra favores antes de que ella abra la mano. Quien insiste demasiado pronto solo oye silencio… o una deuda: materiales de ruta, sin mapa ni promesa de gloria.',
-      'Cuando las cuentas con el mercader quedan en cero, Liora empieza a hablar de trabajo de verdad. No hay himnos: hay cupos, zonas y pago en zeny y Monedas de Plata. Othman, por su parte, cambia esa plata por trofeos de campaña —sombreros y rarezas— cuanto más arriesgas, más raro puede salir el montón.',
+      'Cuando las cuentas con el mercader quedan en cero, Liora empieza a hablar de trabajo de verdad. No hay himnos: hay cupos duros, zonas a la altura del cazador y una paga que duele mirar —zeny, experiencia y, a veces, algo extra que Othman sabrá cambiar por trofeos. Ella no explica calendarios: si no tiene contrato, hay que volver más tarde.',
     ],
     result:
-      'Contratos de caza con Liora (zeny y Monedas de Plata) y canje de trofeos con Othman. Rotan juntos por siete ciudades, un puesto activo por día.',
+      'Contratos difíciles con Liora (zeny alto, EXP y a veces Monedas de Plata) y canje de trofeos con Othman. Rotan por siete ciudades; entre contratos, ella tarda en ofrecer otro.',
     npcs: [
       {
         id: 'liora',
