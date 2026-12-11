@@ -4,6 +4,8 @@ API REST para consultar información de la base de datos del servidor.
 
 Base URL: `http://localhost:3001` (producción: `https://ro.ozkr.net`)
 
+**Contrato machine-readable:** OpenAPI 3 JSON en [`openapi.json`](./openapi.json), servido en producción como `GET /api/openapi.json`. Este markdown es la nota humana; si diverge, gana el OpenAPI.
+
 ## GET /assets/*
 
 Archivos estáticos de imágenes del juego (atlases WebP + manifest JSON). Generados localmente con las herramientas de `ozro-cli` (por ejemplo `python3 tools/build_card_book.py` para el Libro de Cartas).

@@ -1,0 +1,2695 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OzRo API",
+    "version": "1.0.0",
+    "description": "API pública de solo lectura del sitio OzRo (`https://ro.ozkr.net`).\n\nFuente de verdad machine-readable: este documento (`GET /api/openapi.json`).\nNotas humanas: `doc/endpoints.md`.\n\nLos catálogos de mundo (mobs/items/skills/npcs/maps/quests/…) leen tablas `ozro_*`.\nRankings/estado/jugadores usan tablas live de rAthena.",
+    "contact": {
+      "name": "OzRo",
+      "url": "https://ro.ozkr.net"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://ro.ozkr.net",
+      "description": "Producción"
+    },
+    {
+      "url": "http://localhost:3001",
+      "description": "Local (run.sh)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "meta",
+      "description": "Health, OpenAPI y estado del servicio"
+    },
+    {
+      "name": "live",
+      "description": "Estado del game server y estadísticas live"
+    },
+    {
+      "name": "rankings",
+      "description": "Rankings de cuentas/personajes/MVP"
+    },
+    {
+      "name": "mobs",
+      "description": "Monstruos (Master World Dataset)"
+    },
+    {
+      "name": "items",
+      "description": "Objetos"
+    },
+    {
+      "name": "mvps",
+      "description": "Radar MVP"
+    },
+    {
+      "name": "skills",
+      "description": "Skills"
+    },
+    {
+      "name": "npcs",
+      "description": "NPCs"
+    },
+    {
+      "name": "quests",
+      "description": "Quests"
+    },
+    {
+      "name": "maps",
+      "description": "Mapas"
+    },
+    {
+      "name": "world",
+      "description": "World map / acceso"
+    },
+    {
+      "name": "farming",
+      "description": "Calculadora de farmeo"
+    },
+    {
+      "name": "market",
+      "description": "Simulador de mercado / tasación"
+    },
+    {
+      "name": "penalty",
+      "description": "Penalización por nivel"
+    },
+    {
+      "name": "combos",
+      "description": "Combos de equipo"
+    },
+    {
+      "name": "recipes",
+      "description": "Recetas"
+    },
+    {
+      "name": "enchants",
+      "description": "Enchants"
+    },
+    {
+      "name": "sockets",
+      "description": "Socket transforms"
+    },
+    {
+      "name": "assets",
+      "description": "Estáticos bajo /assets (no JSON API)"
+    }
+  ],
+  "paths": {
+    "/api/openapi.json": {
+      "get": {
+        "summary": "OpenAPI 3 specification (JSON)",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "OpenAPI document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Spec OpenAPI 3.0.3 de esta API. Preferir este documento frente a endpoints.md para consumo machine-readable.",
+        "operationId": "getOpenApi"
+      }
+    },
+    "/api/health": {
+      "get": {
+        "summary": "Health check",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getHealth"
+      }
+    },
+    "/api/uptime": {
+      "get": {
+        "summary": "Uptime del host",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Uptime"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getUptime"
+      }
+    },
+    "/api/status": {
+      "get": {
+        "summary": "Estado login/char/map",
+        "tags": [
+          "live"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getStatus"
+      }
+    },
+    "/api/players": {
+      "get": {
+        "summary": "Jugadores online",
+        "tags": [
+          "live"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayersOnline"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getPlayers"
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "summary": "Estadísticas generales del servidor",
+        "tags": [
+          "live"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getStats"
+      }
+    },
+    "/api/rankings/accounts": {
+      "get": {
+        "summary": "Ranking de cuentas por zeny",
+        "tags": [
+          "rankings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getAccountRankings"
+      }
+    },
+    "/api/rankings/characters": {
+      "get": {
+        "summary": "Ranking de personajes por nivel/exp",
+        "tags": [
+          "rankings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getCharacterRankings"
+      }
+    },
+    "/api/rankings/mvps": {
+      "get": {
+        "summary": "Ranking de kills MVP",
+        "tags": [
+          "rankings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getMvpRankings"
+      }
+    },
+    "/api/rankings/mvps/{charId}": {
+      "get": {
+        "summary": "Detalle ranking MVP de un personaje",
+        "tags": [
+          "rankings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "charId",
+            "in": "path",
+            "required": true,
+            "description": "ID de personaje",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "operationId": "getMvpRankingByChar"
+      }
+    },
+    "/api/accounts/{accountId}/card-book": {
+      "get": {
+        "summary": "Cartas registradas de una cuenta",
+        "tags": [
+          "rankings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "description": "ID de cuenta",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "operationId": "getAccountCardBook"
+      }
+    },
+    "/api/mobs": {
+      "get": {
+        "summary": "Buscar monstruos",
+        "tags": [
+          "mobs"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Filtros sobre tablas ozro_*. Respuesta paginada.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "name": "element",
+            "in": "query",
+            "required": false,
+            "description": "Elementos separados por coma",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "race",
+            "in": "query",
+            "required": false,
+            "description": "Razas separadas por coma",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "Tamaños separados por coma",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "levelMin",
+            "in": "query",
+            "required": false,
+            "description": "Nivel mínimo",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "levelMax",
+            "in": "query",
+            "required": false,
+            "description": "Nivel máximo",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "baseExpMin",
+            "in": "query",
+            "required": false,
+            "description": "Base exp mínima",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "baseExpMax",
+            "in": "query",
+            "required": false,
+            "description": "Base exp máxima",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "jobExpMin",
+            "in": "query",
+            "required": false,
+            "description": "Job exp mínima",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "jobExpMax",
+            "in": "query",
+            "required": false,
+            "description": "Job exp máxima",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "attackRange",
+            "in": "query",
+            "required": false,
+            "description": "Rango de ataque",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mvp",
+            "in": "query",
+            "required": false,
+            "description": "Filtrar MVP (true/false); ignorado si se envía kinds",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "kinds",
+            "in": "query",
+            "required": false,
+            "description": "Subconjunto de normal,boss,mvp",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasSpawn",
+            "in": "query",
+            "required": false,
+            "description": "true = con spawn; false = sin spawn",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeInstances",
+            "in": "query",
+            "required": false,
+            "description": "Incluir spawns de instancia",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "spawnMap",
+            "in": "query",
+            "required": false,
+            "description": "Solo mobs en ese mapa",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchMobs"
+      }
+    },
+    "/api/mobs/meta": {
+      "get": {
+        "summary": "Meta de filtros de monstruos",
+        "tags": [
+          "mobs"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getMobMeta"
+      }
+    },
+    "/api/mobs/{id}": {
+      "get": {
+        "summary": "Detalle de monstruo",
+        "tags": [
+          "mobs"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mob ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "operationId": "getMob"
+      }
+    },
+    "/api/items": {
+      "get": {
+        "summary": "Buscar objetos",
+        "tags": [
+          "items"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Tipos separados por coma",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class",
+            "in": "query",
+            "required": false,
+            "description": "Clases de equipo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "jobs",
+            "in": "query",
+            "required": false,
+            "description": "Jobs separados por coma",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "jobsStrict",
+            "in": "query",
+            "required": false,
+            "description": "No incluir job_all",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "script",
+            "in": "query",
+            "required": false,
+            "description": "Texto en script",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subtype",
+            "in": "query",
+            "required": false,
+            "description": "Subtipos de armadura",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "description": "Ubicaciones de carta",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slots",
+            "in": "query",
+            "required": false,
+            "description": "Slots separados por coma",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasDrop",
+            "in": "query",
+            "required": false,
+            "description": "true/false",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "hasNaturalDrop",
+            "in": "query",
+            "required": false,
+            "description": "true/false",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchItems"
+      }
+    },
+    "/api/items/meta": {
+      "get": {
+        "summary": "Meta de filtros de objetos",
+        "tags": [
+          "items"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getItemMeta"
+      }
+    },
+    "/api/items/box-groups/{groupName}": {
+      "get": {
+        "summary": "Contenido de un box group",
+        "tags": [
+          "items"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "groupName",
+            "in": "path",
+            "required": true,
+            "description": "Nombre del grupo",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getItemBoxGroup"
+      }
+    },
+    "/api/items/{id}": {
+      "get": {
+        "summary": "Detalle de objeto",
+        "tags": [
+          "items"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Item ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "operationId": "getItem"
+      }
+    },
+    "/api/items/{id}/description": {
+      "get": {
+        "summary": "Descripción cliente (itemInfo)",
+        "tags": [
+          "items"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Item ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "operationId": "getItemDescription"
+      }
+    },
+    "/api/mvps": {
+      "get": {
+        "summary": "Radar MVP",
+        "tags": [
+          "mvps"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Combina spawns MVP con mvplog. Estados: dead, probable, alive, unknown.",
+        "operationId": "getMvps"
+      }
+    },
+    "/api/skills": {
+      "get": {
+        "summary": "Buscar skills",
+        "tags": [
+          "skills"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchSkills"
+      }
+    },
+    "/api/skills/meta": {
+      "get": {
+        "summary": "Meta de skills",
+        "tags": [
+          "skills"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getSkillsMeta"
+      }
+    },
+    "/api/skills/{id}": {
+      "get": {
+        "summary": "Detalle de skill",
+        "tags": [
+          "skills"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Skill ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getSkill"
+      }
+    },
+    "/api/npcs": {
+      "get": {
+        "summary": "Buscar npcs",
+        "tags": [
+          "npcs"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchNpcs"
+      }
+    },
+    "/api/npcs/meta": {
+      "get": {
+        "summary": "Meta de npcs",
+        "tags": [
+          "npcs"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getNpcsMeta"
+      }
+    },
+    "/api/npcs/{id}": {
+      "get": {
+        "summary": "Detalle de npc",
+        "tags": [
+          "npcs"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "NPC id/key",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getNpc"
+      }
+    },
+    "/api/quests": {
+      "get": {
+        "summary": "Buscar quests",
+        "tags": [
+          "quests"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchQuests"
+      }
+    },
+    "/api/quests/meta": {
+      "get": {
+        "summary": "Meta de quests",
+        "tags": [
+          "quests"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getQuestsMeta"
+      }
+    },
+    "/api/quests/{id}": {
+      "get": {
+        "summary": "Detalle de quest",
+        "tags": [
+          "quests"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Quest ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getQuest"
+      }
+    },
+    "/api/maps": {
+      "get": {
+        "summary": "Buscar maps",
+        "tags": [
+          "maps"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchMaps"
+      }
+    },
+    "/api/maps/meta": {
+      "get": {
+        "summary": "Meta de maps",
+        "tags": [
+          "maps"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getMapsMeta"
+      }
+    },
+    "/api/maps/{id}": {
+      "get": {
+        "summary": "Detalle de map",
+        "tags": [
+          "maps"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Map id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getMap"
+      }
+    },
+    "/api/world/worldview": {
+      "get": {
+        "summary": "Worldview (mapas del world map)",
+        "tags": [
+          "world"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getWorldview"
+      }
+    },
+    "/api/world/access": {
+      "get": {
+        "summary": "Acceso a mapas",
+        "tags": [
+          "world"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getWorldAccess"
+      }
+    },
+    "/api/world/access/{mapId}": {
+      "get": {
+        "summary": "Acceso detalle de un mapa",
+        "tags": [
+          "world"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mapId",
+            "in": "path",
+            "required": true,
+            "description": "Map id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getWorldAccessMap"
+      }
+    },
+    "/api/farming/mobs": {
+      "get": {
+        "summary": "Farmeo por monstruo (listado)",
+        "tags": [
+          "farming"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getFarmingMobs"
+      }
+    },
+    "/api/farming/mobs/{id}": {
+      "get": {
+        "summary": "Farmeo de un monstruo",
+        "tags": [
+          "farming"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mob ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "operationId": "getFarmingMob"
+      }
+    },
+    "/api/farming/maps": {
+      "get": {
+        "summary": "Farmeo por mapa (listado)",
+        "tags": [
+          "farming"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getFarmingMaps"
+      }
+    },
+    "/api/farming/maps/{map}": {
+      "get": {
+        "summary": "Farmeo de un mapa",
+        "tags": [
+          "farming"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "map",
+            "in": "path",
+            "required": true,
+            "description": "Map name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getFarmingMap"
+      }
+    },
+    "/api/market/item/{id}": {
+      "get": {
+        "summary": "Tasación de un item",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Item ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "operationId": "getMarketItem"
+      }
+    },
+    "/api/market/random": {
+      "get": {
+        "summary": "Item aleatorio tasable",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getMarketRandom"
+      }
+    },
+    "/api/market/simulate": {
+      "get": {
+        "summary": "Simular mercado de un item",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "query",
+            "required": true,
+            "description": "Item ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "operationId": "simulateMarket"
+      }
+    },
+    "/api/penalty": {
+      "get": {
+        "summary": "Tabla de penalización por nivel",
+        "tags": [
+          "penalty"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getPenalty"
+      }
+    },
+    "/api/combos": {
+      "get": {
+        "summary": "Listar/buscar combos",
+        "tags": [
+          "combos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchCombos"
+      }
+    },
+    "/api/combos/meta": {
+      "get": {
+        "summary": "Meta de combos",
+        "tags": [
+          "combos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getCombosMeta"
+      }
+    },
+    "/api/combos/{id}": {
+      "get": {
+        "summary": "Detalle de combo",
+        "tags": [
+          "combos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Combo id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getCombo"
+      }
+    },
+    "/api/recipes": {
+      "get": {
+        "summary": "Listar/buscar recipes",
+        "tags": [
+          "recipes"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchRecipes"
+      }
+    },
+    "/api/recipes/meta": {
+      "get": {
+        "summary": "Meta de recipes",
+        "tags": [
+          "recipes"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getRecipesMeta"
+      }
+    },
+    "/api/recipes/{recipeId}": {
+      "get": {
+        "summary": "Detalle de recipe",
+        "tags": [
+          "recipes"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "recipeId",
+            "in": "path",
+            "required": true,
+            "description": "Recipe id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getRecipe"
+      }
+    },
+    "/api/enchants": {
+      "get": {
+        "summary": "Listar/buscar enchants",
+        "tags": [
+          "enchants"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchEnchants"
+      }
+    },
+    "/api/enchants/meta": {
+      "get": {
+        "summary": "Meta de enchants",
+        "tags": [
+          "enchants"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getEnchantsMeta"
+      }
+    },
+    "/api/enchants/{id}": {
+      "get": {
+        "summary": "Detalle de enchant",
+        "tags": [
+          "enchants"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Enchant id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "operationId": "getEnchant"
+      }
+    },
+    "/api/sockets": {
+      "get": {
+        "summary": "Listar socket transforms",
+        "tags": [
+          "sockets"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryQ"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ],
+        "operationId": "searchSockets"
+      }
+    },
+    "/api/sockets/meta": {
+      "get": {
+        "summary": "Meta de sockets",
+        "tags": [
+          "sockets"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "operationId": "getSocketsMeta"
+      }
+    },
+    "/assets/manifest.json": {
+      "get": {
+        "summary": "Índice de atlases del cliente web",
+        "tags": [
+          "assets"
+        ],
+        "responses": {
+          "200": {
+            "description": "Manifest JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "description": "Estático. Atlases WebP + mappings. No forma parte del router /api.",
+        "operationId": "getAssetsManifest"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Paginated": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "limit",
+          "results"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "OK"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "Uptime": {
+        "type": "object",
+        "properties": {
+          "uptime": {
+            "type": "object",
+            "properties": {
+              "seconds": {
+                "type": "number"
+              },
+              "milliseconds": {
+                "type": "number"
+              },
+              "formatted": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "seconds",
+              "milliseconds",
+              "formatted"
+            ]
+          }
+        },
+        "required": [
+          "uptime"
+        ]
+      },
+      "ServiceStatus": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "services": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "online",
+                    "offline"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "PlayersOnline": {
+        "type": "object",
+        "properties": {
+          "online": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "online"
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Parámetro inválido",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Recurso no encontrado",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Error interno",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Dependencia no lista (índice/tablas ozro_*)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "description": "Página (default 1)",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "description": "Resultados por página (default 20, max 100)",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "QueryQ": {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "description": "Texto de búsqueda (nombre o ID)",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

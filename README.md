@@ -4,6 +4,7 @@ Sitio y API del servidor privado OzRo en un **único proceso** Express. El front
 
 - Producción: `https://ro.ozkr.net`
 - API: `https://ro.ozkr.net/api/*`
+- OpenAPI (JSON): `https://ro.ozkr.net/api/openapi.json` (fuente en `doc/openapi.json`)
 - Assets del juego: `https://ro.ozkr.net/assets/*`
 
 ## Requisitos

@@ -2,6 +2,7 @@ import express from 'express';
 import compression from 'compression';
 import net from 'net';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { query } from '../services/mariadb.js';
 import os from 'os';
@@ -78,6 +79,25 @@ app.set('json replacer', (key, value) => {
         return Number(value);
     }
     return value;
+});
+
+const openapiPath = path.resolve(__dirname, '../../doc/openapi.json');
+let openapiDocument = null;
+try {
+    openapiDocument = JSON.parse(fs.readFileSync(openapiPath, 'utf8'));
+} catch (error) {
+    console.warn('OpenAPI spec not loaded:', error.message);
+}
+
+// Machine-readable API contract (OpenAPI 3 JSON)
+api.get('/openapi.json', (req, res) => {
+    if (!openapiDocument) {
+        return res.status(503).json({
+            error: 'OpenAPI no disponible',
+            hint: 'Falta doc/openapi.json en el despliegue'
+        });
+    }
+    res.type('application/json').json(openapiDocument);
 });
 
 // Health check endpoint
