@@ -517,6 +517,8 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Prontera (159, 186)',
           'Morocc (168, 106)',
           'Geffen (125, 68)',
+          'Lighthalzen (154, 109)',
+          'Yuno (141, 180)',
         ],
       },
       {
