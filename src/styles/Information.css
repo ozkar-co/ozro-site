@@ -242,6 +242,22 @@
   min-width: 190px;
 }
 
+.bounty-level-input {
+  min-width: 5.5rem;
+  width: 5.5rem;
+}
+
+.quest-level-controls {
+  margin: 0.75rem 0 1rem;
+}
+
+.quest-level-note {
+  margin-top: 0.35rem !important;
+  margin-bottom: 0.75rem;
+  color: #888;
+  font-size: 0.85rem;
+}
+
 .bounty-board {
   margin-top: 1.25rem;
 }
@@ -270,11 +286,16 @@
   font-weight: 600;
 }
 
-.bounty-table td:nth-child(2),
-.bounty-table td:nth-child(3),
-.bounty-table th:nth-child(2),
-.bounty-table th:nth-child(3) {
+.bounty-table .bounty-num,
+.quest-reward-table .bounty-num {
   text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.quest-reward-table .quest-pct {
+  white-space: nowrap;
+  font-weight: 600;
+  color: #6b5a3e;
 }
 
 .bounty-note {

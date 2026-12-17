@@ -1,11 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { mapDetailHref } from '../../api/databaseMappers';
 import { edenBrackets, edenHeadquarters } from '../../data/edenGroup';
+import {
+  formatLevelRange,
+  formatQuestExp,
+} from '../../utils/questLevelPercent';
+import QuestLevelControls, { useQuestPlayerLevel } from './QuestLevelControls';
 import '../../styles/Information.css';
 import '../../styles/Encyclopedia.css';
-
-const formatExp = (value: number) => value.toLocaleString('es-AR');
 
 const kindLabel: Record<string, string> = {
   hunt: 'Caza',
@@ -14,8 +17,24 @@ const kindLabel: Record<string, string> = {
   other: 'Otra',
 };
 
+function bracketForLevel(level: number) {
+  return (
+    edenBrackets.find(
+      (entry) => level >= entry.minLevel && level <= entry.maxLevel,
+    ) ?? null
+  );
+}
+
 const EdenGroup = () => {
+  const { level, setLevel, trackId, setTrackId, percentFor, formatPercent } =
+    useQuestPlayerLevel();
   const [bracketId, setBracketId] = useState(edenBrackets[0]?.id ?? '');
+
+  useEffect(() => {
+    const match = bracketForLevel(level);
+    if (match) setBracketId(match.id);
+  }, [level]);
+
   const bracket = useMemo(
     () => edenBrackets.find((entry) => entry.id === bracketId) ?? edenBrackets[0],
     [bracketId],
@@ -63,7 +82,12 @@ const EdenGroup = () => {
 
       <section className="custom-quest-block">
         <h3>Misiones por rango</h3>
-        <div className="bounty-selectors">
+        <QuestLevelControls
+          level={level}
+          onLevelChange={setLevel}
+          trackId={trackId}
+          onTrackChange={setTrackId}
+        >
           <label className="bounty-select-label">
             Rango:
             <select
@@ -78,7 +102,7 @@ const EdenGroup = () => {
               ))}
             </select>
           </label>
-        </div>
+        </QuestLevelControls>
 
         <p className="bounty-note">
           {bracket.board}
@@ -97,11 +121,21 @@ const EdenGroup = () => {
               <h4>{zone}</h4>
               <MissionTable
                 missions={bracket.missions.filter((mission) => mission.zone === zone)}
+                minLevel={bracket.minLevel}
+                maxLevel={bracket.maxLevel}
+                percentFor={percentFor}
+                formatPercent={formatPercent}
               />
             </div>
           ))
         ) : (
-          <MissionTable missions={bracket.missions} />
+          <MissionTable
+            missions={bracket.missions}
+            minLevel={bracket.minLevel}
+            maxLevel={bracket.maxLevel}
+            percentFor={percentFor}
+            formatPercent={formatPercent}
+          />
         )}
 
         {zones.length > 0 &&
@@ -110,6 +144,10 @@ const EdenGroup = () => {
               <h4>Otras</h4>
               <MissionTable
                 missions={bracket.missions.filter((mission) => !mission.zone)}
+                minLevel={bracket.minLevel}
+                maxLevel={bracket.maxLevel}
+                percentFor={percentFor}
+                formatPercent={formatPercent}
               />
             </div>
           )}
@@ -124,31 +162,50 @@ const EdenGroup = () => {
 
 function MissionTable({
   missions,
+  minLevel,
+  maxLevel,
+  percentFor,
+  formatPercent,
 }: {
   missions: (typeof edenBrackets)[number]['missions'];
+  minLevel: number;
+  maxLevel: number;
+  percentFor: (exp: number, min: number, max?: number | null) => number | null;
+  formatPercent: (value: number | null) => string;
 }) {
+  const rangeLabel = formatLevelRange(minLevel, maxLevel);
+
   return (
     <div className="custom-table-wrap">
-      <table className="bounty-table custom-repeatable-table">
+      <table className="bounty-table custom-repeatable-table quest-reward-table">
         <thead>
           <tr>
             <th>Misión</th>
             <th>Tipo</th>
             <th>Objetivo</th>
-            <th>Base EXP</th>
-            <th>Job EXP</th>
+            <th>Nivel</th>
+            <th className="bounty-num">Base EXP</th>
+            <th className="bounty-num">≈ % nivel</th>
+            <th className="bounty-num">Job EXP</th>
           </tr>
         </thead>
         <tbody>
-          {missions.map((mission) => (
-            <tr key={mission.questId}>
-              <td>{mission.title}</td>
-              <td>{kindLabel[mission.kind] ?? mission.kind}</td>
-              <td>{mission.objective}</td>
-              <td>{formatExp(mission.baseExp)}</td>
-              <td>{mission.jobExp > 0 ? formatExp(mission.jobExp) : '—'}</td>
-            </tr>
-          ))}
+          {missions.map((mission) => {
+            const pct = percentFor(mission.baseExp, minLevel, maxLevel);
+            return (
+              <tr key={mission.questId}>
+                <td>{mission.title}</td>
+                <td>{kindLabel[mission.kind] ?? mission.kind}</td>
+                <td>{mission.objective}</td>
+                <td>{rangeLabel}</td>
+                <td className="bounty-num">{formatQuestExp(mission.baseExp)}</td>
+                <td className="bounty-num quest-pct">{formatPercent(pct)}</td>
+                <td className="bounty-num">
+                  {mission.jobExp > 0 ? formatQuestExp(mission.jobExp) : '—'}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
