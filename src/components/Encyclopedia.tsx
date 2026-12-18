@@ -15,6 +15,7 @@ import TransportMap from './encyclopedia/TransportMap';
 import { CardCombos, EquipmentSets } from './encyclopedia/ComboCatalog';
 import EnchantCatalog from './encyclopedia/EnchantCatalog';
 import SocketCatalog from './encyclopedia/SocketCatalog';
+import CrimsonWeapons from './encyclopedia/CrimsonWeapons';
 import type { InfoSection } from './Information';
 import { episodes } from '../data/episodes';
 import '../styles/Encyclopedia.css';
@@ -57,6 +58,13 @@ const sections: InfoSection[] = [
     icon: '/icons/bounty.png',
     iconItemId: 22508,
     category: 'Misiones y caza',
+  },
+  {
+    id: 'crimson',
+    title: 'Armas Crimson',
+    icon: '/icons/unique.png',
+    iconItemId: 28705,
+    category: 'Mundo y referencia',
   },
   {
     id: 'episodes',
@@ -184,6 +192,7 @@ const Encyclopedia = () => {
               {selectedSection === 'repeatables' && <CustomQuests />}
               {selectedSection === 'juno-society' && <JunoMonsterSociety />}
               {selectedSection === 'eden' && <EdenGroup />}
+              {selectedSection === 'crimson' && <CrimsonWeapons />}
               {selectedSection === 'calculators' && <CalculatorsHub />}
 
               {selectedSection === 'episodes' && (
