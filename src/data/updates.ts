@@ -8,6 +8,37 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '18 de diciembre de 2026',
+    title: 'Aldric, artes de oficio en Valhalla',
+    paragraphs: [
+      'En el Salón de Honor, Aldric pregunta por las artes de tu oficio. Si aciertas las tres preguntas, te enseña las skills de quest de tu clase.',
+      'Si fallas, puedes volver a intentarlo. Las quests oficiales de esas skills siguen en el mundo. Ficha y ubicación en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '18 de diciembre de 2026',
+    title: 'Cambista de cartas en la Biblioteca de Juno',
+    paragraphs: [
+      'En la Biblioteca de la República hay dos puestos nuevos: el Cambista de Cartas tasa una carta del archivo y paga Tickets de Archivo; el Archivo de Manuales cambia esos tickets por manuales de combate, de oficio y Old Card Album.',
+      'Solo acepta las cartas del Archivista. Los tickets quedan ligados al personaje. Fichas y ubicaciones en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '17 de diciembre de 2026',
+    title: 'Warp Portal en fields',
+    paragraphs: [
+      'Ya se puede memorizar (/memo) la mayoría de fields como destino de Warp Portal.',
+      'Siguen bloqueados los fields con MVP, los que tienen teletransporte deshabilitado y los marcados como nowarpto. En mapas noteleport tampoco se puede abrir el portal.',
+    ],
+  },
+  {
+    date: '17 de diciembre de 2026',
+    title: 'Kafra Card: storage otra vez',
+    paragraphs: [
+      'Se corrigió un bug por el que la Kafra Card mostraba el cutin de la Kafra pero no abría el storage.',
+    ],
+  },
+  {
     date: '11 de diciembre de 2026',
     title: 'Purga de mapas incompatibles con el cliente',
     paragraphs: [

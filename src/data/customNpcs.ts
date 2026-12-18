@@ -54,7 +54,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
     id: 'commerce',
     title: 'Comercio y colección',
     description:
-      'Comerciantes y coleccionistas: compran chatarra, venden gemas, cambian puntos y llevan el archivo de cartas.',
+      'Comerciantes y coleccionistas: compran chatarra, venden gemas, cambian puntos, llevan el archivo de cartas y canjean tickets en Juno.',
     npcs: [
       {
         id: 'banker',
@@ -172,6 +172,59 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Lista de cartas faltantes',
         ],
         locations: ['Geffen (158, 40)', 'Prontera (123, 98)'],
+      },
+      {
+        id: 'card-exchanger',
+        name: 'Cambista de Cartas',
+        role: 'Canje de cartas por tickets',
+        sprite: sprite('4_M_SAGE_C'),
+        summary:
+          'En la Biblioteca de la República tasa una carta del archivo y paga Tickets de Archivo.',
+        description: [
+          'En un rincón de la Biblioteca de Juno, un erudito revisa cartas como quien hojea un catálogo. Solo le interesan las del Archivo Arcano: las mismas que documenta el Archivista.',
+          'Mira una carta por vez, murmura algo y hace una oferta en tickets. A veces acepta subir un poco; si el trato se tuerce, cierra el puesto y no quiere saber nada por un rato.',
+          'Los tickets no se cambian entre aventureros. Sirven para el mostrador de al lado, donde se guardan manuales y álbumes.',
+        ],
+        services: [
+          'Acepta una carta del archivo por trato',
+          'Paga Tickets de Archivo según la carta',
+          'Las cartas comunes rinden poco; las raras y las de jefes, más',
+          'Se puede pedir un poco más, con riesgo de que se niegue a seguir',
+        ],
+        locations: ['Biblioteca de Juno, yuno_in04 (48, 67)'],
+      },
+      {
+        id: 'archive-manuals',
+        name: 'Archivo de Manuales',
+        role: 'Canje de tickets',
+        sprite: sprite('4_M_SAGE_A'),
+        summary:
+          'Detrás del mostrador de la biblioteca cambia Tickets de Archivo por manuales y Old Card Album.',
+        description: [
+          'El encargado del archivo no compra cartas: solo acepta los tickets que entrega el cambista.',
+          'En el mostrador hay manuales de combate y de oficio, y de vez en cuando un Old Card Album para quien prefiera tentar la suerte.',
+        ],
+        services: [
+          'Battle Manual — 50 tickets',
+          'JOB Battle Manual 25% — 70 tickets',
+          'Job Battle Manual 50% — 110 tickets',
+          'Old Card Album — 120 tickets',
+        ],
+        locations: ['Biblioteca de Juno, yuno_in04 (34, 67)'],
+        itemGroups: [
+          {
+            id: 'archive-shop',
+            title: 'Mostrador',
+            blurb: 'Lo que se canjea con Tickets de Archivo.',
+            items: [
+              { id: 35006, name: 'Ticket de Archivo' },
+              { id: 12208, name: 'Battle Manual' },
+              { id: 14606, name: 'JOB Battle Manual' },
+              { id: 14592, name: 'Job Battle Manual' },
+              { id: 616, name: 'Old Card Album' },
+            ],
+          },
+        ],
       },
       {
         id: 'card-remover',
@@ -435,7 +488,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
     id: 'support',
     title: 'Soporte y utilidades',
     description:
-      'Servicios de curación, apariencia, reset, endow, soul link y warp para el día a día.',
+      'Servicios de curación, apariencia, reset, endow, soul link, artes de oficio y warp para el día a día.',
     npcs: [
       {
         id: 'angela',
@@ -544,6 +597,26 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Comodo (182, 155)',
           'Geffen (125, 72)',
         ],
+      },
+      {
+        id: 'aldric',
+        name: 'Aldric',
+        role: 'Académico del Salón de Honor',
+        sprite: sprite('academy_master'),
+        summary:
+          'En Valhalla pregunta por las artes de tu oficio. Si aciertas, te enseña las skills de quest de tu clase.',
+        description: [
+          'Aldric espera en el Salón de Honor, frente al teletransportador, con las artes que cada oficio recupera cuando la memoria se borra.',
+          'Te hace tres preguntas sobre las skills de quest de tu camino. Si las reconoces, vuelven a tus manos. Si ya las conoces, no hay nada que despertar.',
+          'Las quests oficiales de esas skills siguen en el mundo. Él está para quienes llegan a Valhalla y necesitan recordarlas.',
+        ],
+        services: [
+          'Tres preguntas sobre las skills de quest de tu clase',
+          'Si aciertas, enseña esas skills',
+          'Si ya las tienes, no repite la prueba',
+          'Si fallas, puedes volver a intentarlo',
+        ],
+        locations: ['Valhalla, valkyrie (53, 33)'],
       },
       {
         id: 'dungeon-warper',
