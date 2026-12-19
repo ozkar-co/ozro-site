@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-10T20:53:51.386127+00:00",
+  "generatedAt": "2026-12-19T17:04:09.650835+00:00",
   "items": {
     "icons": {
       "pages": [
@@ -94,9 +94,9 @@
           "page": 0,
           "image": "npcs/sprites/atlas_0.webp",
           "mapping": "npcs/sprites/atlas_0.json",
-          "count": 9219,
+          "count": 9245,
           "width": 4096,
-          "height": 3707
+          "height": 3711
         }
       ]
     }

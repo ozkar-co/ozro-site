@@ -76,6 +76,34 @@ export const customStoryQuests: CustomStoryQuest[] = [
       },
     ],
   },
+  {
+    id: 'maleta-lorenz',
+    title: 'La maleta de Lorenz',
+    summary:
+      'Un viajero sin equipaje, maletas ajenas en tres terminales y un cerrajero que no atiende a cualquiera.',
+    lore: [
+      'Lorenz vive entre aeronaves. Pierde la maleta con la misma naturalidad con la que otros pierden el hilo de una conversación, y nunca sabe en qué vuelo se le quedó.',
+      'En Einbroch, Juno y Lighthalzen el hall y las salas se llenan de equipaje de nadie. Casi todo es ajeno. Casi.',
+      'Cuando la maleta vuelve a sus manos, Lorenz no habla de hazañas: habla de un depósito que las terminales guardan para quien tiene llave. Lo importante, dice, no se pierde: espera en destino.',
+      'Si esa llave se extravía, Renato sigue en Lighthalzen. Distingue a sus clientes, y no abre el cajón por una cara nueva.',
+    ],
+    result:
+      'Acceso al almacenamiento de los aeropuertos de Einbroch, Juno y Lighthalzen, aparte del depósito de Kafra. Renato prepara más llaves para clientes distinguidos.',
+    npcs: [
+      {
+        id: 'lorenz',
+        name: 'Lorenz',
+        role: 'Viajero de las aeronaves',
+        cutin: '/assets/npcs/cutins/ozro_lorenz.webp',
+      },
+      {
+        id: 'renato',
+        name: 'Renato',
+        role: 'Cerrajero de Lighthalzen',
+        cutin: '/assets/npcs/cutins/ozro_cerrajero.webp',
+      },
+    ],
+  },
 ];
 
 export function getStoryQuest(id: string): CustomStoryQuest | undefined {

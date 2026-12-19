@@ -8,6 +8,14 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '19 de diciembre de 2026',
+    title: 'Almacenamiento de aeropuerto',
+    paragraphs: [
+      'Lorenz viaja en las aeronaves y siempre pierde la maleta. Si se la encuentras en Einbroch, Juno o Lighthalzen y se la devuelves, te habla del depósito de las terminales y te da una llave.',
+      'Ese almacenamiento es aparte del de Kafra. Renato, en el aeropuerto de Lighthalzen, prepara más llaves para clientes distinguidos. Fichas en Enciclopedia → NPCs personalizados y Misiones.',
+    ],
+  },
+  {
     date: '18 de diciembre de 2026',
     title: 'Aldric, artes de oficio en Valhalla',
     paragraphs: [

@@ -538,6 +538,60 @@ export const customNpcGroups: CustomNpcGroup[] = [
     ],
   },
   {
+    id: 'aeropuerto',
+    title: 'Aeropuertos',
+    description:
+      'Un viajero que nunca se queda quieto y el cerrajero de Lighthalzen. Entre los dos, el depósito de las terminales.',
+    npcs: [
+      {
+        id: 'lorenz',
+        name: 'Lorenz',
+        role: 'Viajero de las aeronaves',
+        sprite: sprite('ozro_lorenz'),
+        cutin: '/assets/npcs/cutins/ozro_lorenz.webp',
+        summary:
+          'Siempre pierde la maleta. Si se la devuelves, te habla del almacenamiento de los aeropuertos.',
+        description: [
+          'Lorenz viaja tanto que ya no sabe en qué vuelo dejó la maleta. No se retira: un rato está en alguna aeronave, y luego desaparece para reaparecer en otro asiento o en el otro vuelo.',
+          'Lo importante no lo lleva en el equipaje de mano. Lo deja en el depósito de las terminales, porque sabe que lo encontrará al llegar.',
+          'Quien le devuelve la maleta oye esa costumbre por primera vez, y se lleva una de sus llaves para comprobarlo.',
+        ],
+        services: [
+          'Encargo de la maleta perdida',
+          'Explica el almacenamiento de las terminales',
+          'Entrega una llave al devolverle el equipaje',
+        ],
+        locations: [
+          'Aeronave de Einbroch (airplane)',
+          'Aeronave internacional (airplane_01)',
+          'Cambia de asiento y de vuelo',
+        ],
+        quest: { id: 'maleta-lorenz', title: 'La maleta de Lorenz' },
+        featured: true,
+      },
+      {
+        id: 'renato',
+        name: 'Renato',
+        role: 'Cerrajero de Lighthalzen',
+        sprite: sprite('ozro_cerrajero'),
+        cutin: '/assets/npcs/cutins/ozro_cerrajero.webp',
+        summary:
+          'Siempre está en el aeropuerto de Lighthalzen. Prepara llaves del depósito solo para clientes distinguidos.',
+        description: [
+          'Renato trabaja junto a los muelles de Lighthalzen, con herramientas de cerrajero y poca paciencia para los curiosos.',
+          'No atiende a cualquiera: el depósito de las terminales es cosa de quien ya demostró ser de fiar, o de quien insiste hasta que él decide hacer una excepción.',
+          'Si perdiste la llave de Lorenz, o necesitas otra, este es el mostrador.',
+        ],
+        services: [
+          'Llaves del almacenamiento de aeropuerto',
+          'Atiende solo a clientes distinguidos',
+        ],
+        locations: ['Aeropuerto de Lighthalzen (120, 43)'],
+        quest: { id: 'maleta-lorenz', title: 'La maleta de Lorenz' },
+      },
+    ],
+  },
+  {
     id: 'support',
     title: 'Soporte y utilidades',
     description:
