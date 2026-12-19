@@ -17,6 +17,14 @@ export const recentUpdates: UpdateEntry[] = [
   },
   {
     date: '18 de diciembre de 2026',
+    title: 'Manuales y álbumes en la Biblioteca de Juno',
+    paragraphs: [
+      'El Archivo de Manuales ahora vende manuales de 30 minutos: novato, combate y oficio, más cajas de 10. El manual de 300% y la caja de 100% ya no están en el mostrador.',
+      'Los álbumes pasan a un segundo puesto, el Archivo de Álbumes: álbum viejo, álbumes por equipo, místico y sello dorado. Fichas y precios en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '18 de diciembre de 2026',
     title: 'Cambista de cartas en la Biblioteca de Juno',
     paragraphs: [
       'En la Biblioteca de la República hay dos puestos nuevos: el Cambista de Cartas tasa una carta del archivo y paga Tickets de Archivo; el Archivo de Manuales cambia esos tickets por manuales de combate, de oficio y Old Card Album.',
