@@ -9,6 +9,15 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '20 de diciembre de 2026',
+    title: 'Ajuste suave de EXP en misiones de caza',
+    paragraphs: [
+      'Se corrigieron solo los huecos y picos más claros. El tablón Eden de nivel 26–40 pagaba 1.000 de EXP base en casi todas sus misiones; ahora las cazas dan 4.000, Thara Frog da 6.000, y las entregas y recolecciones del mismo rango también suben a 4.000.',
+      'Pupa y Fabre pasan de 385 a 1.200 de EXP base. Demon Pungus baja de 250.266 a 151.300, al nivel de Zhu Po Long. En bounty, Marin y Grove bajan hacia el resto de su tablón, y el tablón 140–160 de Lasagna sube de 200.000 a 550.000.',
+      'El resto de tablones, repetibles, Sociedad de Monstruos y rangos Eden queda igual. Los números nuevos están en Enciclopedia.',
+    ],
+  },
+  {
+    date: '20 de diciembre de 2026',
     title: 'Luca, cambista de monedas en Alberta',
     paragraphs: [
       'El cambista del interior de Alberta ahora se llama Luca. Sigue cambiando monedas OzRo solo hacia abajo: 5 de plata por cada oro, 5 de bronce por cada plata, y 18.000 zeny por cada Moneda de Bronce.',
