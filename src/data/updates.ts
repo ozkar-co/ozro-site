@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '19 de diciembre de 2026',
+    title: 'Horario de Einar el Carretero',
+    paragraphs: [
+      'Einar pasa por Alberta a las 00:00, 09:00 y 12:00, hora del servidor. Las monedas siguen cayendo durante 30 minutos en el campo del día.',
+      'Se le ve una hora antes de cada ventana y una hora después. La ficha está en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '19 de diciembre de 2026',
     title: 'Almacenamiento de aeropuerto',
     paragraphs: [
       'Lorenz viaja en las aeronaves y siempre pierde la maleta. Si se la encuentras en Einbroch, Juno o Lighthalzen y se la devuelves, te habla del depósito de las terminales y te da una llave.',

@@ -40,8 +40,9 @@ export const scheduledEvents: ScheduledEvent[] = [
     locationHint: 'Alberta',
     timezone: SERVER_EVENT_TIMEZONE,
     windows: [
-      { hour: 15, minute: 0, durationMinutes: 30 },
-      { hour: 19, minute: 0, durationMinutes: 30 },
+      { hour: 0, minute: 0, durationMinutes: 30 },
+      { hour: 9, minute: 0, durationMinutes: 30 },
+      { hour: 12, minute: 0, durationMinutes: 30 },
     ],
   },
 ];

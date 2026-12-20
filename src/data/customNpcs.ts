@@ -120,14 +120,14 @@ export const customNpcGroups: CustomNpcGroup[] = [
         role: 'Carretero de paso',
         sprite: sprite('85'),
         summary:
-          'Aparece en Alberta alrededor de las 15:00 y las 19:00. Si se le perdieron monedas en el camino, puede decirte por dónde pasó.',
+          'Aparece en Alberta alrededor de las 00:00, las 09:00 y las 12:00. Si se le perdieron monedas en el camino, puede decirte por dónde pasó.',
         description: [
           'Einar recorre Rune-Midgard con una carreta que siempre parece a punto de desarmarse. Llega a Alberta, revisa la mercancía, se queja del eje… y a veces admite que se le escaparon monedas en la ruta del día.',
           'No está todo el día en la plaza: se le ve una hora antes de cada ventana, durante media hora de “pérdidas” y una hora después lamentando lo tarde que ya es. El resto del tiempo, la carreta ya no está.',
           'Quien pregunte a tiempo puede saber cerca de qué campo pasó. Las monedas no las reclama: serán del primero que las encuentre entre los monstruos del camino.',
         ],
         services: [
-          'Ventanas diarias a las 15:00 y 19:00 (30 minutos)',
+          'Ventanas diarias a las 00:00, 09:00 y 12:00 (30 minutos)',
           'Indica el campo por el que pasó ese día',
           'Drops por kill en ese campo: Bronce 10%, Plata 2%, Oro 0.5%',
         ],
