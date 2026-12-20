@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '20 de diciembre de 2026',
+    title: 'Luca, cambista de monedas en Alberta',
+    paragraphs: [
+      'El cambista del interior de Alberta ahora se llama Luca. Sigue cambiando monedas OzRo solo hacia abajo: 5 de plata por cada oro, 5 de bronce por cada plata, y 18.000 zeny por cada Moneda de Bronce.',
+      'Ficha en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '20 de diciembre de 2026',
     title: 'Horario de Einar el Carretero',
     paragraphs: [
       'Einar pasa por Alberta a las 09:00, 12:00, 15:00, 18:00 y 00:00, hora del servidor. Las monedas siguen cayendo durante 30 minutos en el campo del día.',

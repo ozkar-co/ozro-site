@@ -155,15 +155,15 @@ export const customNpcGroups: CustomNpcGroup[] = [
         locations: ['Prontera (147, 159)', 'Geffen (97, 72)'],
       },
       {
-        id: 'donato',
-        name: 'Donato',
+        id: 'luca',
+        name: 'Luca',
         role: 'Cambista de monedas',
-        sprite: sprite('4_M_MANAGER'),
+        sprite: sprite('1_M_04'),
         summary:
           'En el interior de Alberta cambia monedas OzRo solo hacia abajo. El cambio de plaza es diez; él paga cinco.',
         description: [
-          'Donato atiende un mostrador en el interior de Alberta. Cambia monedas OzRo, y solo en un sentido: de oro a plata, de plata a bronce, y de bronce a zeny.',
-          'El cambio de plaza sería diez piezas por cada moneda. Donato paga cinco. Una Moneda de Bronce la cambia por 18.000 zeny.',
+          'Luca atiende un mostrador en el interior de Alberta. Cambia monedas OzRo, y solo en un sentido: de oro a plata, de plata a bronce, y de bronce a zeny.',
+          'El cambio de plaza sería diez piezas por cada moneda. Luca paga cinco. Una Moneda de Bronce la cambia por 18.000 zeny.',
           'Puedes cambiar varias monedas en el mismo trato. No deshace el cambio.',
         ],
         services: [
@@ -177,7 +177,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           {
             id: 'ozro-coins',
             title: 'Monedas OzRo',
-            blurb: 'Donato baja el valor de estas monedas. No las cambia en sentido contrario.',
+            blurb: 'Luca baja el valor de estas monedas. No las cambia en sentido contrario.',
             items: [
               { id: 35002, name: 'Moneda de Oro OzRo' },
               { id: 35003, name: 'Moneda de Plata OzRo' },
