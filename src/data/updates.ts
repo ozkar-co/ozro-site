@@ -9,6 +9,15 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '20 de diciembre de 2026',
+    title: 'EXP Eden según la dificultad de cada caza',
+    paragraphs: [
+      'Los rangos Eden que pagaban casi lo mismo por cualquier monstruo ahora varían con la dificultad. El centro de cada rango se queda cerca del pago que ya tenía: en 111–120 el centro sigue en 700.000 de EXP base. Matar Khalitzburg paga más que Naga, y Naga más que Owl Baron.',
+      'El ajuste cubre 26–40, 56–70, 71–85, 86–90, 91–99, 100–110, 111–120, 121–130 y 131–140. Los rangos 11–25 y 41–55 ya variaban y se quedan igual. En 100–110 la Enciclopedia muestra la EXP base real del pedido (antes leía la EXP de job) y el nombre de cada caza coincide con el monstruo.',
+      'Al entregar un pedido 100–110, la EXP de job también sale del pedido. Antes, con job level 6 o más, se pagaba la EXP de job baja. Los números nuevos están en Enciclopedia y en la calculadora de leveleo.',
+    ],
+  },
+  {
+    date: '20 de diciembre de 2026',
     title: 'Calculadora de leveleo',
     paragraphs: [
       'En Enciclopedia → Calculadoras hay una calculadora de leveleo: pones tu nivel y te recomienda las 3 misiones de cada tipo que más porcentaje de tu barra de Base EXP dan en ese momento.',

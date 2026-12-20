@@ -380,9 +380,21 @@ def parse_high_level(
     rewards: dict[int, tuple[int, int]] = {}
     titles: dict[int, str] = {}
 
+    # 5-arg reward (Eden 100–110): callsub S_Quest,hunt,cd,base,jobLow,jobHigh
+    # Encyclopedia shows the Job EXP paid once JobLevel is 6 or higher.
+    for m in re.finditer(
+        r"callsub\s+S_Quest,(\d+),(\d+),(\d+),(\d+),(\d+)",
+        text,
+    ):
+        a, b, base, _job_low, job_high = (int(m.group(i)) for i in range(1, 6))
+        hunt_id = a if a in quests and quests[a].targets else b
+        if hunt_id not in quests or not quests[hunt_id].targets:
+            hunt_id = a
+        rewards[hunt_id] = (base, job_high)
+
     # 4-arg reward: callsub S_Quest,huntOrReport,other,base,job
     for m in re.finditer(
-        r"callsub\s+S_Quest,(\d+),(\d+),(\d+),(\d+)",
+        r"callsub\s+S_Quest,(\d+),(\d+),(\d+),(\d+)(?!\s*,\s*\d+)",
         text,
     ):
         a, b, base, job = (int(m.group(i)) for i in range(1, 5))
@@ -390,7 +402,7 @@ def parse_high_level(
         hunt_id = a if a in quests and quests[a].targets else b
         if hunt_id not in quests or not quests[hunt_id].targets:
             hunt_id = a
-        rewards[hunt_id] = (base, job)
+        rewards.setdefault(hunt_id, (base, job))
 
     # 3-arg form (Melody-Jack): callsub S_Quest,hunt,cd,1 → fixed EXP in S_Quest body
     fixed = re.search(
@@ -447,6 +459,12 @@ def parse_high_level(
                 title = f"Caza de {pretty_mob(targets[0][0])}"
             elif not title.lower().startswith(("búsqueda", "busqueda")):
                 title = f"Caza de {title}"
+        # "Caza de …" strings in the script are not always in quest-id order.
+        # If the chosen title names a different monster, trust the hunt target.
+        if kind == "hunt" and targets and title:
+            mob = pretty_mob(targets[0][0])
+            if mob.lower() not in title.lower():
+                title = f"Caza de {mob}"
         if kind != "hunt" and not targets and title and not title.lower().startswith(
             ("búsqueda", "busqueda", "caza", "pedido")
         ):
