@@ -955,6 +955,22 @@ export const customNpcGroups: CustomNpcGroup[] = [
         ],
         locations: ['prt_fild03 (203, 41)'],
       },
+      {
+        id: 'caja-madera',
+        name: 'Caja de madera',
+        role: 'Caja misteriosa',
+        sprite: sprite('4_WOODBOX'),
+        summary:
+          'Una misteriosa caja de madera en Geffen. Nadie sabe lo que hace realmente.',
+        description: [
+          'Una misteriosa caja de madera.',
+          'Poner un objeto adentro.',
+        ],
+        services: [
+          'Nadie sabe lo que hace realmente',
+        ],
+        locations: ['Geffen (175, 98)'],
+      },
     ],
   },
 ];

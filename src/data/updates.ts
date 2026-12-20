@@ -9,6 +9,13 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '20 de diciembre de 2026',
+    title: 'Una misteriosa caja de madera',
+    paragraphs: [
+      'En Geffen apareció una misteriosa caja de madera. Nadie sabe lo que hace realmente.',
+    ],
+  },
+  {
+    date: '20 de diciembre de 2026',
     title: 'Donato, cambista de monedas en Alberta',
     paragraphs: [
       'En el interior de Alberta, Donato cambia monedas OzRo solo hacia abajo. El cambio de plaza es diez: él da 5 de plata por cada oro y 5 de bronce por cada plata. Cada Moneda de Bronce sale a 18.000 zeny. Se pueden cambiar varias en el mismo trato.',
