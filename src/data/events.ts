@@ -43,6 +43,8 @@ export const scheduledEvents: ScheduledEvent[] = [
       { hour: 0, minute: 0, durationMinutes: 30 },
       { hour: 9, minute: 0, durationMinutes: 30 },
       { hour: 12, minute: 0, durationMinutes: 30 },
+      { hour: 15, minute: 0, durationMinutes: 30 },
+      { hour: 18, minute: 0, durationMinutes: 30 },
     ],
   },
 ];
