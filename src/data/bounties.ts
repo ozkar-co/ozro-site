@@ -17,6 +17,12 @@ export interface BountyCity {
   boards: BountyBoard[];
 }
 
+/** Cash points por bounty: 1 al nivel 1, 10 desde el 175. */
+export function bountyCashPoints(level: number): number {
+  const lv = Math.min(175, Math.max(1, Math.floor(level) || 1));
+  return 1 + Math.floor(((lv - 1) * 9) / 174);
+}
+
 export const bountyBoards: BountyCity[] = [
   { city: "Alberta", boards: [
     { minLevel: 1, maxLevel: 20, monsters: [

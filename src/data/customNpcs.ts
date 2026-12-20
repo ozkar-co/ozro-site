@@ -54,7 +54,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
     id: 'commerce',
     title: 'Comercio y colección',
     description:
-      'Comerciantes y coleccionistas: compran chatarra, venden gemas, cambian puntos, llevan el archivo de cartas y canjean tickets en Juno.',
+      'Comerciantes y coleccionistas: compran chatarra, venden gemas, cambian puntos y monedas, llevan el archivo de cartas y canjean tickets en Juno.',
     npcs: [
       {
         id: 'banker',
@@ -153,6 +153,38 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Tasa fija de 20.000 zeny por punto',
         ],
         locations: ['Prontera (147, 159)', 'Geffen (97, 72)'],
+      },
+      {
+        id: 'donato',
+        name: 'Donato',
+        role: 'Cambista de monedas',
+        sprite: sprite('4_M_MANAGER'),
+        summary:
+          'En el interior de Alberta cambia monedas OzRo solo hacia abajo. El cambio de plaza es diez; él paga cinco.',
+        description: [
+          'Donato atiende un mostrador en el interior de Alberta. Cambia monedas OzRo, y solo en un sentido: de oro a plata, de plata a bronce, y de bronce a zeny.',
+          'El cambio de plaza sería diez piezas por cada moneda. Donato paga cinco. Una Moneda de Bronce la cambia por 18.000 zeny.',
+          'Puedes cambiar varias monedas en el mismo trato. No deshace el cambio.',
+        ],
+        services: [
+          '1 Moneda de Oro → 5 Monedas de Plata',
+          '1 Moneda de Plata → 5 Monedas de Bronce',
+          '1 Moneda de Bronce → 18.000 zeny',
+          'Varias monedas por trato, solo hacia abajo',
+        ],
+        locations: ['Alberta interior, alberta_in (19, 17)'],
+        itemGroups: [
+          {
+            id: 'ozro-coins',
+            title: 'Monedas OzRo',
+            blurb: 'Donato baja el valor de estas monedas. No las cambia en sentido contrario.',
+            items: [
+              { id: 35002, name: 'Moneda de Oro OzRo' },
+              { id: 35003, name: 'Moneda de Plata OzRo' },
+              { id: 35004, name: 'Moneda de Bronce OzRo' },
+            ],
+          },
+        ],
       },
       {
         id: 'card-collector',
@@ -746,6 +778,26 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Lighthalzen: Ice Cave, Thor Volcano',
         ],
         locations: ['8 ciudades principales'],
+      },
+      {
+        id: 'heraldo-real',
+        name: 'Heraldo Real',
+        role: 'Envío a mazmorras de gremio',
+        sprite: sprite('4_M_CRU'),
+        summary:
+          'En el castillo de Prontera envía a las mazmorras de gremio por una Moneda de Bronce, mientras la Guerra del Emperium está suspendida.',
+        description: [
+          'El Heraldo Real espera en el castillo de Prontera. Los estandartes de las fortalezas están quietos: Su Majestad suspendió la Guerra del Emperium para decidir, con calma, qué será de esos castillos.',
+          'Hasta entonces, las mazmorras de gremio siguen abiertas. El heraldo pide una Moneda de Bronce, deja elegir la zona y el destino, y sella el viaje.',
+          'En Valkyrie, Britoniah, Baldur y Luina hay tres caminos: el primer piso, el segundo y el Salón del Abismo. También abre las sendas de Arunafeltz, Schwarzwald, Gloria y Kafragaten.',
+        ],
+        services: [
+          'Viaje a mazmorras de gremio por 1 Moneda de Bronce',
+          'Valkyrie, Britoniah, Baldur y Luina: primer piso, segundo piso y Salón del Abismo',
+          'Arunafeltz, Schwarzwald, Gloria y Kafragaten',
+          'Explica la suspensión de la Guerra del Emperium',
+        ],
+        locations: ['Castillo de Prontera, prt_cas (178, 89)'],
       },
     ],
   },

@@ -8,6 +8,30 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '20 de diciembre de 2026',
+    title: 'Donato, cambista de monedas en Alberta',
+    paragraphs: [
+      'En el interior de Alberta, Donato cambia monedas OzRo solo hacia abajo. El cambio de plaza es diez: él da 5 de plata por cada oro y 5 de bronce por cada plata. Cada Moneda de Bronce sale a 18.000 zeny. Se pueden cambiar varias en el mismo trato.',
+      'Ficha en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '20 de diciembre de 2026',
+    title: 'Cash points en los tablones de bounty',
+    paragraphs: [
+      'Cada bounty completada paga de 1 a 10 cash points según tu nivel: 1 al inicio y 10 desde el nivel 175. Cobrar todas juntas suma esos puntos por cada misión del tablón.',
+      'La tabla de Enciclopedia → Bounty Boards muestra los cash points del nivel que elijas.',
+    ],
+  },
+  {
+    date: '19 de diciembre de 2026',
+    title: 'Guerra del Emperium suspendida',
+    paragraphs: [
+      'La Guerra del Emperium queda en pausa mientras el rey decide qué hacer con los castillos. El arranque automático de WoE FE, SE y TE ya no corre.',
+      'En el castillo de Prontera, el Heraldo Real envía a las mazmorras de gremio por una Moneda de Bronce. Se elige zona y destino: primer piso, segundo piso o Salón del Abismo en Valkyrie, Britoniah, Baldur y Luina; también Arunafeltz, Schwarzwald, Gloria y Kafragaten. Ficha en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
     date: '19 de diciembre de 2026',
     title: 'Horario de Einar el Carretero',
     paragraphs: [
