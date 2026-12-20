@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -92,6 +93,20 @@ const QuestLevelControls = ({
   note = 'El % es aproximado según la tabla de Base EXP del servidor (barra del nivel seleccionado). Fuera de rango: N/A.',
 }: QuestLevelControlsProps) => {
   const track = resolveBaseTrack(trackId);
+  const [draft, setDraft] = useState(String(level));
+
+  useEffect(() => {
+    setDraft(String(level));
+  }, [level]);
+
+  const commitDraft = (raw: string) => {
+    const parsed = Number(raw);
+    if (!raw.trim() || !Number.isFinite(parsed)) {
+      setDraft(String(level));
+      return;
+    }
+    onLevelChange(parsed);
+  };
 
   return (
     <div className="quest-level-controls">
@@ -103,8 +118,17 @@ const QuestLevelControls = ({
             type="number"
             min={1}
             max={track.maxLevel}
-            value={level}
-            onChange={(event) => onLevelChange(Number(event.target.value))}
+            value={draft}
+            onChange={(event) => {
+              const raw = event.target.value;
+              setDraft(raw);
+              const parsed = Number(raw);
+              if (raw.trim() && Number.isFinite(parsed) && parsed >= 1) {
+                onLevelChange(parsed);
+              }
+            }}
+            onBlur={(event) => commitDraft(event.currentTarget.value)}
+            onWheel={(event) => event.currentTarget.blur()}
           />
         </label>
         <label className="bounty-select-label">

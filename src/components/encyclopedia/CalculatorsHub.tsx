@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import FarmingCalculator from './FarmingCalculator';
 import DropCalculator from './DropCalculator';
 import ExpCalculator from './ExpCalculator';
+import LevelingCalculator from './LevelingCalculator';
 import MarketSimulator from './MarketSimulator';
 import References from './References';
 import {
@@ -17,6 +18,7 @@ type CalculatorId =
   | 'farming'
   | 'drops'
   | 'experience'
+  | 'leveling'
   | 'simulator'
   | 'references'
   | 'cooking'
@@ -52,6 +54,14 @@ const CALCULATORS: CalculatorEntry[] = [
     summary: 'EXP base y job: para subir, acumulado y faltante al máximo.',
     icon: '/icons/exp.png',
     body: <ExpCalculator />,
+  },
+  {
+    id: 'leveling',
+    title: 'Calculadora de leveleo',
+    summary:
+      'Pon tu nivel. Recorre bounty de todas las ciudades, repetibles, Sociedad de Monstruos y el tablón Eden, y muestra las 3 misiones de cada tipo que más porcentaje de barra dan ahora.',
+    icon: '/icons/hunt.png',
+    body: <LevelingCalculator />,
   },
   {
     id: 'simulator',
@@ -127,7 +137,7 @@ const CalculatorsHub = () => {
     <div className="info-content custom-npcs">
       <h2>Calculadoras</h2>
       <p className="custom-section-intro">
-        Herramientas de OzRo para farmeo, experiencia, craft, mercado y
+        Herramientas de OzRo para farmeo, experiencia, leveleo, craft, mercado y
         penalización.
       </p>
 

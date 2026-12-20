@@ -24,6 +24,14 @@ const JunoMonsterSociety = () => {
         Juno envían Examinadores de Mapas a campos y mazmorras; a cambio de sodas bien
         frías, encargan subyugaciones diarias.
       </p>
+      <p className="custom-section-intro">
+        La{' '}
+        <Link to="/encyclopedia?tab=calculators&tool=leveling">
+          calculadora de leveleo
+        </Link>{' '}
+        ordena los examinadores disponibles a tu nivel junto con el resto de
+        misiones de caza.
+      </p>
 
       <section className="custom-quest-block">
         <h3>Cómo funciona</h3>
