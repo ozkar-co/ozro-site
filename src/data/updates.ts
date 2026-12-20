@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '20 de diciembre de 2026',
+    title: 'Ludovico el Sepulturero',
+    paragraphs: [
+      'En Prontera, Ludovico puede crear bendiciones. También es generoso, y a veces entrega objetos útiles.',
+      'Ficha en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '20 de diciembre de 2026',
     title: 'Una misteriosa caja de madera',
     paragraphs: [
       'En Geffen apareció una misteriosa caja de madera. Nadie sabe lo que hace realmente.',

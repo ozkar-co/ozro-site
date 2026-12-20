@@ -927,13 +927,15 @@ export const customNpcGroups: CustomNpcGroup[] = [
         role: 'Cronista de muertes',
         sprite: sprite('1_M_PASTOR'),
         summary:
-          'Lleva la cuenta de tus muertes y de los ecos de muerte de todo el reino.',
+          'Escucha los ecos de quienes caen. Puede crear bendiciones, y a veces es generoso con objetos útiles.',
         description: [
           'Ludovico escucha los ecos de quienes caen en Rune-Midgard. Puede decirte cuántas veces ha muerto tu personaje y cuántas muertes se han registrado en todo el reino.',
+          'Puede crear bendiciones. También es generoso, y a veces entrega objetos útiles.',
         ],
         services: [
           'Muertes del personaje',
           'Muertes totales del reino',
+          'Bendiciones',
         ],
         locations: ['Prontera (274, 352)'],
       },
