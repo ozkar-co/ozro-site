@@ -59,6 +59,14 @@ const EdenGroup = () => {
         Requieren la {edenHeadquarters.markItem}; te unís con{' '}
         {edenHeadquarters.joinNpc}. EXP de Base/Job según el tablón de tu rango.
       </p>
+      <p className="custom-section-intro">
+        La{' '}
+        <Link to="/encyclopedia?tab=calculators&tool=leveling">
+          calculadora de leveleo
+        </Link>{' '}
+        muestra las misiones Eden de tu rango que más porcentaje dan, junto con
+        bounty, repetibles y Sociedad de Monstruos.
+      </p>
 
       <section className="custom-quest-block">
         <h3>Cómo funciona</h3>

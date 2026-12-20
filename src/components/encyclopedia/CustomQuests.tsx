@@ -21,6 +21,14 @@ const CustomQuests = () => {
         entrega EXP al completar el encargo. El ciclo continúa en cadenas de 100 y 150
         kills con la misma recompensa por tramo.
       </p>
+      <p className="custom-section-intro">
+        La{' '}
+        <Link to="/encyclopedia?tab=calculators&tool=leveling">
+          calculadora de leveleo
+        </Link>{' '}
+        compara estas repetibles con bounty, Sociedad de Monstruos y Eden según
+        tu nivel.
+      </p>
 
       <section className="custom-quest-block">
         <QuestLevelControls

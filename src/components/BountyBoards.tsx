@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { bountyBoards, bountyCashPoints, type BountyBoard } from '../data/bounties';
 import {
   formatLevelRange,
@@ -65,6 +66,13 @@ const BountyBoards = ({ embedded = false }: { embedded?: boolean }) => {
           aproximado de la barra de Base EXP da cada bounty. Cada misión
           completada paga Base EXP, Job EXP, 37.500 zeny y de 1 a 10 cash
           points según tu nivel.
+        </p>
+        <p>
+          Para elegir entre ciudades, la{' '}
+          <Link to="/encyclopedia?tab=calculators&tool=leveling">
+            calculadora de leveleo
+          </Link>{' '}
+          marca las bounty que más porcentaje dan a tu nivel.
         </p>
 
         <QuestLevelControls

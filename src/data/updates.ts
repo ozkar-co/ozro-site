@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '20 de diciembre de 2026',
+    title: 'Calculadora de leveleo',
+    paragraphs: [
+      'En Enciclopedia → Calculadoras hay una calculadora de leveleo: pones tu nivel y te recomienda las 3 misiones de cada tipo que más porcentaje de tu barra de Base EXP dan en ese momento.',
+      'Recorre los tablones bounty de todas las ciudades, las quests repetibles, los examinadores de la Sociedad de Monstruos y el tablón Eden de tu rango. Los valores de EXP de esas fichas ya coinciden con el ajuste suave de caza.',
+    ],
+  },
+  {
+    date: '20 de diciembre de 2026',
     title: 'Ajuste suave de EXP en misiones de caza',
     paragraphs: [
       'Se corrigieron solo los huecos y picos más claros. El tablón Eden de nivel 26–40 pagaba 1.000 de EXP base en casi todas sus misiones; ahora las cazas dan 4.000, Thara Frog da 6.000, y las entregas y recolecciones del mismo rango también suben a 4.000.',
