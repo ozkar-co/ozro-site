@@ -948,6 +948,9 @@ export interface EnchantItemRef {
   nameAegis: string | null;
   type: string | null;
   role?: string | null;
+  slots?: number | null;
+  level?: number | null;
+  equipLevelMin?: number | null;
 }
 
 export interface EnchantSourceSummary {
@@ -984,6 +987,7 @@ export interface SocketTransformSummary {
   sourceId: string | null;
   scriptPath: string | null;
   label: string;
+  npcName?: string | null;
   funcName: string | null;
   transformKind: string | null;
   from: EnchantItemRef;
