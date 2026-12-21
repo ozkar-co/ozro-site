@@ -544,6 +544,15 @@
   align-items: start;
 }
 
+.socket-level-group {
+  margin: 1.25rem 0 1.75rem;
+}
+
+.socket-level-group h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
 .encyclopedia-catalog-table tbody tr {
   cursor: pointer;
 }

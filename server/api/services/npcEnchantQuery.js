@@ -49,28 +49,46 @@ function mapSourceSummary(row) {
     };
 }
 
+function socketNpcName(scriptPath) {
+    const path = (clean(scriptPath) || '').toLowerCase();
+    if (path.includes('socket_enchant_extra')) return 'Veablem';
+    if (path.includes('socket_enchant2')) return 'Leablem';
+    if (path.includes('socket_enchant')) return 'Seiyablem';
+    return scriptLabel(scriptPath);
+}
+
+function itemLevel(row, prefix) {
+    const type = clean(row[`${prefix}_type`]);
+    if (type === 'Weapon') return num(row[`${prefix}_weapon_level`]);
+    return num(row[`${prefix}_armor_level`]);
+}
+
+function mapSocketItem(row, prefix, itemId) {
+    return {
+        itemId,
+        name: getItemDisplayName(itemId) || row[`${prefix}_display_name`] || row[`${prefix}_name`] || row[`${prefix}_aegis`],
+        nameAegis: row[`${prefix}_aegis`] || null,
+        type: row[`${prefix}_type`] || null,
+        slots: num(row[`${prefix}_slots`]) ?? 0,
+        level: itemLevel(row, prefix),
+        equipLevelMin: num(row[`${prefix}_equip_level`])
+    };
+}
+
 function mapTransform(row) {
     const fromId = num(row.from_item_id);
     const toId = num(row.to_item_id);
+    const scriptPath = clean(row.script_path);
     return {
         id: clean(row.npc_item_transform_id),
         sourceId: clean(row.npc_enchant_source_id),
-        scriptPath: clean(row.script_path),
-        label: scriptLabel(row.script_path),
+        scriptPath,
+        label: socketNpcName(scriptPath),
+        npcName: socketNpcName(scriptPath),
         funcName: clean(row.func_name),
         transformKind: clean(row.transform_kind),
-        from: {
-            itemId: fromId,
-            name: getItemDisplayName(fromId) || row.from_display_name || row.from_name || row.from_aegis,
-            nameAegis: row.from_aegis || null,
-            type: row.from_type || null
-        },
-        to: {
-            itemId: toId,
-            name: getItemDisplayName(toId) || row.to_display_name || row.to_name || row.to_aegis,
-            nameAegis: row.to_aegis || null,
-            type: row.to_type || null
-        }
+        from: mapSocketItem(row, 'from', fromId),
+        to: mapSocketItem(row, 'to', toId)
     };
 }
 
@@ -209,7 +227,9 @@ export async function getEnchantById(id) {
 }
 
 export async function searchSockets(params = {}) {
-    const { page, limit, offset } = parsePagination(params);
+    const page = Math.max(1, parseInt(params.page, 10) || 1);
+    const limit = Math.min(300, Math.max(1, parseInt(params.limit, 10) || 300));
+    const offset = (page - 1) * limit;
     const q = clean(params.q);
     const where = [`t.transform_kind = 'socketing'`];
     const values = [];
@@ -227,6 +247,17 @@ export async function searchSockets(params = {}) {
             'ti.display_name LIKE ?'
         ];
         values.push(like, like, like, like, like, like, like, like);
+
+        const npc = q.toLowerCase();
+        if (npc.length >= 3 && ('seiyablem'.includes(npc) || npc.includes('seiyablem'))) {
+            orParts.push(`(t.script_path LIKE '%socket_enchant%' AND t.script_path NOT LIKE '%socket_enchant2%' AND t.script_path NOT LIKE '%socket_enchant_extra%')`);
+        }
+        if (npc.length >= 3 && ('leablem'.includes(npc) || npc.includes('leablem'))) {
+            orParts.push(`t.script_path LIKE '%socket_enchant2%'`);
+        }
+        if (npc.length >= 3 && ('veablem'.includes(npc) || npc.includes('veablem'))) {
+            orParts.push(`t.script_path LIKE '%socket_enchant_extra%'`);
+        }
 
         const asId = Number(q);
         if (Number.isFinite(asId) && asId > 0) {
@@ -260,11 +291,15 @@ export async function searchSockets(params = {}) {
         `SELECT t.*,
                 fi.aegis_name AS from_aegis, fi.type AS from_type,
                 fi.display_name AS from_display_name, fi.name AS from_name,
+                fi.slots AS from_slots, fi.weapon_level AS from_weapon_level,
+                fi.armor_level AS from_armor_level, fi.equip_level_min AS from_equip_level,
                 ti.aegis_name AS to_aegis, ti.type AS to_type,
-                ti.display_name AS to_display_name, ti.name AS to_name
+                ti.display_name AS to_display_name, ti.name AS to_name,
+                ti.slots AS to_slots, ti.weapon_level AS to_weapon_level,
+                ti.armor_level AS to_armor_level, ti.equip_level_min AS to_equip_level
          ${joinSql}
          ${whereSql}
-         ORDER BY t.script_path ASC, t.from_item_id ASC, t.to_item_id ASC
+         ORDER BY fi.type ASC, COALESCE(fi.weapon_level, fi.armor_level) ASC, fi.equip_level_min ASC, t.from_item_id ASC
          LIMIT ? OFFSET ?`,
         [...values, limit, offset]
     );
