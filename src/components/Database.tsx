@@ -446,9 +446,15 @@ const Database = () => {
       const data = await apiClient.searchNpcs(
         buildNpcSearchParams(trimmed, options, page, RESULTS_PER_PAGE)
       );
+      const detailed = await Promise.all(
+        data.results.map(async (npc) => {
+          const detail = await apiClient.getNpc(npc.id).catch(() => null);
+          return detail ? { ...npc, ...detail } : npc;
+        })
+      );
       const results = imagesReady
-        ? await enrichNpcResults(data.results)
-        : data.results;
+        ? await enrichNpcResults(detailed)
+        : detailed;
       return {
         total: data.total,
         currentPage: page,

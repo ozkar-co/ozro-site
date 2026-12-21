@@ -25,9 +25,12 @@ function ShopItemsList({ items }: { items: NpcShopItem[] }) {
   return (
     <ul className="npc-shop-item-list">
       {items.map((item, index) => {
-        const price = formatPrice(item.price);
-        const stock = item.stock != null ? `stock ${numberFormat.format(item.stock)}` : null;
-        const meta = [price, stock].filter(Boolean).join(' · ');
+        const price = item.price != null && item.price > 0 ? formatPrice(item.price) : null;
+        const stock = item.stock != null && item.stock > 0 ? `stock ${numberFormat.format(item.stock)}` : null;
+        const requires = (item.requires || [])
+          .map((req) => `${req.name} ×${numberFormat.format(req.amount)}`)
+          .join(', ');
+        const meta = [price, stock, requires ? `pide ${requires}` : null].filter(Boolean).join(' · ');
         return (
           <li key={`${item.itemId}-${item.listIndex ?? index}`}>
             {item.itemId != null ? (
@@ -92,6 +95,12 @@ const NpcCard = ({ result }: NpcCardProps) => {
   const shopLinks = result.shopLinks || [];
   const shopItemShown = shops.reduce((n, shop) => n + (shop.items?.length || 0), 0);
   const shopItemTotal = result.shopItemTotal ?? shopItemShown;
+  const listedShopNames = new Set(shops.map((shop) => shop.shopName));
+  const extraShopLinks = shopLinks.filter((link) => {
+    if (link.shops.some((shop) => listedShopNames.has(shop.shopName))) return false;
+    if (link.targetName && listedShopNames.has(link.targetName)) return false;
+    return true;
+  });
 
   return (
     <div className="result-card result-card--npc">
@@ -193,12 +202,12 @@ const NpcCard = ({ result }: NpcCardProps) => {
         </div>
       )}
 
-      {shopLinks.length > 0 && (
+      {extraShopLinks.length > 0 && (
         <div className="result-card-section">
           <div className="result-card-script-header">
-            Callshop ({result.shopLinkTotal ?? shopLinks.length})
+            Callshop ({extraShopLinks.length})
           </div>
-          <ShopLinksList links={shopLinks} />
+          <ShopLinksList links={extraShopLinks} />
         </div>
       )}
 

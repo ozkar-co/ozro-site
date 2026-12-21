@@ -530,6 +530,11 @@ export interface NpcShopItem {
   price: number | null;
   stock: number | null;
   listIndex?: number | null;
+  requires?: {
+    id: number | null;
+    name: string;
+    amount: number;
+  }[];
 }
 
 export interface NpcShopLink {
