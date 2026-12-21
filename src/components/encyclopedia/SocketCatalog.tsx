@@ -89,8 +89,8 @@ const SocketCatalog = () => {
         Cada NPC atiende en dos ciudades. Seiyablem está en Prontera y Payon.
         Leablem está en Lighthalzen y Morocc. Veablem está en Payon y Lighthalzen
         y trabaja piezas extra, entre ellas Sunglasses, Orc Archer Bow, Ice
-        Falchion y Fireblend. Si el intento falla, se puede pagar la misma
-        tarifa para intentar salvar el equipo: la mitad de las veces se conserva.
+        Falchion y Fireblend. Si el intento falla, se cobra solo esa tarifa y
+        el equipo a veces se salva y a veces se rompe.
       </p>
 
       <div className="encyclopedia-catalog-controls">
