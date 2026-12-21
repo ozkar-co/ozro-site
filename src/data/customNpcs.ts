@@ -785,6 +785,10 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Cool Event & Kafra Corp',
         role: 'Dungeon Warper',
         sprite: sprite('874'),
+        portraits: [
+          { name: 'Cool Event', sprite: sprite('874') },
+          { name: 'Kafra', sprite: sprite('116') },
+        ],
         summary:
           'Servicio de teleportación a dungeons operado por Cool Event Corp y Kafra Corp.',
         description: [

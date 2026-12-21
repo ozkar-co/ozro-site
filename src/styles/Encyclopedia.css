@@ -839,7 +839,7 @@
 .custom-npc-portraits .npc-sprite {
   flex: 0 0 auto;
   width: 64px;
-  height: 112px;
+  height: 118px;
   padding: 2px;
   overflow: hidden;
   box-sizing: border-box;
@@ -851,7 +851,7 @@
 
 .custom-npc-portraits.is-large .custom-npc-portrait.is-large {
   width: 72px;
-  height: 112px;
+  height: 120px;
   overflow: hidden;
 }
 
@@ -1268,7 +1268,7 @@
 
   .custom-npc-portraits.is-large .custom-npc-portrait.is-large {
     width: 68px;
-    height: 108px;
+    height: 120px;
   }
 
   .custom-npc-modal-heading h4 {
