@@ -372,6 +372,22 @@ export const customNpcGroups: CustomNpcGroup[] = [
         ],
         locations: ['Aldebaran (133, 234)'],
       },
+      {
+        id: 'orc-archer',
+        name: 'Orc Archer',
+        role: 'Vendedor de Steel Arrow',
+        sprite: sprite('1189'),
+        summary:
+          'Vende Steel Arrow si llevas el Orc Archer Bow equipado. Si no, gruñe.',
+        description: [
+          'Con el Orc Archer Bow equipado vende Steel Arrow.',
+          'Si no, solo gruñe.',
+        ],
+        services: [
+          'Venta de Steel Arrow',
+        ],
+        locations: ['gef_fild10 (69, 353)'],
+      },
     ],
   },
   {
