@@ -21,11 +21,18 @@ export interface CustomNpcItemGroup {
   items: CustomNpcItemRef[];
 }
 
+export interface CustomNpcPortrait {
+  name: string;
+  sprite: string;
+}
+
 export interface CustomNpc {
   id: string;
   name: string;
   role: string;
   sprite: string;
+  /** Varias caras en una sola tarjeta, cuando el servicio lo dan varios NPCs. */
+  portraits?: CustomNpcPortrait[];
   /** Dialogue cutin for the details modal (`/assets/npcs/cutins/…`). */
   cutin?: string;
   summary: string;
@@ -643,7 +650,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
     id: 'support',
     title: 'Soporte y utilidades',
     description:
-      'Servicios de curación, apariencia, reset, endow, soul link, artes de oficio y warp para el día a día.',
+      'Servicios de curación, apariencia, reset, endow, soul link, artes de oficio, ranuras y warp para el día a día.',
     npcs: [
       {
         id: 'angela',
@@ -778,6 +785,10 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Cool Event & Kafra Corp',
         role: 'Dungeon Warper',
         sprite: sprite('874'),
+        portraits: [
+          { name: 'Cool Event', sprite: sprite('874') },
+          { name: 'Kafra', sprite: sprite('116') },
+        ],
         summary:
           'Servicio de teleportación a dungeons operado por Cool Event Corp y Kafra Corp.',
         description: [
@@ -814,6 +825,41 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Explica la suspensión de la Guerra del Emperium',
         ],
         locations: ['Castillo de Prontera, prt_cas (178, 89)'],
+      },
+      {
+        id: 'tecnicos-ranuras',
+        name: 'Seiyablem, Leablem y Veablem',
+        role: 'Técnicos de ranuras',
+        sprite: sprite('84'),
+        portraits: [
+          { name: 'Seiyablem', sprite: sprite('84') },
+          { name: 'Leablem', sprite: sprite('86') },
+          { name: 'Veablem', sprite: sprite('85') },
+        ],
+        summary:
+          'Los tres hermanos añaden una ranura a piezas concretas. Cada uno atiende en dos ciudades. Si el intento falla, se cobra una sola vez.',
+        description: [
+          'Seiyablem trabaja la lista más amplia de armas y armaduras. Atiende en Payon y en el interior de Prontera.',
+          'Leablem aprendió el oficio de su hermano y trabaja una lista más corta. Atiende en Lighthalzen y Morocc.',
+          'Veablem se ocupa de piezas que ellos no tocan, entre ellas Sunglasses, Orc Archer Bow, Ice Falchion y Fireblend. Atiende en Payon y en el interior de Lighthalzen.',
+          'El intento pide el equipo, los materiales y la tarifa en zeny. Se cobra una sola vez. Si sale bien, la pieza queda con ranura, sin el refine ni las cartas de la original.',
+          'Si el intento falla, el técnico dice que esas cosas a veces pasan. Luego el objeto se salva o se rompe. La lista de piezas está en la sección Socket enchants de la enciclopedia.',
+        ],
+        services: [
+          'Seiyablem: ranura en armas y armaduras de su lista',
+          'Leablem: ranura en la lista más corta',
+          'Veablem: ranura en piezas extra',
+          'Un solo cobro por intento',
+          'Si falla, el equipo puede salvarse o romperse',
+        ],
+        locations: [
+          'Seiyablem: Payon (140, 151)',
+          'Seiyablem: Prontera, interior (33, 70)',
+          'Leablem: Lighthalzen (96, 137)',
+          'Leablem: Morocc (270, 159)',
+          'Veablem: Payon (236, 199)',
+          'Veablem: Lighthalzen, interior (281, 35)',
+        ],
       },
     ],
   },

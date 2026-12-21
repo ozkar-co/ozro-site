@@ -781,6 +781,11 @@
   gap: 0.85rem;
 }
 
+.custom-npc-card-head:has(.custom-npc-portraits) {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .custom-npc-card-head h4 {
   margin: 0 0 0.25rem;
   font-size: 1.05rem;
@@ -808,6 +813,46 @@
   max-height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.custom-npc-portraits {
+  display: flex;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.custom-npc-portraits figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.custom-npc-portraits figcaption {
+  font-size: 0.72rem;
+  color: #555;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.custom-npc-portraits .npc-sprite {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 118px;
+  padding: 2px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.custom-npc-modal-hero.has-portraits {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.custom-npc-portraits.is-large .custom-npc-portrait.is-large {
+  width: 72px;
+  height: 120px;
+  overflow: hidden;
 }
 
 .custom-npc-role {
@@ -1215,6 +1260,15 @@
   .custom-npc-modal .custom-npc-portrait.has-cutin {
     width: 112px;
     height: 168px;
+  }
+
+  .custom-npc-modal-hero.has-portraits {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-npc-portraits.is-large .custom-npc-portrait.is-large {
+    width: 68px;
+    height: 120px;
   }
 
   .custom-npc-modal-heading h4 {

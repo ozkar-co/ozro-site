@@ -23,12 +23,40 @@ function findNpc(id: string): CustomNpc | null {
 
 const FALLBACK_SPRITE = '/icons/npc.png';
 
+const SpritePortrait = ({
+  name,
+  sprite,
+  large = false,
+}: {
+  name: string;
+  sprite: string;
+  large?: boolean;
+}) => {
+  const [rect, setRect] = useState<SpriteRect | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    resolveNpcSprite(sprite).then((resolved) => {
+      if (!cancelled) setRect(resolved);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sprite]);
+
+  return (
+    <div className={large ? 'custom-npc-portrait is-large' : 'npc-sprite'}>
+      <AtlasSprite sprite={rect} alt={name} fallback={FALLBACK_SPRITE} />
+    </div>
+  );
+};
+
 const NpcPortrait = ({ npc, large = false }: { npc: CustomNpc; large?: boolean }) => {
   const [sprite, setSprite] = useState<SpriteRect | null>(null);
   const useCutin = Boolean(large && npc.cutin);
 
   useEffect(() => {
-    if (useCutin) return;
+    if (useCutin || (npc.portraits && npc.portraits.length > 0)) return;
     let cancelled = false;
     resolveNpcSprite(npc.sprite).then((resolved) => {
       if (!cancelled) setSprite(resolved);
@@ -36,12 +64,25 @@ const NpcPortrait = ({ npc, large = false }: { npc: CustomNpc; large?: boolean }
     return () => {
       cancelled = true;
     };
-  }, [npc.sprite, useCutin]);
+  }, [npc.sprite, npc.portraits, useCutin]);
 
   if (useCutin) {
     return (
       <div className="custom-npc-portrait is-large has-cutin">
         <img src={npc.cutin} alt={npc.name} />
+      </div>
+    );
+  }
+
+  if (npc.portraits && npc.portraits.length > 0) {
+    return (
+      <div className={large ? 'custom-npc-portraits is-large' : 'custom-npc-portraits'}>
+        {npc.portraits.map((person) => (
+          <figure key={person.name}>
+            <SpritePortrait name={person.name} sprite={person.sprite} large={large} />
+            <figcaption>{person.name}</figcaption>
+          </figure>
+        ))}
       </div>
     );
   }
@@ -208,7 +249,7 @@ const NpcModal = ({
           ×
         </button>
 
-        <div className="custom-npc-modal-hero">
+        <div className={npc.portraits?.length ? 'custom-npc-modal-hero has-portraits' : 'custom-npc-modal-hero'}>
           <NpcPortrait npc={npc} large />
           <div className="custom-npc-modal-heading">
             <span className="custom-npc-role">{npc.role}</span>
