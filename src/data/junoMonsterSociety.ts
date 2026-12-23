@@ -18,7 +18,7 @@ export interface JunoTravelBracket {
   maxLevel: number | null;
 }
 
-/** Sede y asistentes de ciudad (lore / reclutamiento). */
+/** Sede y asistentes de ciudad (viaje a Juno por 1 soda). */
 export const junoSocietyHubs = {
   headquarters: {
     name: 'Asistente Avery',
@@ -38,7 +38,7 @@ export const junoSocietyHubs = {
   ],
   soda: {
     itemName: 'Ultra-Low Carbonated Soda',
-    shopPrice: 50000,
+    shopPrice: 20000,
     startCost: 1,
     cooldownSkipCost: 3,
     machines: [

@@ -42,8 +42,8 @@ const JunoMonsterSociety = () => {
             a un examinador por 1 Blue Gemstone + 10.000 zeny, según tu nivel.
           </li>
           <li>
-            <strong>Ciudades:</strong> los asistentes cuentan de la Sociedad y te
-            envían a Juno (
+            <strong>Ciudades:</strong> los asistentes cuentan de la Sociedad y, por
+            1 soda, te dejan junto a Avery en Juno (
             {junoSocietyHubs.cityAssistants.map((a) => a.city).join(', ')}).
           </li>
           <li>
