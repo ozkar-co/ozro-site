@@ -22,6 +22,11 @@ function findNpc(id: string): CustomNpc | null {
 }
 
 const FALLBACK_SPRITE = '/icons/npc.png';
+const LOCATION_COORDS = /\(\s*-?\d+\s*,\s*-?\d+\s*\)/;
+
+function locationsWithCoords(locations: string[]): string[] {
+  return locations.filter((location) => LOCATION_COORDS.test(location));
+}
 
 const SpritePortrait = ({
   name,
@@ -189,26 +194,31 @@ const NpcDetails = ({ npc }: { npc: CustomNpc }) => (
   </>
 );
 
-const NpcCard = ({ npc, onOpen }: { npc: CustomNpc; onOpen: (npc: CustomNpc) => void }) => (
-  <article className="custom-npc-card">
-    <div className="custom-npc-card-head">
-      <NpcPortrait npc={npc} />
-      <div>
-        <h4>{npc.name}</h4>
-        <span className="custom-npc-role">{npc.role}</span>
+const NpcCard = ({ npc, onOpen }: { npc: CustomNpc; onOpen: (npc: CustomNpc) => void }) => {
+  const cardLocations = locationsWithCoords(npc.locations);
+  return (
+    <article className="custom-npc-card">
+      <div className="custom-npc-card-head">
+        <NpcPortrait npc={npc} />
+        <div>
+          <h4>{npc.name}</h4>
+          <span className="custom-npc-role">{npc.role}</span>
+        </div>
       </div>
-    </div>
-    <p className="custom-npc-summary">{npc.summary}</p>
-    <p className="custom-npc-location">{npc.locations.join(' · ')}</p>
-    <button
-      type="button"
-      className="custom-npc-details"
-      onClick={() => onOpen(npc)}
-    >
-      Ver detalles
-    </button>
-  </article>
-);
+      <p className="custom-npc-summary">{npc.summary}</p>
+      {cardLocations.length > 0 && (
+        <p className="custom-npc-location">{cardLocations.join(' · ')}</p>
+      )}
+      <button
+        type="button"
+        className="custom-npc-details"
+        onClick={() => onOpen(npc)}
+      >
+        Ver detalles
+      </button>
+    </article>
+  );
+};
 
 const NpcModal = ({
   npc,
