@@ -215,6 +215,7 @@ const contentMap: Record<string, ReactNode> = {
           <li>Vending sin tax; barter activo; banco activo</li>
           <li>Reconexion a instancias: sí</li>
           <li>El servicio de warp a dungeons reemplazó la votación; el resultado de la elección quedó definido de forma permanente</li>
+          <li>Lotería Kafra en Aldebaran: pases de Kafra, equipo, costumes y doll hats</li>
         </ul>
         <h3>Mascotas</h3>
         <ul>
