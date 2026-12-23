@@ -190,6 +190,10 @@ const contentMap: Record<string, ReactNode> = {
         <ul>
           <li>Endless Tower: reingreso cada 20 horas; límite interno de 4 horas</li>
         </ul>
+        <h3>Quests</h3>
+        <ul>
+          <li>Santuario de Rachel: el templo abre la quest con 10 donaciones. Cada 50.000 zeny cuenta como 1, 100.000 como 2 y 150.000 como 3</li>
+        </ul>
         <h3>Cliente y navegación</h3>
         <ul>
           <li>Navegación desactivada: no hay botón, ventana ni rutas; la exploración es manual</li>

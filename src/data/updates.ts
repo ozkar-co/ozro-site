@@ -8,6 +8,14 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '22 de diciembre de 2026',
+    title: 'Santuario de Rachel',
+    paragraphs: [
+      'El templo de Rachel abre la quest del santuario con 10 donaciones. Antes pedía 10.000, un objetivo pensado para un servidor grande.',
+      'Cada aporte de 50.000 zeny cuenta como 1, 100.000 como 2 y 150.000 como 3. Nemma indica cuántas faltan hasta completar la meta.',
+    ],
+  },
+  {
     date: '20 de diciembre de 2026',
     title: 'EXP Eden según la dificultad de cada caza',
     paragraphs: [
