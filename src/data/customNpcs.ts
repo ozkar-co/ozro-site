@@ -838,7 +838,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Payon: Payon Cave, Anthell, Niflheim Field',
           'Alberta: Byalan Dungeon, Turtle Cave, Shrine of Gonryun, Louyang Royal Tomb',
           'Aldebaran: Clock Tower, Clock Tower Basement, Mjolnir Field',
-          'Yuno: Magma, Thanatos Tower',
+          'Yuno: Magma, Thanatos Tower, Kiel Cottage',
           'Lighthalzen: Ice Cave, Thor Volcano',
         ],
         locations: ['8 ciudades principales'],
