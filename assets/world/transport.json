@@ -375,7 +375,7 @@
     "alberta": [
       {
         "type": "port",
-        "label": "Puerto norte",
+        "label": "Puerto sur",
         "destinations": [
           {
             "name": "Amatsu",
@@ -443,7 +443,7 @@
       },
       {
         "type": "port",
-        "label": "Puerto sur",
+        "label": "Puerto norte",
         "destinations": [
           {
             "name": "Dewata",
@@ -694,6 +694,10 @@
           {
             "name": "Thanatos Tower",
             "map": "hu_fild01"
+          },
+          {
+            "name": "Cabaña de Kiel",
+            "map": "juno_fild02"
           }
         ]
       }
