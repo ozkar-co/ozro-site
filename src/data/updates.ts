@@ -8,6 +8,22 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '25 de diciembre de 2026',
+    title: 'Balance del Macaco',
+    paragraphs: [
+      'Macaco ahora toma entre 1 y todas las frutas del tipo que elige. A veces se lleva pocas y a veces casi todas. En algunos encuentros agarra de golpe todas tus Banana, Apple y Cacao.',
+      'Si acepta el trueque, devuelve Strawberry, Grape o Lemon en una cantidad cercana al valor de lo que se llevó. Sigue habiendo un 10% de chance de que te tire excremento. Ficha en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '25 de diciembre de 2026',
+    title: 'El Cambista de Cartas acepta cualquier carta',
+    paragraphs: [
+      'El Cambista de la Biblioteca de Juno ahora tasa cualquier carta. Las del archivo conservan su precio en tickets. Las demás que dropea algún monstruo usan la misma escala; las que no dropea nadie pagan 1 ticket.',
+      'Si llevas más de 10 tipos distintos, no las revisa y te pide volver con menos. Al cerrar el trato se queda con todas las cartas del tipo elegido. Ficha en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
     date: '22 de diciembre de 2026',
     title: 'Santuario de Rachel',
     paragraphs: [

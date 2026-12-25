@@ -218,14 +218,16 @@ export const customNpcGroups: CustomNpcGroup[] = [
         role: 'Canje de cartas por tickets',
         sprite: sprite('4_M_SAGE_C'),
         summary:
-          'En la Biblioteca de la República tasa una carta del archivo y paga Tickets de Archivo.',
+          'En la Biblioteca de la República tasa cartas y paga Tickets de Archivo.',
         description: [
-          'En un rincón de la Biblioteca de Juno, un erudito revisa cartas como quien hojea un catálogo. Solo le interesan las del Archivo Arcano: las mismas que documenta el Archivista.',
-          'Mira una carta por vez, murmura algo y hace una oferta en tickets. A veces acepta subir un poco; si el trato se tuerce, cierra el puesto y no quiere saber nada por un rato.',
+          'En un rincón de la Biblioteca de Juno, un erudito revisa cartas como quien hojea un catálogo. Acepta cualquier carta.',
+          'Si traes más de 10 tipos distintos, no las revisa y te pide volver con menos.',
+          'Mira un tipo de carta, murmura algo y hace una oferta en tickets. Al cerrar el trato se queda con todas las de ese tipo. A veces acepta subir un poco; si el trato se tuerce, cierra el puesto y no quiere saber nada por un rato.',
           'Los tickets no se cambian entre aventureros. Sirven para los mostradores de al lado: uno de manuales y otro de álbumes.',
         ],
         services: [
-          'Acepta una carta del archivo por trato',
+          'Acepta cualquier carta',
+          'Revisa hasta 10 tipos distintos por visita',
           'Paga Tickets de Archivo según la carta',
           'Las cartas comunes rinden poco; las raras y las de jefes, más',
           'Se puede pedir un poco más, con riesgo de que se niegue a seguir',
@@ -1046,12 +1048,13 @@ export const customNpcGroups: CustomNpcGroup[] = [
         summary:
           'Cambia bananas, manzanas o cacao por frutas aleatorias… si tiene ganas.',
         description: [
-          'Macaco acepta Banana, Apple o Cacao. Elige una de las frutas que tengas y decide si la acepta o no. Tiene un 10% de probabilidad de rechazarte y arrojarte excremento.',
-          'Si acepta, devuelve entre 2 y 30 Strawberry, Grape o Lemon, con una cantidad que varía alrededor de lo que le ofreciste.',
+          'Macaco acepta Banana, Apple o Cacao. Elige una de las frutas que tengas y toma entre 1 y todas las que lleves de ese tipo. A veces se queda con todas tus frutas de golpe.',
+          'Si acepta el trueque, devuelve Strawberry, Grape o Lemon en una cantidad cercana al valor de lo que se llevó. Tiene un 10% de probabilidad de rechazarte y arrojarte excremento.',
         ],
         services: [
           'Intercambio de Banana, Apple o Cacao',
-          'Recompensa aleatoria de Strawberry, Grape o Lemon',
+          'Toma entre 1 y todas las frutas de ese tipo',
+          'Recompensa de Strawberry, Grape o Lemon según el valor',
           '10% de probabilidad de rechazo',
         ],
         locations: ['prt_fild03 (203, 41)'],
