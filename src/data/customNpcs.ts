@@ -689,8 +689,26 @@ export const customNpcGroups: CustomNpcGroup[] = [
     id: 'support',
     title: 'Soporte y utilidades',
     description:
-      'Servicios de curación, apariencia, reset, endow, soul link, artes de oficio, ranuras y warp para el día a día.',
+      'Servicios de curación, agua bendita, apariencia, reset, endow, soul link, artes de oficio, ranuras y warp para el día a día.',
     npcs: [
+      {
+        id: 'mauro',
+        name: 'Mauro',
+        role: 'Seminarista',
+        sprite: sprite('ozro_mauro'),
+        cutin: '/assets/npcs/cutins/ozro_mauro.webp',
+        summary:
+          'A las puertas del santuario de Prontera llena Empty Bottle con Holy Water. Lo envió el padre Vomars.',
+        description: [
+          'Mauro es seminarista de la iglesia. El padre Vomars lo mandó a Prontera, a las puertas del santuario, como servicio a quien vive o viaja por Rune-Midgarts.',
+          'Si traes una Empty Bottle, la llena de Holy Water. La ofrenda es de 1.000 zeny por cada botella, y puede bendecir hasta cien de una sola vez.',
+        ],
+        services: [
+          '1 Empty Bottle + 1.000 zeny → 1 Holy Water',
+          'Hasta 100 botellas por trato',
+        ],
+        locations: ['Prontera (238, 313)'],
+      },
       {
         id: 'angela',
         name: 'Angela',

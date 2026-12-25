@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T20:53:51.386127+00:00",
+  "generated_at": "2026-12-25T18:19:58.169785+00:00",
   "grfs": [
     "ozro_cutins.grf",
     "ozro.grf",
@@ -14,7 +14,7 @@
   "skills_icons": {},
   "mobs": {},
   "npcs": {
-    "unique": 2438,
-    "keys": 9219
+    "unique": 2452,
+    "keys": 9247
   }
 }

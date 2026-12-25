@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-19T17:04:09.650835+00:00",
+  "generatedAt": "2026-12-25T18:19:58.169785+00:00",
   "source": "ozro-cli/tools/atlas (GRF spr+act)",
-  "count": 2451,
+  "count": 2452,
   "keys": [
     "14_3_mercenary_a",
     "14_3_mercenary_b",
@@ -2061,6 +2061,7 @@
     "ozro_maleta_roja",
     "ozro_maleta_verde",
     "ozro_maleta_violeta",
+    "ozro_mauro",
     "ozro_othman",
     "p_amdarais",
     "p_archer_skeleton",

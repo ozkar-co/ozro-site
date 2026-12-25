@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '25 de diciembre de 2026',
+    title: 'Mauro, seminarista en Prontera',
+    paragraphs: [
+      'A las puertas del santuario de Prontera, Mauro llena Empty Bottle con Holy Water. La ofrenda es de 1.000 zeny por botella, y puede bendecir hasta cien de una vez. Lo envió el padre Vomars como servicio a Rune-Midgarts.',
+      'Ficha en Enciclopedia → NPCs personalizados.',
+    ],
+  },
+  {
+    date: '25 de diciembre de 2026',
     title: 'Balance del Macaco',
     paragraphs: [
       'Macaco ahora toma entre 1 y todas las frutas del tipo que elige. A veces se lleva pocas y a veces casi todas. En algunos encuentros agarra de golpe todas tus Banana, Apple y Cacao.',
