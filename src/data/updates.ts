@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '26 de diciembre de 2026',
+    title: 'Expendedoras de soda',
+    paragraphs: [
+      'Las máquinas de agua carbonatada ahora son expendedoras. Siguen vendiendo la Ultra-Low Carbonated Soda de la Sociedad de Monstruos a 20.000 zeny, y suman Vita500, Nestea Lemon, Lata Verde, Lata Azul, Bebida Energetica y Red Can.',
+      'La Sociedad de Monstruos tiene ficha en Enciclopedia → NPCs personalizados. El detalle de examinadores sigue en su sección de caza.',
+    ],
+  },
+  {
+    date: '26 de diciembre de 2026',
     title: 'Fresas de Payon',
     paragraphs: [
       'Strawberry in Mouth ahora duplica la recuperación de Strawberry. El efecto se nota al llevarla en la boca: cada fresa cura el doble de SP.',

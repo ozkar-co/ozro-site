@@ -51,6 +51,15 @@ export const junoSocietyHubs = {
       'Veins',
       'Lighthalzen',
     ],
+    drinks: [
+      { id: 1000374, name: 'Ultra-Low Carbonated Soda', price: 20000, effect: 'Ficha de la Sociedad' },
+      { id: 565, name: 'Vita500', price: 1000, effect: '142–274 HP' },
+      { id: 12681, name: 'Nestea Lemon', price: 8000, effect: '8% HP y 8% SP' },
+      { id: 35013, name: 'Lata Verde', price: 10000, effect: '10% HP' },
+      { id: 35012, name: 'Lata Azul', price: 15000, effect: '12% SP' },
+      { id: 35014, name: 'Bebida Energetica', price: 25000, effect: '+10% velocidad, 60 s' },
+      { id: 12143, name: 'Red Can', price: 50000, effect: '25% HP y 25% SP' },
+    ],
   },
   travelBrackets: [
     { label: 'Nivel 70–79', minLevel: 70, maxLevel: 79 },

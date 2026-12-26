@@ -1031,6 +1031,115 @@ export const customNpcGroups: CustomNpcGroup[] = [
     ],
   },
   {
+    id: 'juno-society',
+    title: 'Sociedad de Monstruos',
+    description:
+      'Asistentes, examinadores y expendedoras de Schwartzvald. La sede está en Juno; el trabajo de campo se paga en experiencia y se abre con soda.',
+    npcs: [
+      {
+        id: 'juno-assistants',
+        name: 'Asistentes de la Sociedad',
+        role: 'Reclutamiento y sede',
+        sprite: sprite('4_M_CRU_HEAD'),
+        portraits: [
+          { name: 'Avery', sprite: sprite('4_M_CRU_HEAD') },
+          { name: 'Alonzo', sprite: sprite('4_M_CRU_HEAD') },
+        ],
+        summary:
+          'En las ciudades cuentan de la Sociedad. Por una soda te dejan en la sede de Juno; desde ahí Avery envía a los examinadores.',
+        description: [
+          'La Sociedad de Monstruos sigue el pulso de la fauna en Schwartzvald. En Prontera, Geffen, Alberta, Rachel, Einbroch, Veins y Lighthalzen hay un asistente que explica el trabajo y, a cambio de una Ultra-Low Carbonated Soda, te deja junto a Avery.',
+          'Avery atiende la sede en Juno. Desde ahí organiza el viaje a los Examinadores de Mapas: 1 Blue Gemstone y 10.000 zeny, según el nivel.',
+          'Los examinadores piden soda para arrancar el diario. Tres sodas extra pueden abrir otra conversación si el cupo del día ya cerró. Al terminar, el regreso a Juno es cortesía de la Sociedad.',
+        ],
+        services: [
+          'Lore y reclutamiento en las ciudades',
+          'Viaje a Juno por 1 Ultra-Low Carbonated Soda',
+          'Desde Avery: viaje a examinadores por 1 Blue Gemstone + 10.000 zeny',
+          'Detalle de misiones en Enciclopedia → Sociedad de Monstruos',
+        ],
+        locations: [
+          'Juno (177, 179) — Avery',
+          'Prontera (168, 125) — Alonzo',
+          'Geffen (151, 68) — Kihana',
+          'Alberta (124, 59) — Dunea',
+          'Rachel (142, 152) — Mumuz',
+          'Einbroch (246, 186) — Remain',
+          'Veins (215, 122) — Eureka',
+          'Lighthalzen (171, 106) — Staff',
+        ],
+      },
+      {
+        id: 'juno-examiners',
+        name: 'Examinadores de Mapas',
+        role: 'Caza diaria de la Sociedad',
+        sprite: sprite('4_F_CHNDRESS1'),
+        summary:
+          'Están en campos y mazmorras midiendo poblaciones. Piden una soda, encargan 80 bajas y pagan experiencia.',
+        description: [
+          'Cada examinador cubre una zona. El trabajo bajo el sol deja sed: sin una Ultra-Low Carbonated Soda no hay encargo.',
+          'La caza es de 80 monstruos del mapa, o de la lista que indiquen. Se puede hacer una vez al día. Si el cupo ya cerró, tres sodas pueden reabrir la conversación.',
+          'La paga es experiencia de base y de oficio. Después pueden devolverte a la sede en Juno.',
+        ],
+        services: [
+          '1 soda para aceptar la subyugación',
+          '80 kills, una vez al día',
+          '3 sodas para reabrir el cupo',
+          'Regreso gratis a Juno',
+        ],
+        locations: ['Campos y mazmorras de Schwartzvald'],
+      },
+      {
+        id: 'soda-vending',
+        name: 'Expendedora Soda',
+        role: 'Tienda de bebidas',
+        sprite: sprite('4_vending_machine'),
+        summary:
+          'Máquinas junto a los asistentes. Venden la soda de la Sociedad y otras bebidas de ciudad.',
+        description: [
+          'Las antiguas máquinas de agua carbonatada ahora son expendedoras. Siguen despachando la soda que pide la Sociedad, y también bebidas para el camino.',
+          'Hay Vita500 y Nestea para un trago corto, latas de colores con un sorbo más serio, y una bebida energética que aligera el paso un rato.',
+        ],
+        services: [
+          'Ultra-Low Carbonated Soda — 20.000 zeny',
+          'Vita500 — 1.000 zeny',
+          'Nestea Lemon — 8.000 zeny',
+          'Lata Verde — 10.000 zeny',
+          'Lata Azul — 15.000 zeny',
+          'Bebida Energetica — 25.000 zeny',
+          'Red Can — 50.000 zeny',
+        ],
+        locations: [
+          'Prontera (170, 125)',
+          'Geffen (153, 70)',
+          'Alberta (127, 59)',
+          'Juno (177, 182)',
+          'Rachel (142, 155)',
+          'Einbroch (249, 186)',
+          'Veins (218, 122)',
+          'Lighthalzen (173, 108)',
+        ],
+        itemGroups: [
+          {
+            id: 'vending-drinks',
+            title: 'Surtido',
+            blurb: 'Lo que despacha la máquina. La soda de Juno sigue siendo ficha de la Sociedad.',
+            items: [
+              { id: 1000374, name: 'Ultra-Low Carbonated Soda' },
+              { id: 565, name: 'Vita500' },
+              { id: 12681, name: 'Nestea Lemon' },
+              { id: 35013, name: 'Lata Verde' },
+              { id: 35012, name: 'Lata Azul' },
+              { id: 35014, name: 'Bebida Energetica' },
+              { id: 12143, name: 'Red Can' },
+            ],
+          },
+        ],
+        featured: true,
+      },
+    ],
+  },
+  {
     id: 'lore',
     title: 'Lore y comunidad',
     description:

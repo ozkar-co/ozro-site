@@ -50,9 +50,19 @@ const JunoMonsterSociety = () => {
             <strong>Soda:</strong> {junoSocietyHubs.soda.itemName}. Hace falta{' '}
             {junoSocietyHubs.soda.startCost} para aceptar la misión; con{' '}
             {junoSocietyHubs.soda.cooldownSkipCost} puedes volver a hablar con el
-            examinador si ya cerró por hoy. Máquinas a{' '}
-            {formatQuestExp(junoSocietyHubs.soda.shopPrice)}z en{' '}
-            {junoSocietyHubs.soda.machines.join(', ')}.
+            examinador si ya cerró por hoy. Las expendedoras están en{' '}
+            {junoSocietyHubs.soda.machines.join(', ')}. Fichas en{' '}
+            <Link to="/encyclopedia?tab=npcs&npc=soda-vending">
+              NPCs personalizados
+            </Link>
+            .
+          </li>
+          <li>
+            <strong>Expendedora:</strong>{' '}
+            {junoSocietyHubs.soda.drinks
+              .map((drink) => `${drink.name} ${formatQuestExp(drink.price)}z`)
+              .join(' · ')}
+            .
           </li>
           <li>
             <strong>Misión:</strong> cazar {junoExaminers[0]?.killCount ?? 80}{' '}
