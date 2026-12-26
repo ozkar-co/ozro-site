@@ -8,6 +8,14 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '26 de diciembre de 2026',
+    title: 'Fresas de Payon',
+    paragraphs: [
+      'Strawberry in Mouth ahora duplica la recuperación de Strawberry. El efecto se nota al llevarla en la boca: cada fresa cura el doble de SP.',
+      'Othman puede sacar esa fresa entre los trofeos de 2 Monedas de Plata. En la aldea de arqueros de Payon, Mirei pide caza y mil fresas a cambio de un Strawberry Hat. Fichas en Enciclopedia → NPCs personalizados y Quests personalizadas.',
+    ],
+  },
+  {
     date: '25 de diciembre de 2026',
     title: 'Mauro, seminarista en Prontera',
     paragraphs: [

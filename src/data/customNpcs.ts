@@ -326,17 +326,29 @@ export const customNpcGroups: CustomNpcGroup[] = [
         role: 'Removedora de cartas',
         sprite: sprite('78'),
         summary:
-          'Separa las cartas de un equipo, con riesgo de destruir el objeto o las cartas.',
+          'Separa las cartas de un equipo. El ritual de siempre puede fallar; el seguro no.',
         description: [
           'La Vieja Anciana puede extraer las cartas de un equipo. Cobra 200.000 zeny de base más 25.000 zeny por carta, y además pide una Migaja de Estrella y una Piedra Preciosa Amarilla.',
-          'El ritual puede fallar. Si falla, puede destruir el equipo, las cartas o ambos; no hay reembolsos.',
+          'El ritual de siempre puede fallar. Si falla, puede destruir el equipo, las cartas o ambos; no hay reembolsos.',
+          'También ofrece un ritual seguro que no falla. Además del zeny y los materiales, pide 2 Monedas de Oro OzRo.',
         ],
         services: [
           'Remover cartas de equipo',
           'Costo base de 200.000 zeny',
           '+25.000 zeny por cada carta',
           'Requiere Migaja de Estrella y Piedra Preciosa Amarilla',
-          'Riesgo de destrucción total o parcial',
+          'Ritual de siempre: riesgo de destrucción total o parcial',
+          'Ritual seguro: 2 Monedas de Oro OzRo, sin fallo',
+        ],
+        itemGroups: [
+          {
+            id: 'card-remover-gold',
+            title: 'Ritual seguro',
+            blurb: 'Además del zeny y los materiales, el ritual que no falla pide estas monedas.',
+            items: [
+              { id: 35002, name: 'Moneda de Oro OzRo' },
+            ],
+          },
         ],
         locations: ['Prontera, interior (28, 73)'],
       },
@@ -510,6 +522,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
               { id: 5064, name: 'Smokie Leaf' },
               { id: 2259, name: 'Mini Propeller' },
               { id: 2283, name: 'Ear Muffs' },
+              { id: 18716, name: 'Strawberry in Mouth' },
               { id: 5679, name: 'Engineer Cap' },
               { id: 5527, name: 'Lunatic Hat' },
               { id: 18555, name: 'General Helmet' },
@@ -1076,6 +1089,34 @@ export const customNpcGroups: CustomNpcGroup[] = [
           '10% de probabilidad de rechazo',
         ],
         locations: ['prt_fild03 (203, 41)'],
+      },
+      {
+        id: 'mirei',
+        name: 'Mirei',
+        role: 'Arquera de Payon',
+        sprite: sprite('4_F_JOB_HUNTER'),
+        summary:
+          'Quiere un pastel de fresas tan grande que se vea desde el palacio. A cambio del sombrero pide caza y mil fresas.',
+        description: [
+          'Mirei vive en la aldea de arqueros de Payon con el horno apagado y una idea fija: un pastel de fresas gigante, de las de bosque.',
+          'Pide cazar Spore, Boa y Yoyo, y llevarle mil Strawberry. Si faltan frutas, habla de un macaco cerca de la aldea de los monjes, en los campos de Prontera, que a veces cambia frutas por fresas.',
+          'Cuando el encargo está cumplido, entrega un Strawberry Hat. El pastel, dice, ya puede ir al horno.',
+        ],
+        services: [
+          'Quest: cazar 100 Spore, 100 Boa y 100 Yoyo',
+          'Entregar 1000 Strawberry',
+          'Recompensa: Strawberry Hat',
+        ],
+        locations: ['Payon, aldea de arqueros (105, 112)'],
+        quest: { id: 'pastel-fresas', title: 'Pastel de fresas de Payon' },
+        itemGroups: [
+          {
+            id: 'mirei-hat',
+            title: 'Recompensa',
+            blurb: 'El sombrero que teje entre tanda y tanda.',
+            items: [{ id: 18589, name: 'Strawberry Hat' }],
+          },
+        ],
       },
       {
         id: 'caja-madera',
