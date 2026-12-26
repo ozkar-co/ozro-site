@@ -1148,6 +1148,11 @@
   line-height: 1.65;
 }
 
+.custom-npc-modal-body p.custom-npc-rumor {
+  color: #7a6a52;
+  font-style: italic;
+}
+
 .custom-npc-modal-body h5 {
   margin: 1.25rem 0 0.4rem;
   color: #8a6d3b;

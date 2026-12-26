@@ -9,6 +9,10 @@ import {
 import { resolveNpcSprite } from '../../api/npcData';
 import { resolveSprite, type SpriteRect } from '../../api/assets';
 import { PLACEHOLDER_ITEM_ICON } from '../../api/placeholders';
+import {
+  isRastreadorNpc,
+  rastreadoresTodayHint,
+} from '../../data/rastreadoresPost';
 import AtlasSprite from '../AtlasSprite';
 import '../../styles/Information.css';
 import '../../styles/Encyclopedia.css';
@@ -272,6 +276,9 @@ const NpcModal = ({
           {npc.description.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+          {isRastreadorNpc(npc.id) && (
+            <p className="custom-npc-rumor">{rastreadoresTodayHint()}</p>
+          )}
           {npc.quest && (
             <>
               <h5>Quest relacionada</h5>
