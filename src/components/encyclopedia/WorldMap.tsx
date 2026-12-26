@@ -1,26 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { fetchFarmingMap, type FarmingMap } from '../../api/farming';
+import { Link, useSearchParams } from 'react-router-dom';
+import { mapDetailHref } from '../../api/databaseMappers';
 import {
+  findWorldForMap,
+  isWorldSelectable,
   loadWorldAccess,
-  loadWorldAccessPath,
   loadWorldview,
   type World,
   type WorldAccess,
   type WorldAccessEntry,
   type WorldMapEntry,
-  type WorldRouteStep,
   type Worldview
 } from '../../api/worldData';
 import '../../styles/WorldMap.css';
 
-const numberFormat = new Intl.NumberFormat('es');
-const TOOLTIP_WIDTH = 360;
-
-function formatZeny(value: number): string {
-  return `${numberFormat.format(Math.round(value))} z`;
-}
+const TOOLTIP_WIDTH = 260;
 
 function accessClass(depth: number | null): string {
   if (depth === null) return 'world-map-area is-unknown';
@@ -44,18 +39,38 @@ interface TooltipPosition {
   y: number;
 }
 
+function tooltipFromPoint(x: number, y: number): TooltipPosition {
+  const width = Math.min(TOOLTIP_WIDTH, window.innerWidth - 24);
+  const maxHeight = Math.min(window.innerHeight * 0.5, 280);
+  return {
+    x: Math.min(Math.max(12, x), Math.max(12, window.innerWidth - width - 12)),
+    y: Math.min(Math.max(12, y), Math.max(12, window.innerHeight - maxHeight - 12))
+  };
+}
+
 const WorldMap = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mapParam = searchParams.get('map')?.trim() || null;
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const dismissedMapRef = useRef<string | null>(null);
   const [worldview, setWorldview] = useState<Worldview | null>(null);
   const [access, setAccess] = useState<WorldAccess | null>(null);
   const [worldId, setWorldId] = useState('midgard');
   const [selectedMap, setSelectedMap] = useState<string | null>(null);
-  const [selectedPath, setSelectedPath] = useState<WorldRouteStep[]>([]);
   const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition | null>(null);
   const [search, setSearch] = useState('');
-  const [farmingMap, setFarmingMap] = useState<FarmingMap | null>(null);
   const [loading, setLoading] = useState(true);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const setMapParam = useCallback((mapId: string | null) => {
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      params.set('tab', 'worldmap');
+      if (mapId) params.set('map', mapId);
+      else params.delete('map');
+      return params;
+    }, { replace: true });
+  }, [setSearchParams]);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,8 +79,10 @@ const WorldMap = () => {
         if (cancelled) return;
         setWorldview(worlds);
         setAccess(worldAccess);
-        const first = worlds.worlds.find((world) => world.available && world.image);
-        if (first) setWorldId(first.id);
+        const requested = mapParam ? findWorldForMap(worlds, mapParam) : null;
+        const first = worlds.worlds.find((world) => isWorldSelectable(world));
+        if (requested) setWorldId(requested.id);
+        else if (first) setWorldId(first.id);
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
@@ -79,11 +96,18 @@ const WorldMap = () => {
     return () => {
       cancelled = true;
     };
+    // mapParam is applied after load in the effect below; initial world pick uses the first URL value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
   }, []);
 
+  const selectableWorlds = useMemo(
+    () => (worldview?.worlds ?? []).filter((entry) => isWorldSelectable(entry)),
+    [worldview]
+  );
+
   const world = useMemo<World | null>(
-    () => worldview?.worlds.find((entry) => entry.id === worldId) ?? null,
-    [worldview, worldId]
+    () => selectableWorlds.find((entry) => entry.id === worldId) ?? selectableWorlds[0] ?? null,
+    [selectableWorlds, worldId]
   );
 
   const maps = useMemo(() => {
@@ -103,42 +127,57 @@ const WorldMap = () => {
     () => maps.find((map) => map.map === selectedMap) ?? null,
     [maps, selectedMap]
   );
-  const selectedAccessBase = selectedMap ? accessEntry(access, selectedMap) : null;
-  const selectedAccess = selectedAccessBase
-    ? { ...selectedAccessBase, path: selectedPath.length ? selectedPath : selectedAccessBase.path }
-    : null;
-  const unavailableWorlds = useMemo(
-    () => (worldview?.worlds ?? []).filter((entry) => !entry.image),
-    [worldview]
-  );
+  const selectedAccess = selectedMap ? accessEntry(access, selectedMap) : null;
 
-  useEffect(() => {
-    if (!selectedMap) {
-      setFarmingMap(null);
-      setSelectedPath([]);
+  const closeTooltip = useCallback((clearParam = true) => {
+    dismissedMapRef.current = mapParam;
+    setSelectedMap(null);
+    setTooltipPosition(null);
+    if (clearParam) setMapParam(null);
+  }, [mapParam, setMapParam]);
+
+  const positionTooltipNearMap = useCallback((mapId: string) => {
+    const area = canvasRef.current?.querySelector<HTMLElement>(`[data-map="${CSS.escape(mapId)}"]`);
+    if (!area) {
+      setTooltipPosition(tooltipFromPoint(window.innerWidth / 2, 120));
       return;
     }
+    const rect = area.getBoundingClientRect();
+    area.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+    setTooltipPosition(tooltipFromPoint(rect.left + rect.width / 2 + 10, rect.top + rect.height / 2 + 10));
+  }, []);
 
-    let cancelled = false;
-    setDetailLoading(true);
-    setSelectedPath([]);
-    Promise.all([
-      fetchFarmingMap(selectedMap).catch(() => null),
-      loadWorldAccessPath(selectedMap).catch(() => null)
-    ])
-      .then(([farming, pathDetail]) => {
-        if (cancelled) return;
-        setFarmingMap(farming);
-        setSelectedPath(pathDetail?.path ?? []);
-      })
-      .finally(() => {
-        if (!cancelled) setDetailLoading(false);
-      });
+  const selectMap = (map: string, event?: ReactMouseEvent) => {
+    if (event) {
+      setTooltipPosition(tooltipFromPoint(event.clientX + 14, event.clientY + 14));
+    } else {
+      positionTooltipNearMap(map);
+    }
+    dismissedMapRef.current = null;
+    setSelectedMap(map);
+    setSearch('');
+    setMapParam(map);
+  };
 
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedMap]);
+  useEffect(() => {
+    if (!mapParam) {
+      dismissedMapRef.current = null;
+      return;
+    }
+    if (!worldview || loading) return;
+    if (dismissedMapRef.current === mapParam && !selectedMap) return;
+    const targetWorld = findWorldForMap(worldview, mapParam);
+    if (!targetWorld) return;
+    if (worldId !== targetWorld.id) {
+      setWorldId(targetWorld.id);
+      return;
+    }
+    const entry = maps.find((map) => map.map === mapParam);
+    if (!entry) return;
+    if (selectedMap === mapParam && tooltipPosition) return;
+    setSelectedMap(mapParam);
+    requestAnimationFrame(() => positionTooltipNearMap(mapParam));
+  }, [mapParam, worldview, loading, worldId, maps, selectedMap, tooltipPosition, positionTooltipNearMap]);
 
   useEffect(() => {
     if (!selectedMap) return;
@@ -152,14 +191,12 @@ const WorldMap = () => {
       ) {
         return;
       }
-      setSelectedMap(null);
-      setTooltipPosition(null);
+      closeTooltip();
     };
 
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setSelectedMap(null);
-        setTooltipPosition(null);
+        closeTooltip();
       }
     };
 
@@ -169,25 +206,7 @@ const WorldMap = () => {
       document.removeEventListener('mousedown', handlePointer);
       document.removeEventListener('keydown', handleKey);
     };
-  }, [selectedMap]);
-
-  const selectMap = (map: string, event?: ReactMouseEvent) => {
-    const width = Math.min(TOOLTIP_WIDTH, window.innerWidth - 24);
-    const maxHeight = Math.min(window.innerHeight * 0.72, 620);
-    const x = event ? event.clientX + 14 : window.innerWidth / 2;
-    const y = event ? event.clientY + 14 : 120;
-    setTooltipPosition({
-      x: Math.min(Math.max(12, x), Math.max(12, window.innerWidth - width - 12)),
-      y: Math.min(Math.max(12, y), Math.max(12, window.innerHeight - maxHeight - 12))
-    });
-    setSelectedMap(map);
-    setSearch('');
-  };
-
-  const closeTooltip = () => {
-    setSelectedMap(null);
-    setTooltipPosition(null);
-  };
+  }, [selectedMap, closeTooltip]);
 
   return (
     <section className="world-panel">
@@ -208,30 +227,23 @@ const WorldMap = () => {
 
       {worldview && (
         <>
-          <div className="world-worlds">
-            {worldview.worlds.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                className={entry.id === worldId ? 'active' : ''}
-                disabled={!entry.image}
-                title={!entry.image ? 'Sin imagen de mapa en el cliente actual' : undefined}
-                onClick={() => {
-                  setWorldId(entry.id);
-                  closeTooltip();
-                  setSearch('');
-                }}
-              >
-                {entry.name}
-              </button>
-            ))}
-          </div>
-
-          {unavailableWorlds.length > 0 && (
-            <p className="world-worlds-note">
-              Mundos no seleccionables: {unavailableWorlds.map((entry) => entry.name).join(', ')}.
-              No tienen imagen de mapa ni datos de zonas en el cliente actual.
-            </p>
+          {selectableWorlds.length > 1 && (
+            <div className="world-worlds">
+              {selectableWorlds.map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  className={entry.id === world?.id ? 'active' : ''}
+                  onClick={() => {
+                    setWorldId(entry.id);
+                    closeTooltip();
+                    setSearch('');
+                  }}
+                >
+                  {entry.name}
+                </button>
+              ))}
+            </div>
           )}
 
           <div className="world-controls">
@@ -276,6 +288,7 @@ const WorldMap = () => {
               <div className="world-empty">Este mundo no tiene imagen disponible.</div>
             ) : (
               <div
+                ref={canvasRef}
                 className="world-canvas"
                 style={{ aspectRatio: `${world.imageWidth} / ${world.imageHeight}` }}
               >
@@ -293,6 +306,7 @@ const WorldMap = () => {
                     <button
                       key={map.map}
                       type="button"
+                      data-map={map.map}
                       className={`${accessClass(info?.depth ?? null)}${selectedMap === map.map ? ' is-selected' : ''}`}
                       style={{
                         left: `${(map.x1 / width) * 100}%`,
@@ -323,79 +337,20 @@ const WorldMap = () => {
                     {selectedEntry.level ? ` · Nivel ${selectedEntry.level}` : ''}
                   </p>
                 </div>
-                <button type="button" className="world-close" onClick={closeTooltip} aria-label="Cerrar">
+                <button type="button" className="world-close" onClick={() => closeTooltip()} aria-label="Cerrar">
                   ×
                 </button>
               </div>
 
-              <div className="world-detail-metrics">
-                <div>
-                  <span>Acceso</span>
-                  <strong>{selectedAccess?.label ?? 'NPC/Quest'}</strong>
-                </div>
-                <div>
-                  <span>Transiciones</span>
-                  <strong>{selectedAccess?.depth ?? '—'}</strong>
-                </div>
-              </div>
+              <p className="world-tooltip-access">
+                {selectedAccess?.label ?? 'NPC/Quest'}
+                {selectedAccess?.depth != null && selectedAccess.depth > 0
+                  ? ` · ${selectedAccess.depth} ${selectedAccess.depth === 1 ? 'salto' : 'saltos'}`
+                  : ''}
+              </p>
 
-              {selectedAccess?.path && selectedAccess.path.length > 0 && (
-                <>
-                  <div className="world-subtitle">Ruta desde el hub</div>
-                  <ol className="world-path">
-                    {selectedAccess.path.map((step, index) => (
-                      <li key={`${step.from}-${step.to}-${index}`}>
-                        <strong>{step.from}</strong>
-                        <span> → </span>
-                        <strong>{step.to}</strong>
-                        <span className="world-step-kind">
-                          {step.kind}{step.name ? ` · ${step.name}` : ''}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                </>
-              )}
-
-              <div className="world-subtitle">Farmeo (venta NPC)</div>
-              {detailLoading && <p className="world-note">Calculando zeny/hora…</p>}
-              {!detailLoading && farmingMap && (
-                <>
-                  <div className="world-detail-metrics">
-                    <div>
-                      <span>Zeny/hora</span>
-                      <strong>{formatZeny(farmingMap.zenyPerHour ?? farmingMap.weightedMzw)}</strong>
-                    </div>
-                    <div>
-                      <span>Dificultad</span>
-                      <strong>{farmingMap.farmDifficultyTier || '—'}</strong>
-                    </div>
-                    <div>
-                      <span>Mobs</span>
-                      <strong>{farmingMap.mobCount}</strong>
-                    </div>
-                  </div>
-                  <div className="world-farm-mobs">
-                    {farmingMap.mobs.map((mob) => (
-                      <div key={mob.id}>
-                        <span>{mob.name}</span>
-                        <span>Nv. {mob.level}</span>
-                        <span>{numberFormat.format(mob.amount)}</span>
-                        <span>{formatZeny(mob.zenyPerKill ?? mob.mzw)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-              {!detailLoading && !farmingMap && (
-                <p className="world-note">
-                  Sin spawns registrados en la base de datos para este mapa.
-                  Puede ser una zona de instancia/evento o faltar información de spawn.
-                </p>
-              )}
-
-              <Link className="world-link" to={`/database?tab=maps&map=${encodeURIComponent(selectedEntry.map)}`}>
-                Ver spawns en la base de datos
+              <Link className="world-link" to={mapDetailHref(selectedEntry.map)}>
+                Ver mapa
               </Link>
             </div>
           )}

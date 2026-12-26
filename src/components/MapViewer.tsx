@@ -9,6 +9,7 @@ import {
 import { resolveSprite, type SpriteRect } from '../api/assets';
 import { PLACEHOLDER_MOB_SPRITE } from '../api/placeholders';
 import { formatFilterLabel } from '../api/databaseMappers';
+import { findWorldForMap, loadWorldview, worldMapHref } from '../api/worldData';
 import AtlasSprite from './AtlasSprite';
 import '../styles/Maps.css';
 
@@ -108,6 +109,7 @@ const MapViewer = ({ map }: MapViewerProps) => {
   const [mobsOpen, setMobsOpen] = useState(true);
   const [npcsOpen, setNpcsOpen] = useState(true);
   const [mobSprites, setMobSprites] = useState<Record<number, SpriteRect | string>>({});
+  const [worldHref, setWorldHref] = useState<string | null>(null);
 
   const spawns = map.spawns ?? [];
   const npcs = map.npcs ?? [];
@@ -230,6 +232,22 @@ const MapViewer = ({ map }: MapViewerProps) => {
       cancelled = true;
     };
   }, [mobGroups]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setWorldHref(null);
+    loadWorldview()
+      .then((worldview) => {
+        if (cancelled) return;
+        setWorldHref(findWorldForMap(worldview, map.id) ? worldMapHref(map.id) : null);
+      })
+      .catch(() => {
+        if (!cancelled) setWorldHref(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [map.id]);
 
   // Canvas always uses schematic when available (coordinate-accurate).
   const activeVariant = useMemo(() => {
@@ -361,6 +379,11 @@ const MapViewer = ({ map }: MapViewerProps) => {
             >
               Ver minimap
             </button>
+          )}
+          {worldHref && (
+            <Link className="maps-world-link" to={worldHref}>
+              Ver en el mapa del mundo
+            </Link>
           )}
         </div>
       </div>

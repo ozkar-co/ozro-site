@@ -109,3 +109,26 @@ export function loadWorldAccess(): Promise<WorldAccess> {
 export function loadWorldAccessPath(mapId: string): Promise<WorldAccessPathDetail> {
   return fetchJson<WorldAccessPathDetail>(`/api/world/access/${encodeURIComponent(mapId)}`);
 }
+
+export function isWorldSelectable(world: World): boolean {
+  return Boolean(world.available && world.image);
+}
+
+export function findWorldForMap(worldview: Worldview, mapId: string): World | null {
+  const id = mapId.trim();
+  if (!id) return null;
+  for (const world of worldview.worlds) {
+    if (!isWorldSelectable(world)) continue;
+    if (world.maps.some((map) => map.map === id && map.available !== false)) {
+      return world;
+    }
+  }
+  return null;
+}
+
+export function worldMapHref(mapId: string): string {
+  const params = new URLSearchParams();
+  params.set('tab', 'worldmap');
+  params.set('map', mapId);
+  return `/encyclopedia?${params.toString()}`;
+}

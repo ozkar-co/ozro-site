@@ -61,10 +61,6 @@
   color: white;
 }
 
-.world-worlds button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
 
 .world-controls {
   display: flex;
@@ -244,7 +240,7 @@
 }
 
 .world-detail-id {
-  margin: 0.2rem 0 0.75rem;
+  margin: 0.2rem 0 0;
   color: #888;
   font-size: 0.78rem;
 }
@@ -342,9 +338,10 @@
 
 .world-link {
   display: inline-block;
-  margin-top: 0.9rem;
+  margin-top: 0.75rem;
   color: #b85a4b;
   font-size: 0.8rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -362,25 +359,24 @@
   text-decoration: underline;
 }
 
-.world-worlds-note {
-  margin: -0.25rem 0 0.85rem;
-  color: #888;
-  font-size: 0.78rem;
-  line-height: 1.45;
-}
-
 .world-tooltip {
   position: fixed;
   z-index: 60;
-  width: 360px;
+  width: 260px;
   max-width: calc(100vw - 24px);
-  max-height: min(72vh, 620px);
+  max-height: min(50vh, 280px);
   overflow-y: auto;
   background: white;
   border: 1px solid #e0d8cc;
   border-radius: 12px;
   padding: 1rem;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+.world-tooltip-access {
+  margin: 0.65rem 0 0;
+  color: #666;
+  font-size: 0.82rem;
 }
 
 .world-tooltip-head {

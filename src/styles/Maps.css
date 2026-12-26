@@ -1032,7 +1032,8 @@
 }
 
 .maps-minimap-button,
-.maps-ruler-toggle {
+.maps-ruler-toggle,
+.maps-world-link {
   padding: 0.45rem 0.85rem;
   border-radius: 6px;
   border: 1px solid #e0e0e0;
@@ -1042,6 +1043,12 @@
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.maps-world-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
 .maps-ruler-toggle {
@@ -1057,7 +1064,8 @@
 }
 
 .maps-minimap-button:hover,
-.maps-ruler-toggle:hover {
+.maps-ruler-toggle:hover,
+.maps-world-link:hover {
   border-color: #ff8d7f;
   color: #c45a4e;
 }
