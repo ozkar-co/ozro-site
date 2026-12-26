@@ -206,7 +206,7 @@ export const defaultSearchOptions = (): SearchOptions => ({
   showMvp: true,
   hideMobsWithoutSpawn: true,
   includeInstanceSpawns: false,
-  hideItemsWithoutNaturalDrop: true,
+  hideItemsWithoutNaturalDrop: false,
   hideWithoutSprite: true,
   selectedSkillPrefixes: [],
   selectedSkillTypes: [],

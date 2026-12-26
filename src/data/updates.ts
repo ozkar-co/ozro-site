@@ -16,6 +16,13 @@ export const recentUpdates: UpdateEntry[] = [
     ],
   },
   {
+    date: '26 de diciembre de 2026',
+    title: 'Búsqueda de objetos',
+    paragraphs: [
+      'El filtro “Ocultar sin drop natural” queda desactivado por defecto. Se puede activar desde las opciones de búsqueda.',
+    ],
+  },
+  {
     date: '25 de diciembre de 2026',
     title: 'Mauro, seminarista en Prontera',
     paragraphs: [
