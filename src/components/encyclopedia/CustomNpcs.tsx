@@ -135,7 +135,14 @@ const ItemTile = ({ item }: { item: CustomNpcItemRef }) => {
 const ItemGroups = ({ groups }: { groups: CustomNpcItemGroup[] }) => (
   <>
     {groups.map((group) => (
-      <section className="custom-npc-item-group" key={group.id}>
+      <section
+        className={
+          group.tone
+            ? `custom-npc-item-group has-tone tone-${group.tone}`
+            : 'custom-npc-item-group'
+        }
+        key={group.id}
+      >
         <h5>{group.title}</h5>
         {group.blurb && <p className="custom-npc-item-blurb">{group.blurb}</p>}
         <div className="custom-npc-item-grid">

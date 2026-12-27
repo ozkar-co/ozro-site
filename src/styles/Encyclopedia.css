@@ -1176,6 +1176,45 @@
   margin-top: 0.35rem;
 }
 
+.custom-npc-item-group.has-tone {
+  --tone: #8a6d3b;
+  --tone-bg: #fbf8f1;
+  --tone-line: #e6dcc8;
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.75rem 0.2rem;
+  border: 1px solid var(--tone-line);
+  border-left: 4px solid var(--tone);
+  border-radius: 8px;
+  background: var(--tone-bg);
+}
+
+.custom-npc-item-group.has-tone h5 {
+  color: var(--tone);
+}
+
+.custom-npc-item-group.has-tone .custom-npc-item-tile {
+  border-color: var(--tone-line);
+  background: #fff;
+}
+
+.custom-npc-item-group.tone-common {
+  --tone: #6d7d4e;
+  --tone-bg: #f3f6ec;
+  --tone-line: #d5dfc4;
+}
+
+.custom-npc-item-group.tone-rare {
+  --tone: #4d5f96;
+  --tone-bg: #eef1f8;
+  --tone-line: #c9d1e6;
+}
+
+.custom-npc-item-group.tone-unique {
+  --tone: #7a3d58;
+  --tone-bg: #f8eef3;
+  --tone-line: #e4c9d6;
+}
+
 .custom-npc-item-blurb {
   margin: 0 0 0.65rem !important;
   color: #777 !important;

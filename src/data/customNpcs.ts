@@ -19,6 +19,8 @@ export interface CustomNpcItemGroup {
   title: string;
   blurb?: string;
   items: CustomNpcItemRef[];
+  /** Optional color tone for a light visual grouping. */
+  tone?: 'common' | 'rare' | 'unique';
 }
 
 export interface CustomNpcPortrait {
@@ -507,8 +509,9 @@ export const customNpcGroups: CustomNpcGroup[] = [
             id: 'othman-common',
             title: 'Trofeos comunes',
             blurb: 'Piezas de feria y de ruta: lo que más suele salir del saco.',
+            tone: 'common',
             items: [
-              { id: 5315, name: 'Observer' },
+              { id: 2203, name: 'Glasses' },
               { id: 5312, name: "Ayothaya King's Hat" },
               { id: 5815, name: 'Classic Hat' },
               { id: 5076, name: 'Beanie' },
@@ -526,7 +529,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
               { id: 5679, name: 'Engineer Cap' },
               { id: 5527, name: 'Lunatic Hat' },
               { id: 18555, name: 'General Helmet' },
-              { id: 5265, name: 'Apple of Archer' },
+              { id: 2285, name: 'Apple of Archer' },
               { id: 5038, name: 'Deviruchi Hat' },
               { id: 5137, name: 'Alice Doll' },
               { id: 5359, name: 'Ship Captain Hat' },
@@ -536,6 +539,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
             id: 'othman-rare',
             title: 'Trofeos raros',
             blurb: 'Cuando el riesgo sube, el montón huele a campaña seria.',
+            tone: 'rare',
             items: [
               { id: 5383, name: "Hunter's Cap" },
               { id: 18600, name: 'Cat Ear Beret' },
@@ -553,6 +557,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
             id: 'othman-unique',
             title: 'Sombreros únicos',
             blurb: 'Casi nadie los ve dos veces.',
+            tone: 'unique',
             items: [
               { id: 18522, name: 'Evil Marcher Hat' },
               { id: 5565, name: 'Dragon Arhat Mask' },
