@@ -511,7 +511,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
             blurb: 'Piezas de feria y de ruta: lo que más suele salir del saco.',
             tone: 'common',
             items: [
-              { id: 2203, name: 'Glasses' },
+              { id: 5315, name: 'Observer' },
               { id: 5312, name: "Ayothaya King's Hat" },
               { id: 5815, name: 'Classic Hat' },
               { id: 5076, name: 'Beanie' },
