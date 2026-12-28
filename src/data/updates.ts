@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '28 de diciembre de 2026',
+    title: 'Vuelven los estilistas de ciudad',
+    paragraphs: [
+      'Los salones de Alberta, Prontera, Lighthalzen, Lasagna, Rachel y Juno vuelven a atender. El peinado cuesta 50.000 zeny, el color de pelo 100.000 zeny y el color de ropa pide 1 Scarlet Dyestuffs.',
+      'La ventana oficial sigue con los colores de siempre. Vesper queda fuera por ahora. Rossa, en Lighthalzen, fabrica tintes si ya aprendiste la receta con Dullihan.',
+    ],
+  },
+  {
+    date: '28 de diciembre de 2026',
     title: 'Más colores en Vesper',
     paragraphs: [
       'Vesper ahora ofrece 16 colores de ropa y 16 de pelo para todos los jobs, incluidos Doram y los estilos de montura.',

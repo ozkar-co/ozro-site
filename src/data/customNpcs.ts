@@ -613,6 +613,23 @@ export const customNpcGroups: CustomNpcGroup[] = [
         quest: { id: 'rastreadores', title: 'Rastreadores de Midgard' },
         featured: true,
       },
+      {
+        id: 'sombrerero',
+        name: 'Sombrerero',
+        role: 'Comprador de sombreros',
+        sprite: sprite('4_EP18_MERCHANT'),
+        summary:
+          'En Alberta compra sombreros a cambio de Monedas de Bronce. Si llevas varios, elige uno al azar y tú decides si se lo vendes.',
+        description: [
+          'El Sombrerero vive en Alberta y habla casi solo de sombreros. Si llevas alguno de los que compra, te ofrece Monedas de Bronce por uno.',
+          'Cuando llevas más de uno, él elige cuál quiere. Tú solo decides si se lo vendes o te lo quedas.',
+        ],
+        services: [
+          'Compra sombreros por Monedas de Bronce',
+          'Si hay varios, ofrece uno al azar',
+        ],
+        locations: ['Alberta (108, 168)'],
+      },
     ],
   },
   {
@@ -783,24 +800,6 @@ export const customNpcGroups: CustomNpcGroup[] = [
         locations: [
           'Más de 30 ciudades, entre ellas Alberta, Prontera, Geffen, Izlude, Morocc, Payon, Yuno, Rachel, Veins y Malangdo',
         ],
-      },
-      {
-        id: 'stylist',
-        name: 'Estilista',
-        role: 'Cambio de apariencia',
-        sprite: sprite('2_M_DYEINGER'),
-        summary: 'Cambia color de ropa, peinado y color de cabello sin costo.',
-        description: [
-          'Vesper permite recorrer peinados, 16 colores de pelo y 16 colores de ropa, y quedarse con el look que más te guste. No cobra zeny ni items.',
-          'Se puede volver al estilo original en cualquier momento antes de confirmar.',
-        ],
-        services: [
-          'Color de ropa',
-          'Peinado',
-          'Color de cabello',
-          'Vista previa y vuelta al estilo original',
-        ],
-        locations: ['Prontera (170, 180)'],
       },
       {
         id: 'mystic',
