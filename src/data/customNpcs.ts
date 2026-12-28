@@ -598,6 +598,10 @@ export const customNpcGroups: CustomNpcGroup[] = [
             tone: 'pool-6',
             items: [
               { id: 18522, name: 'Evil Marching Hat' },
+              { id: 18601, name: 'Red Pom Band' },
+              { id: 5506, name: 'Blue Pajamas Hat' },
+              { id: 18656, name: "Witch's Pumpkin Hat" },
+              { id: 19242, name: 'Cat Headdress' },
             ],
           },
         ],

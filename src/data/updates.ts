@@ -9,9 +9,16 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '28 de diciembre de 2026',
+    title: 'Sombreros de Othman',
+    paragraphs: [
+      'Reformulamos todos los sombreros que entrega Othman.',
+    ],
+  },
+  {
+    date: '28 de diciembre de 2026',
     title: 'Tienda de cash renovada',
     paragraphs: [
-      'Actualizamos, mejoramos y rebalanceamos la tienda de cash. Pásate a echarle un vistazo.',
+      'Actualizamos, mejoramos y rebalanceamos la tienda de cash.',
     ],
   },
   {
