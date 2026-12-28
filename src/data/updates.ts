@@ -8,6 +8,13 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '28 de diciembre de 2026',
+    title: 'Tienda de cash renovada',
+    paragraphs: [
+      'Actualizamos, mejoramos y rebalanceamos la tienda de cash. Pásate a echarle un vistazo.',
+    ],
+  },
+  {
     date: '26 de diciembre de 2026',
     title: 'Expendedoras de soda',
     paragraphs: [
