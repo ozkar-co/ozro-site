@@ -796,7 +796,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         sprite: sprite('2_M_DYEINGER'),
         summary: 'Cambia color de ropa, peinado y color de cabello sin costo.',
         description: [
-          'La Estilista permite recorrer los estilos disponibles y quedarse con el que más te guste. No cobra zeny ni items.',
+          'Vesper permite recorrer peinados, 16 colores de pelo y 16 colores de ropa, y quedarse con el look que más te guste. No cobra zeny ni items.',
           'Se puede volver al estilo original en cualquier momento antes de confirmar.',
         ],
         services: [
