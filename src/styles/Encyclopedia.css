@@ -1197,22 +1197,40 @@
   background: #fff;
 }
 
-.custom-npc-item-group.tone-common {
+.custom-npc-item-group.tone-pool-1 {
   --tone: #6d7d4e;
   --tone-bg: #f3f6ec;
   --tone-line: #d5dfc4;
 }
 
-.custom-npc-item-group.tone-rare {
+.custom-npc-item-group.tone-pool-2 {
+  --tone: #3f6f78;
+  --tone-bg: #eef5f6;
+  --tone-line: #c5d9dc;
+}
+
+.custom-npc-item-group.tone-pool-3 {
   --tone: #4d5f96;
   --tone-bg: #eef1f8;
   --tone-line: #c9d1e6;
 }
 
-.custom-npc-item-group.tone-unique {
+.custom-npc-item-group.tone-pool-4 {
+  --tone: #8a6232;
+  --tone-bg: #f8f3ea;
+  --tone-line: #e4d3b8;
+}
+
+.custom-npc-item-group.tone-pool-5 {
   --tone: #7a3d58;
   --tone-bg: #f8eef3;
   --tone-line: #e4c9d6;
+}
+
+.custom-npc-item-group.tone-pool-6 {
+  --tone: #6d3a32;
+  --tone-bg: #f8f0ee;
+  --tone-line: #e2cdc8;
 }
 
 .custom-npc-item-blurb {
