@@ -16,6 +16,8 @@ import { CardCombos, EquipmentSets } from './encyclopedia/ComboCatalog';
 import EnchantCatalog from './encyclopedia/EnchantCatalog';
 import SocketCatalog from './encyclopedia/SocketCatalog';
 import CrimsonWeapons from './encyclopedia/CrimsonWeapons';
+import HatQuests from './encyclopedia/HatQuests';
+import RenoQuest from './encyclopedia/RenoQuest';
 import type { InfoSection } from './Information';
 import { episodes } from '../data/episodes';
 import '../styles/Encyclopedia.css';
@@ -32,6 +34,20 @@ const sections: InfoSection[] = [
     title: 'Quests personalizadas',
     icon: '/icons/hunt.png',
     category: 'Contenido OzRo',
+  },
+  {
+    id: 'hat-quests',
+    title: 'Quests de sombreros',
+    icon: '/icons/hunt.png',
+    iconItemId: 5076,
+    category: 'Quests',
+  },
+  {
+    id: 'reno-quest',
+    title: 'Reno',
+    icon: '/icons/hunt.png',
+    iconItemId: 18764,
+    category: 'Quests',
   },
   {
     id: 'bounty',
@@ -110,12 +126,6 @@ const sections: InfoSection[] = [
     category: 'Mundo y referencia',
   },
   {
-    id: 'hat-quests',
-    title: 'Quests de sombreros',
-    icon: '/icons/hunt.png',
-    category: 'Mundo y referencia',
-  },
-  {
     id: 'creation-quests',
     title: 'Otras quests de creación',
     icon: '/icons/hunt.png',
@@ -130,15 +140,6 @@ const sections: InfoSection[] = [
 ];
 
 const PLACEHOLDERS: Record<string, { title: string; summary: string; references?: string[] }> = {
-  'hat-quests': {
-    title: 'Quests de sombreros',
-    summary:
-      'PENDING extractor: hace falta atribución quest→reward (headgear) en ozro-data antes de cablear la guía.',
-    references: [
-      'Pendiente de extractor / atribución quest→reward en ozro-data',
-      'Database tab Quests + NPCs (enlaces cuando haya datos)',
-    ],
-  },
   'creation-quests': {
     title: 'Otras quests de creación',
     summary:
@@ -232,6 +233,8 @@ const Encyclopedia = () => {
               {selectedSection === 'equipment-sets' && <EquipmentSets />}
               {selectedSection === 'enchants' && <EnchantCatalog />}
               {selectedSection === 'socket-enchants' && <SocketCatalog />}
+              {selectedSection === 'hat-quests' && <HatQuests />}
+              {selectedSection === 'reno-quest' && <RenoQuest />}
 
               {placeholder && (
                 <EncyclopediaPlaceholder
