@@ -5,8 +5,57 @@ import {
   getStoryQuest,
   type CustomStoryQuest,
 } from '../../data/customStoryQuests';
+import { customNpcGroups, type CustomNpc } from '../../data/customNpcs';
+import { resolveNpcSprite } from '../../api/npcData';
+import type { SpriteRect } from '../../api/assets';
+import AtlasSprite from '../AtlasSprite';
 import '../../styles/Information.css';
 import '../../styles/Encyclopedia.css';
+
+const npcsById = new Map(customNpcGroups.flatMap((group) => group.npcs).map((npc) => [npc.id, npc]));
+
+const QuestSprite = ({
+  npc,
+  fit,
+  fallback = '/icons/npc.png',
+}: {
+  npc: CustomNpc | undefined;
+  fit?: { maxWidth: number; maxHeight: number };
+  fallback?: string;
+}) => {
+  const [sprite, setSprite] = useState<SpriteRect | null>(null);
+  const key = npc?.sprite;
+
+  useEffect(() => {
+    if (!key) return;
+    let cancelled = false;
+    resolveNpcSprite(key).then((resolved) => {
+      if (!cancelled) setSprite(resolved);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+
+  return <AtlasSprite sprite={sprite} alt={npc?.name ?? ''} fallback={fallback} fit={fit} />;
+};
+
+const QuestNpcCard = ({ npc, onOpen }: { npc: CustomNpc; onOpen: (npcId: string) => void }) => (
+  <button type="button" className="custom-quest-cast-card" onClick={() => onOpen(npc.id)}>
+    {npc.cutin ? (
+      <img src={npc.cutin} alt={npc.name} />
+    ) : (
+      <span className="custom-quest-sprite">
+        <QuestSprite npc={npc} />
+      </span>
+    )}
+    <span className="custom-quest-cast-name">{npc.name}</span>
+    <span className="custom-npc-role">{npc.role}</span>
+    {npc.locations.map((location) => (
+      <span key={location} className="custom-quest-coords">{location}</span>
+    ))}
+  </button>
+);
 
 const QuestCard = ({
   quest,
@@ -21,7 +70,11 @@ const QuestCard = ({
         {quest.npcs[0]?.cutin ? (
           <img src={quest.npcs[0].cutin} alt="" />
         ) : (
-          <img src="/icons/hunt.png" alt="" />
+          <QuestSprite
+            npc={npcsById.get(quest.npcs[0]?.id)}
+            fit={{ maxWidth: 56, maxHeight: 56 }}
+            fallback="/icons/hunt.png"
+          />
         )}
       </div>
       <div>
@@ -60,6 +113,9 @@ const QuestModal = ({
     };
   }, [onClose]);
 
+  const startNpc = quest.startNpcId ? npcsById.get(quest.startNpcId) : undefined;
+  const suspects = (quest.suspectIds ?? []).flatMap((id) => npcsById.get(id) ?? []);
+
   return (
     <div className="custom-npc-modal-backdrop" onClick={onClose} role="presentation">
       <div
@@ -92,6 +148,15 @@ const QuestModal = ({
             <p key={paragraph}>{paragraph}</p>
           ))}
 
+          {startNpc && (
+            <>
+              <h5>Punto de partida</h5>
+              <div className="custom-quest-cast">
+                <QuestNpcCard npc={startNpc} onOpen={onOpenNpc} />
+              </div>
+            </>
+          )}
+
           <h5>Resultado</h5>
           <p>{quest.result}</p>
 
@@ -107,13 +172,26 @@ const QuestModal = ({
                 {npc.cutin ? (
                   <img src={npc.cutin} alt={npc.name} />
                 ) : (
-                  <img src="/icons/npc.png" alt="" />
+                  <span className="custom-quest-sprite">
+                    <QuestSprite npc={npcsById.get(npc.id)} />
+                  </span>
                 )}
                 <span className="custom-quest-cast-name">{npc.name}</span>
                 <span className="custom-npc-role">{npc.role}</span>
               </button>
             ))}
           </div>
+
+          {suspects.length > 0 && (
+            <>
+              <h5>Sospechosos</h5>
+              <div className="custom-quest-cast">
+                {suspects.map((npc) => (
+                  <QuestNpcCard key={npc.id} npc={npc} onOpen={onOpenNpc} />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

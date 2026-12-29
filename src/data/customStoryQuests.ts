@@ -13,6 +13,10 @@ export interface CustomStoryQuest {
   lore: string[];
   result: string;
   npcs: StoryQuestNpc[];
+  /** Custom NPC id where the quest starts. */
+  startNpcId?: string;
+  /** Custom NPC ids shown with their sprite and coordinates. */
+  suspectIds?: string[];
 }
 
 export const customStoryQuests: CustomStoryQuest[] = [
@@ -135,14 +139,34 @@ export const customStoryQuests: CustomStoryQuest[] = [
     ],
     result:
       'Servicios para armas Crimson: romperlas para obtener Fragmentos Carmesí, cambiar su elemento y encantarlas. Disponible desde nivel 70.',
+    startNpcId: 'breno',
+    suspectIds: [
+      'rashid',
+      'nadia',
+      'gareth',
+      'elora',
+      'anselmo',
+      'clara',
+      'vico',
+      'lira',
+      'orwen',
+      'selene',
+      'bruno',
+      'hilda',
+    ],
     npcs: [
+      {
+        id: 'breno',
+        name: 'Oficial Breno',
+        role: 'Investigador de Alberta',
+      },
       {
         id: 'marcus',
         name: 'Marcus',
         role: 'Herrero de las Crimson',
       },
       {
-        id: 'aldric',
+        id: 'aldric-crimson',
         name: 'Aldric',
         role: 'Mago de Geffen',
       },

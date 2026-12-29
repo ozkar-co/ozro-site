@@ -779,7 +779,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
       },
       {
-        id: 'aldric',
+        id: 'aldric-crimson',
         name: 'Aldric',
         role: 'Mago de Geffen',
         sprite: sprite('1_M_WIZARD'),
@@ -815,6 +815,386 @@ export const customNpcGroups: CustomNpcGroup[] = [
           'Cambiar el segundo: 50 Fragmentos Carmesí, 5 Bradium, 20 Bloody Rune y 1.500.000 zeny',
         ],
         locations: ['mjolnir_02 (72, 348) — cerca de Dead Pit'],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+    ],
+  },
+  {
+    id: 'crimson-investigacion',
+    title: 'Investigación Crimson',
+    description:
+      'El investigador que lleva el caso de las armas Crimson y los guardias de ciudad que ayudan con la investigación.',
+    npcs: [
+      {
+        id: 'breno',
+        name: 'Oficial Breno',
+        role: 'Investigador de Alberta',
+        sprite: sprite('8W_SOLDIER'),
+        summary:
+          'Lleva el caso de las armas Crimson y es el punto de partida de la quest.',
+        description: [
+          'El Oficial Breno investiga los crímenes cometidos con armas Crimson desde la oficina de investigación de Alberta.',
+          'Recuerda lo que falta por hacer, cuenta lo que sabe de los sospechosos de Alberta y recibe las pruebas.',
+        ],
+        services: [
+          'Inicio de la quest desde nivel 70',
+          'Recordatorio de los pasos pendientes',
+          'Información sobre los sospechosos de Alberta',
+          'Entrega de pruebas',
+        ],
+        locations: [
+          'alberta_in2 (21, 135) — oficina de investigación',
+          'Alberta (151, 56) — entrada de la oficina',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'guardia-prontera',
+        name: 'Guardia de Prontera',
+        role: 'Guardia de ciudad',
+        sprite: sprite('8W_SOLDIER'),
+        summary:
+          'Guardia de Prontera que comenta el caso de las armas Crimson.',
+        description: [
+          'Vigila en Prontera y remite a la oficina de investigación de Alberta a quien pregunta por las armas Crimson.',
+        ],
+        services: [
+          'Indica dónde empieza la quest',
+          'Información sobre los sospechosos de Prontera',
+        ],
+        locations: [
+          'Prontera (146, 233)',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'guardia-izlude',
+        name: 'Guardia de Izlude',
+        role: 'Guardia de ciudad',
+        sprite: sprite('8W_SOLDIER'),
+        summary:
+          'Guardia de Izlude que comenta el caso de las armas Crimson.',
+        description: [
+          'Vigila en Izlude y remite a la oficina de investigación de Alberta a quien pregunta por las armas Crimson.',
+        ],
+        services: [
+          'Indica dónde empieza la quest',
+        ],
+        locations: [
+          'Izlude (147, 142)',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'guardia-geffen',
+        name: 'Guardia de Geffen',
+        role: 'Guardia de ciudad',
+        sprite: sprite('4_M_GEF_SOLDIER'),
+        summary:
+          'Guardia de Geffen que comenta el caso de las armas Crimson.',
+        description: [
+          'Vigila en Geffen y remite a la oficina de investigación de Alberta a quien pregunta por las armas Crimson.',
+        ],
+        services: [
+          'Indica dónde empieza la quest',
+          'Información sobre los sospechosos de Geffen',
+        ],
+        locations: [
+          'Geffen (148, 126)',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'guardia-payon',
+        name: 'Guardia de Payon',
+        role: 'Guardia de ciudad',
+        sprite: sprite('4_M_PAY_SOLDIER'),
+        summary:
+          'Guardia de Payon que comenta el caso de las armas Crimson.',
+        description: [
+          'Vigila en Payon y remite a la oficina de investigación de Alberta a quien pregunta por las armas Crimson.',
+        ],
+        services: [
+          'Indica dónde empieza la quest',
+          'Información sobre los sospechosos de Payon',
+        ],
+        locations: [
+          'Payon (157, 140)',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'guardia-morocc',
+        name: 'Guardia de Morocc',
+        role: 'Guardia de ciudad',
+        sprite: sprite('4_M_MOC_SOLDIER'),
+        summary:
+          'Guardia de Morocc que comenta el caso de las armas Crimson.',
+        description: [
+          'Vigila en Morocc y remite a la oficina de investigación de Alberta a quien pregunta por las armas Crimson.',
+        ],
+        services: [
+          'Indica dónde empieza la quest',
+          'Información sobre los sospechosos de Morocc',
+        ],
+        locations: [
+          'Morocc (168, 72)',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'guardia-aldebaran',
+        name: 'Guardia de Aldebaran',
+        role: 'Guardia de ciudad',
+        sprite: sprite('8W_SOLDIER'),
+        summary:
+          'Guardia de Aldebaran que comenta el caso de las armas Crimson.',
+        description: [
+          'Vigila en Aldebaran y remite a la oficina de investigación de Alberta a quien pregunta por las armas Crimson.',
+        ],
+        services: [
+          'Indica dónde empieza la quest',
+          'Información sobre los sospechosos de Aldebaran',
+        ],
+        locations: [
+          'Aldebaran (133, 106)',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+    ],
+  },
+  {
+    id: 'crimson-sospechosos',
+    title: 'Sospechosos del caso Crimson',
+    description:
+      'Las personas que pueden aparecer como sospechosas durante la investigación de las armas Crimson.',
+    npcs: [
+      {
+        id: 'rashid',
+        name: 'Rashid',
+        role: 'Asesino de Morocc',
+        sprite: sprite('4_M_JOB_ASSASSIN'),
+        summary:
+          'Antiguo asesino del gremio que ahora trabaja por su cuenta.',
+        description: [
+          'Antiguo asesino del gremio que ahora trabaja por su cuenta.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'Morocc (105, 84) — suroeste de la ciudad',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'nadia',
+        name: 'Nadia',
+        role: 'Asesina de Morocc',
+        sprite: sprite('4_F_JOB_ASSASSIN'),
+        summary:
+          'Asesina que se aloja en la posada de Morocc.',
+        description: [
+          'Asesina que se aloja en la posada de Morocc.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'morocc_in (42, 102) — posada de Morocc',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'gareth',
+        name: 'Gareth',
+        role: 'Ex caballero de Prontera',
+        sprite: sprite('4_M_JOB_KNIGHT1'),
+        summary:
+          'Sirvió diez años en la caballería de Prontera.',
+        description: [
+          'Sirvió diez años en la caballería de Prontera.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'Prontera (114, 190) — cerca de la posada del oeste',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'elora',
+        name: 'Elora',
+        role: 'Ex caballero de Prontera',
+        sprite: sprite('4_F_JOB_KNIGHT'),
+        summary:
+          'Antigua caballero de Prontera.',
+        description: [
+          'Antigua caballero de Prontera.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'Prontera (261, 193) — cerca de la salida este',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'anselmo',
+        name: 'Anselmo',
+        role: 'Sacerdote de Payon',
+        sprite: sprite('4_M_MINISTER'),
+        summary:
+          'Sacerdote que todavía lleva el hábito, aunque ya casi no reza.',
+        description: [
+          'Sacerdote que todavía lleva el hábito, aunque ya casi no reza.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'Payon (125, 230) — bajo un árbol al noroeste',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'clara',
+        name: 'Clara',
+        role: 'Ex sacerdotisa de Payon',
+        sprite: sprite('1_F_PRIEST'),
+        summary:
+          'Antigua sacerdotisa que ahora disfruta de otros placeres.',
+        description: [
+          'Antigua sacerdotisa que ahora disfruta de otros placeres.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'payon_in01 (190, 36) — cocina de la posada de Payon',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'vico',
+        name: 'Vico',
+        role: 'Pícaro de Aldebaran',
+        sprite: sprite('4_M_ROGUE'),
+        summary:
+          'Pícaro que hace encargos discretos.',
+        description: [
+          'Pícaro que hace encargos discretos.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'Aldebaran (72, 68) — cerca del Gremio de Alquimistas',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'lira',
+        name: 'Lira',
+        role: 'Pícara de Aldebaran',
+        sprite: sprite('4_F_ROGUE'),
+        summary:
+          'Pícara que vende información.',
+        description: [
+          'Pícara que vende información.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'Aldebaran (191, 75) — cerca de la tienda',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'orwen',
+        name: 'Orwen',
+        role: 'Mago de Geffen',
+        sprite: sprite('4_M_JOB_WIZARD'),
+        summary:
+          'Mago que enseña a quien quiera aprender.',
+        description: [
+          'Mago que enseña a quien quiera aprender.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'Geffen (90, 135) — cerca de la tienda de armas',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'selene',
+        name: 'Selene',
+        role: 'Maga de Geffen',
+        sprite: sprite('2_F_MAGICMASTER'),
+        summary:
+          'Maga que estudia lo que otros temen.',
+        description: [
+          'Maga que estudia lo que otros temen.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'geffen_in (80, 56) — posada de Geffen',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'bruno',
+        name: 'Bruno',
+        role: 'Herrero de Alberta',
+        sprite: sprite('4_M_JOB_BLACKSMITH'),
+        summary:
+          'Herrero que vende armas a buen precio.',
+        description: [
+          'Herrero que vende armas a buen precio.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'Alberta (79, 32) — callejón suroeste',
+        ],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'hilda',
+        name: 'Hilda',
+        role: 'Herrera de Alberta',
+        sprite: sprite('4_F_JOB_BLACKSMITH'),
+        summary:
+          'Herrera que trabaja el metal desde niña.',
+        description: [
+          'Herrera que trabaja el metal desde niña.',
+          'En el juego aparece como Persona Sospechosa.',
+        ],
+        services: [
+          'Entrevista durante la investigación',
+        ],
+        locations: [
+          'alberta_in (11, 179) — posada de Alberta',
+        ],
         quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
       },
     ],
