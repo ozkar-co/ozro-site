@@ -8,6 +8,14 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '29 de diciembre de 2026',
+    title: 'El caso de las armas Crimson',
+    paragraphs: [
+      'Nueva quest de investigación desde nivel 70. Los guardias de las ciudades te dirán dónde empezar.',
+      'Al completarla se desbloquean tres servicios para armas Crimson: romperlas a cambio de Fragmentos Carmesí, cambiar su elemento y encantarlas. Fichas en Enciclopedia → NPCs personalizados y Quests personalizadas.',
+    ],
+  },
+  {
     date: '28 de diciembre de 2026',
     title: 'Vuelven los estilistas de ciudad',
     paragraphs: [

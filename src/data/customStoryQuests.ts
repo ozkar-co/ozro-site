@@ -123,6 +123,36 @@ export const customStoryQuests: CustomStoryQuest[] = [
       },
     ],
   },
+  {
+    id: 'crimson-marcus',
+    title: 'El caso de las armas Crimson',
+    summary:
+      'Armas de aura roja, crímenes en varias ciudades y un herrero desaparecido al que todos culpan.',
+    lore: [
+      'Las armas Crimson aparecen una y otra vez en manos de criminales. Los guardias de las ciudades hablan del caso en voz baja, y la oficina de investigación de Alberta busca a quien quiera ayudar.',
+      'Todos señalan a Marcus, el herrero que las forjó. Nadie lo ha visto desde que empezaron los crímenes, y su ausencia solo alimenta los rumores.',
+      'Quien siga el rastro tendrá que escuchar a sospechosos, preguntar a los guardias y encontrar a Marcus antes de entregar sus pruebas.',
+    ],
+    result:
+      'Servicios para armas Crimson: romperlas para obtener Fragmentos Carmesí, cambiar su elemento y encantarlas. Disponible desde nivel 70.',
+    npcs: [
+      {
+        id: 'marcus',
+        name: 'Marcus',
+        role: 'Herrero de las Crimson',
+      },
+      {
+        id: 'aldric',
+        name: 'Aldric',
+        role: 'Mago de Geffen',
+      },
+      {
+        id: 'tobias',
+        name: 'Tobias',
+        role: 'Aprendiz de Aldric',
+      },
+    ],
+  },
 ];
 
 export function getStoryQuest(id: string): CustomStoryQuest | undefined {

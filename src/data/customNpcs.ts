@@ -703,6 +703,71 @@ export const customNpcGroups: CustomNpcGroup[] = [
     ],
   },
   {
+    id: 'crimson',
+    title: 'Armas Crimson',
+    description:
+      'Marcus, Aldric y Tobias trabajan las armas Crimson, cada uno a su manera. Sus servicios se abren al terminar El caso de las armas Crimson.',
+    npcs: [
+      {
+        id: 'marcus',
+        name: 'Marcus',
+        role: 'Herrero de las Crimson',
+        sprite: sprite('2_M_OLDBLSMITH'),
+        summary:
+          'Rompe armas Crimson y entrega Fragmentos Carmesí.',
+        description: [
+          'Marcus forjó las armas Crimson. Hoy preferiría verlas desaparecer, así que rompe las que le traen.',
+          'Solo acepta armas sin equipar, sin refinar y sin cartas ni encantamientos. Los Fragmentos Carmesí se pueden intercambiar entre jugadores.',
+        ],
+        services: [
+          '1 Fragmento Carmesí por arma Crimson',
+          '2 Fragmentos Carmesí por Crimson Bow',
+        ],
+        locations: ['hu_in01 (276, 238) — casa en Hugel'],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'aldric',
+        name: 'Aldric',
+        role: 'Mago de Geffen',
+        sprite: sprite('1_M_WIZARD'),
+        summary:
+          'Cambia el elemento de un arma Crimson equipada, conservando refinado y cartas.',
+        description: [
+          'Aldric ayudó a Marcus a crear las armas Crimson y les dio su elemento. No comparte su deseo de destruirlas.',
+          'Cada elemento pide además un material propio: Neutral 10 Topaz, Agua 30 Ice Cubic, Tierra 60 Dry Sand, Fuego 50 Burning Heart, Viento 40 Harpy Talon, Sagrado 100 Mystic Horn y Sombra 100 Little Evil Horn.',
+        ],
+        services: [
+          'Elemento común: 10 Fragmentos Carmesí, 3 Oridecon y 50.000 zeny',
+          'Sagrado o Sombra: 20 Fragmentos Carmesí, 6 Oridecon y 150.000 zeny',
+        ],
+        locations: ['gef_tower (52, 76) — segundo piso de la torre de Geffen'],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+      {
+        id: 'tobias',
+        name: 'Tobias',
+        role: 'Aprendiz de Aldric',
+        sprite: sprite('4_M_SAGE_C'),
+        summary:
+          'Encanta dos espacios ocultos de un arma Crimson equipada.',
+        description: [
+          'Tobias estudia las armas Crimson cerca de Dead Pit y cree que todavía pueden mejorar.',
+          'El encantamiento es aleatorio: un stat de +1 a +4 o Fighting Spirit, Sharp o Spell de nivel 1 a 3. Crimson Rod, Crimson Two-Handed Staff y Crimson Bible reciben encantamientos mágicos; el resto, físicos.',
+          'Cambiar un encantamiento puede dejar ese espacio vacío, y entonces hay que volver a abrirlo.',
+        ],
+        services: [
+          'Primer encantamiento (+7): 50 Fragmentos Carmesí, 15 Oridecon, 20 1carat Diamond, 3 Almas de MVP y 500.000 zeny',
+          'Cambiar el primero: 25 Fragmentos Carmesí, 5 Oridecon, 5 1carat Diamond y 500.000 zeny',
+          'Segundo encantamiento (+9, con el primero abierto): 100 Fragmentos Carmesí, 15 Bradium, 100 Bloody Rune, 6 Almas de MVP y 1.500.000 zeny',
+          'Cambiar el segundo: 50 Fragmentos Carmesí, 5 Bradium, 20 Bloody Rune y 1.500.000 zeny',
+        ],
+        locations: ['mjolnir_02 (72, 348) — cerca de Dead Pit'],
+        quest: { id: 'crimson-marcus', title: 'El caso de las armas Crimson' },
+      },
+    ],
+  },
+  {
     id: 'aeropuerto',
     title: 'Aeropuertos',
     description:
