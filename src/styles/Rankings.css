@@ -50,7 +50,8 @@
 }
 
 .rankings-nav button {
-  padding: 0.75rem 2rem;
+  padding: 0.75rem 1rem;
+  flex: 1 1 auto;
   background: rgba(240, 240, 240, 0.8);
   border: 1px solid #e0e0e0;
   border-bottom: none;
@@ -419,3 +420,60 @@
   white-space: nowrap;
 }
 
+
+.endless-run {
+  margin-bottom: 0.75rem;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.endless-run .ranking-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.endless-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0.4rem 0.75rem 0;
+  color: #666;
+  font-size: 0.78rem;
+}
+
+.endless-members {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0.75rem 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.35rem;
+}
+
+.endless-members li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.3rem 0.5rem;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 6px;
+  color: #555;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.endless-members strong {
+  color: #1a1a1a;
+  font-size: 0.85rem;
+}
+
+.endless-empty,
+.endless-error {
+  padding: 1rem;
+  text-align: center;
+  color: #666;
+}
+
+.endless-error {
+  color: #a33a2c;
+}

@@ -102,6 +102,35 @@ export interface RankingsMvpResponse {
   }[];
 }
 
+export interface EndlessMember {
+  char_id: number;
+  name: string;
+  class: number;
+  base_level: number;
+  job_level: number;
+  guild_name: string;
+}
+
+export interface EndlessRun {
+  id: number;
+  party_name: string;
+  leader_char_id: number;
+  leader_name: string;
+  started_at: number;
+  floor_cleared: number;
+  elapsed_sec: number;
+  skip_floor: number;
+  completed: boolean;
+  members: EndlessMember[];
+}
+
+export interface RankingsEndlessResponse {
+  timestamp: string;
+  live: (EndlessRun & { running_sec: number })[];
+  rankings: EndlessRun[];
+  skipRankings: EndlessRun[];
+}
+
 export interface RankingsMvpDetailResponse {
   timestamp: string;
   char_id: number;
@@ -1052,6 +1081,7 @@ export const apiClient = {
   rankingsAccounts: () => apiFetch<RankingsAccountResponse>('/rankings/accounts'),
   rankingsCharacters: () => apiFetch<RankingsCharacterResponse>('/rankings/characters'),
   rankingsMvps: () => apiFetch<RankingsMvpResponse>('/rankings/mvps'),
+  rankingsEndless: () => apiFetch<RankingsEndlessResponse>('/rankings/endless'),
   rankingsMvpDetail: (charId: number | string) =>
     apiFetch<RankingsMvpDetailResponse>(`/rankings/mvps/${charId}`),
   getCardBook: (accountId: number | string) =>

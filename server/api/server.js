@@ -659,6 +659,84 @@ api.get('/rankings/mvps', async (req, res) => {
     }
 });
 
+// Endless Tower runs recorded by npc/custom/ozro/endless_tower_log.txt
+api.get('/rankings/endless', async (req, res) => {
+    const ENDLESS_LIMIT_HOURS = 4;
+    const liveSql = `(r.ended_at IS NULL AND r.completed = 0 AND r.started_at > NOW() - INTERVAL ${ENDLESS_LIMIT_HOURS} HOUR)`;
+    const playerRunSql = `NOT EXISTS (
+        SELECT 1 FROM endless_tower_member xm
+        JOIN login xl ON xl.account_id = xm.account_id
+        WHERE xm.run_id = r.id
+        AND (xl.group_id = 99 OR NOT (${excludeInternalAccountsSql('xl')}) OR LOWER(xl.userid) IN ('admin', 'gamemaster'))
+    )`;
+    const runColumns = `
+        r.id, r.party_name, r.leader_char_id, r.leader_name,
+        UNIX_TIMESTAMP(r.started_at) AS started_at,
+        TIMESTAMPDIFF(SECOND, r.started_at, NOW()) AS running_sec,
+        r.floor_cleared, r.elapsed_sec, r.skip_floor, r.completed`;
+    const rankSql = (skipCondition) => `
+        SELECT ${runColumns}
+        FROM endless_tower_run r
+        WHERE r.floor_cleared > 0 AND NOT ${liveSql} AND ${skipCondition} AND ${playerRunSql}
+        ORDER BY r.floor_cleared DESC, r.elapsed_sec ASC, r.started_at ASC
+        LIMIT 10`;
+
+    try {
+        const live = await query(`
+            SELECT ${runColumns}
+            FROM endless_tower_run r
+            WHERE ${liveSql} AND ${playerRunSql}
+            ORDER BY r.floor_cleared DESC, r.started_at ASC`);
+        const rankings = await query(rankSql('r.skip_floor = 0'));
+        const skipRankings = await query(rankSql('r.skip_floor > 0'));
+
+        const runIds = [...new Set([...live, ...rankings, ...skipRankings].map((row) => Number(row.id)))];
+        const membersByRun = new Map();
+        if (runIds.length > 0) {
+            const members = await query(`
+                SELECT run_id, char_id, char_name, class, base_level, job_level, guild_name
+                FROM endless_tower_member
+                WHERE run_id IN (${runIds.map(() => '?').join(', ')})
+                ORDER BY joined_at ASC, char_id ASC`, runIds);
+            for (const member of members) {
+                const runId = Number(member.run_id);
+                if (!membersByRun.has(runId)) membersByRun.set(runId, []);
+                membersByRun.get(runId).push({
+                    char_id: member.char_id,
+                    name: member.char_name,
+                    class: member.class,
+                    base_level: member.base_level,
+                    job_level: member.job_level,
+                    guild_name: member.guild_name
+                });
+            }
+        }
+
+        const toRun = (row) => ({
+            id: Number(row.id),
+            party_name: row.party_name,
+            leader_char_id: row.leader_char_id,
+            leader_name: row.leader_name,
+            started_at: Number(row.started_at),
+            floor_cleared: Number(row.floor_cleared),
+            elapsed_sec: Number(row.elapsed_sec),
+            skip_floor: Number(row.skip_floor),
+            completed: Boolean(row.completed),
+            members: membersByRun.get(Number(row.id)) ?? []
+        });
+
+        res.json({
+            timestamp: new Date(),
+            live: live.map((row) => ({ ...toRun(row), running_sec: Math.max(0, Number(row.running_sec)) })),
+            rankings: rankings.map(toRun),
+            skipRankings: skipRankings.map(toRun)
+        });
+    } catch (error) {
+        console.error('Error al obtener rankings de Endless:', error);
+        res.status(500).json({ error: 'Error al obtener rankings de Endless' });
+    }
+});
+
 // Detalle de MVPs cazados/asistidos por un personaje
 api.get('/rankings/mvps/:charId', async (req, res) => {
     const charId = Number.parseInt(req.params.charId, 10);

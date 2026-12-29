@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
+import EndlessRanking from './EndlessRanking';
 import '../styles/Rankings.css';
 import { apiClient, type RankingsMvpDetailResponse } from '../api/client';
 
@@ -205,7 +206,8 @@ const RANKING_TABS = [
   { id: 'login', label: 'Conexiones' },
   { id: 'fame', label: 'Fama' },
   { id: 'exp', label: 'Experiencia' },
-  { id: 'mvp', label: 'MVPs' }
+  { id: 'mvp', label: 'MVPs' },
+  { id: 'endless', label: 'Endless' }
 ] as const;
 
 type RankingTab = (typeof RANKING_TABS)[number]['id'];
@@ -488,6 +490,7 @@ const Rankings = () => {
               {activeTab === 'fame' && renderFameRanking()}
               {activeTab === 'exp' && renderBaseExpRanking()}
               {activeTab === 'mvp' && renderMvpRanking()}
+              {activeTab === 'endless' && <EndlessRanking formatClassName={formatClassName} />}
             </>
           )}
         </div>
