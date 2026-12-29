@@ -18,6 +18,7 @@ import SocketCatalog from './encyclopedia/SocketCatalog';
 import CrimsonWeapons from './encyclopedia/CrimsonWeapons';
 import HatQuests from './encyclopedia/HatQuests';
 import RenoQuest from './encyclopedia/RenoQuest';
+import EndlessTower from './encyclopedia/EndlessTower';
 import type { InfoSection } from './Information';
 import { episodes } from '../data/episodes';
 import '../styles/Encyclopedia.css';
@@ -73,6 +74,13 @@ const sections: InfoSection[] = [
     title: 'Grupo Eden',
     icon: '/icons/bounty.png',
     iconItemId: 22508,
+    category: 'Misiones y caza',
+  },
+  {
+    id: 'endless',
+    title: 'Torre Infinita',
+    icon: '/icons/hunt.png',
+    iconItemId: 6000,
     category: 'Misiones y caza',
   },
   {
@@ -193,6 +201,7 @@ const Encyclopedia = () => {
               {selectedSection === 'repeatables' && <CustomQuests />}
               {selectedSection === 'juno-society' && <JunoMonsterSociety />}
               {selectedSection === 'eden' && <EdenGroup />}
+              {selectedSection === 'endless' && <EndlessTower />}
               {selectedSection === 'crimson' && <CrimsonWeapons />}
               {selectedSection === 'calculators' && <CalculatorsHub />}
 
