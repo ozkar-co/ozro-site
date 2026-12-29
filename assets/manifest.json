@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-26T16:51:18.362166+00:00",
+  "generatedAt": "2026-12-29T19:14:19.359061+00:00",
   "items": {
     "icons": {
       "pages": [
@@ -8,7 +8,7 @@
           "page": 0,
           "image": "items/icons/atlas_0.webp",
           "mapping": "items/icons/atlas_0.json",
-          "count": 19532,
+          "count": 19528,
           "width": 2048,
           "height": 2040
         },
@@ -16,7 +16,7 @@
           "page": 1,
           "image": "items/icons/atlas_1.webp",
           "mapping": "items/icons/atlas_1.json",
-          "count": 3285,
+          "count": 3293,
           "width": 2048,
           "height": 264
         }
@@ -36,7 +36,7 @@
           "page": 1,
           "image": "items/illustrations/atlas_1.webp",
           "mapping": "items/illustrations/atlas_1.json",
-          "count": 3985,
+          "count": 3984,
           "width": 4029,
           "height": 4041
         },
@@ -44,7 +44,7 @@
           "page": 2,
           "image": "items/illustrations/atlas_2.webp",
           "mapping": "items/illustrations/atlas_2.json",
-          "count": 6781,
+          "count": 6783,
           "width": 4029,
           "height": 4041
         },
@@ -52,7 +52,7 @@
           "page": 3,
           "image": "items/illustrations/atlas_3.webp",
           "mapping": "items/illustrations/atlas_3.json",
-          "count": 9007,
+          "count": 9010,
           "width": 4089,
           "height": 3427
         }

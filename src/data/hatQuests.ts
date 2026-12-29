@@ -661,7 +661,7 @@ export const hatQuests: HatQuest[] = [
   {
     id: 18589,
     name: "Strawberry Hat",
-    ingredients: "1000 Strawberry",
+    ingredients: "1000 Strawberry, 1 Caja de Azúcar",
     npc: "Mirei",
     location: "Archer Village (pay_arche 105, 112)",
   },

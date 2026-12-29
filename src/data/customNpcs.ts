@@ -433,6 +433,58 @@ export const customNpcGroups: CustomNpcGroup[] = [
         locations: ['Aldebaran (133, 234)'],
       },
       {
+        id: 'lorenzo',
+        name: 'Lorenzo',
+        role: 'Vendedor de limonada',
+        sprite: sprite('4_M_CASMAN1'),
+        summary:
+          'En Comodo prepara Limonada con tus limones, siempre que le traigas azúcar de Alberta.',
+        description: [
+          'Lorenzo presume de preparar la mejor limonada de la costa, pero en Comodo no consigue buen azúcar.',
+          'Si le llevas una Caja de Azúcar de Bartolomeo, empieza a preparar Limonada. Cada caja le alcanza para 1.000, y cuando se acaba pide otra.',
+        ],
+        services: [
+          '2 Lemon + 1 Empty Bottle + 10 zeny → 1 Limonada',
+          'Limonada: 25 ~ 35 SP, peso 2',
+          'Hasta 100 limonadas por tanda',
+          '1 Caja de Azúcar por cada 1.000 limonadas',
+        ],
+        locations: ['Comodo (166, 291)'],
+        quest: { id: 'limonada-comodo', title: 'Azúcar para la limonada' },
+        itemGroups: [
+          {
+            id: 'lorenzo-limonada',
+            title: 'Limonada',
+            items: [{ id: 35017, name: 'Limonada' }],
+          },
+        ],
+      },
+      {
+        id: 'bartolomeo',
+        name: 'Bartolomeo',
+        role: 'Marinero del azúcar',
+        sprite: sprite('4_M_SEAMAN'),
+        summary:
+          'Trae azúcar de islas lejanas y la vende por cajas en el puerto de Alberta.',
+        description: [
+          'Bartolomeo pasa semanas en alta mar para traer azúcar de unas islas donde la caña crece más alta que un hombre.',
+          'No vende al por menor: solo cajas enteras, de una en una. Lorenzo y Mirei la necesitan para sus recetas.',
+        ],
+        services: [
+          'Caja de Azúcar por 15.000 zeny',
+          'Una caja por compra',
+        ],
+        locations: ['Alberta (185, 81) — puerto'],
+        quest: { id: 'limonada-comodo', title: 'Azúcar para la limonada' },
+        itemGroups: [
+          {
+            id: 'bartolomeo-azucar',
+            title: 'Mercancía',
+            items: [{ id: 35018, name: 'Caja de Azúcar' }],
+          },
+        ],
+      },
+      {
         id: 'orc-archer',
         name: 'Orc Archer',
         role: 'Vendedor de Steel Arrow',
@@ -1310,15 +1362,15 @@ export const customNpcGroups: CustomNpcGroup[] = [
         role: 'Arquera de Payon',
         sprite: sprite('4_F_JOB_HUNTER'),
         summary:
-          'Quiere un pastel de fresas tan grande que se vea desde el palacio. A cambio del sombrero pide caza y mil fresas.',
+          'Quiere un pastel de fresas tan grande que se vea desde el palacio. A cambio del sombrero pide caza, mil fresas y una caja de azúcar.',
         description: [
           'Mirei vive en la aldea de arqueros de Payon con el horno apagado y una idea fija: un pastel de fresas gigante, de las de bosque.',
-          'Pide cazar Spore, Boa y Yoyo, y llevarle mil Strawberry. Si faltan frutas, habla de un macaco cerca de la aldea de los monjes, en los campos de Prontera, que a veces cambia frutas por fresas.',
+          'Pide cazar Spore, Boa y Yoyo, y llevarle mil Strawberry y una Caja de Azúcar. Si faltan frutas, habla de un macaco cerca de la aldea de los monjes, en los campos de Prontera, que a veces cambia frutas por fresas. El azúcar la vende Bartolomeo en el puerto de Alberta.',
           'Cuando el encargo está cumplido, entrega un Strawberry Hat. El pastel, dice, ya puede ir al horno.',
         ],
         services: [
           'Quest: cazar 100 Spore, 100 Boa y 100 Yoyo',
-          'Entregar 1000 Strawberry',
+          'Entregar 1000 Strawberry y 1 Caja de Azúcar',
           'Recompensa: Strawberry Hat',
         ],
         locations: ['Payon, aldea de arqueros (105, 112)'],

@@ -111,7 +111,7 @@ export const customStoryQuests: CustomStoryQuest[] = [
       'Una arquera de Payon, un horno frío y un pastel de fresas que tiene que verse desde el palacio.',
     lore: [
       'En la aldea de arqueros, Mirei no habla de blancos ni de viento: habla de fresas. Quiere un pastel tan grande que el olor cruce Payon. Las del mercado le saben tibias; ella las quiere de bosque, de las que sueltan Spore, Boa y esos Yoyo de los campos de Prontera.',
-      'El trato es simple y pesado: caza, mil frutas, y un sombrero tejido entre tanda y tanda. Si las fresas no alcanzan, deja caer una pista: cerca de la aldea de los monjes hay un macaco que cambia frutas por frutas, y a veces se pone generoso.',
+      'El trato es simple y pesado: caza, mil frutas, una caja de azúcar del puerto de Alberta y un sombrero tejido entre tanda y tanda. Si las fresas no alcanzan, deja caer una pista: cerca de la aldea de los monjes hay un macaco que cambia frutas por frutas, y a veces se pone generoso.',
     ],
     result:
       'Strawberry Hat, una sola vez. El pastel, según Mirei, ya puede ir al horno.',
@@ -150,6 +150,30 @@ export const customStoryQuests: CustomStoryQuest[] = [
         id: 'tobias',
         name: 'Tobias',
         role: 'Aprendiz de Aldric',
+      },
+    ],
+  },
+  {
+    id: 'limonada-comodo',
+    title: 'Azúcar para la limonada',
+    summary:
+      'Calor en Comodo, limones de sobra y ni un grano de azúcar para la limonada.',
+    lore: [
+      'En Comodo todos buscan algo fresco, y Lorenzo jura que su limonada es la mejor de la costa. El problema es que se quedó sin azúcar.',
+      'La buena la trae Bartolomeo, un marinero que acaba de desembarcar en Alberta tras semanas en alta mar. La consigue en islas lejanas y solo la vende por cajas.',
+    ],
+    result:
+      'Lorenzo prepara Limonada con tus limones y botellas. Cada caja de azúcar alcanza para 1.000 limonadas.',
+    npcs: [
+      {
+        id: 'lorenzo',
+        name: 'Lorenzo',
+        role: 'Vendedor de limonada',
+      },
+      {
+        id: 'bartolomeo',
+        name: 'Bartolomeo',
+        role: 'Marinero del azúcar',
       },
     ],
   },

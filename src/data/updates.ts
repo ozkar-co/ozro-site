@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '29 de diciembre de 2026',
+    title: 'Limonada en Comodo',
+    paragraphs: [
+      'Lorenzo prepara Limonada en Comodo con 2 Lemon, 1 Empty Bottle y 10 zeny. Recupera 25 ~ 35 SP y pesa 2. Para empezar pide una Caja de Azúcar, que vende Bartolomeo en el puerto de Alberta por 15.000 zeny y alcanza para 1.000 limonadas.',
+      'Mirei ahora también pide una Caja de Azúcar para su pastel de fresas, y Grape Juice baja a peso 2. Fichas en Enciclopedia → NPCs personalizados y Quests personalizadas.',
+    ],
+  },
+  {
+    date: '29 de diciembre de 2026',
     title: 'El caso de las armas Crimson',
     paragraphs: [
       'Nueva quest de investigación desde nivel 70. Los guardias de las ciudades te dirán dónde empezar.',
