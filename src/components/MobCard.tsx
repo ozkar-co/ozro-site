@@ -7,6 +7,7 @@ import AtlasSprite from './AtlasSprite';
 import { fetchFarmingMob, type FarmingMob } from '../api/farming';
 import { formatFilterLabel } from '../api/databaseMappers';
 import { formatMobNameDetails } from '../utils/nameDetails';
+import { computeMobHitFlee } from '../utils/mobHitFlee';
 import { isPlaceholderAsset } from '../api/placeholders';
 
 interface MobDrop {
@@ -171,6 +172,15 @@ const MobCard: React.FC<MobCardProps> = ({ result, compact = false }) => {
   const summons = result.summons || [];
   const skills = result.skills || [];
   const groupedSummons = useMemo(() => groupSummons(summons), [summons]);
+  const combatNeed = useMemo(
+    () => computeMobHitFlee({
+      level: result.lvl,
+      agi: result.agi,
+      dex: result.dex,
+      skills
+    }),
+    [result.lvl, result.agi, result.dex, result.skills]
+  );
 
   const toggleFarming = async () => {
     if (farmingOpen) {
@@ -513,6 +523,42 @@ const MobCard: React.FC<MobCardProps> = ({ result, compact = false }) => {
               </div>
             </div>
           </div>
+
+          {combatNeed && (
+            <div className="result-card-section mob-hitflee-section">
+              <div className="result-card-properties">
+                <div className="result-card-property">
+                  <span className="property-label">HIT para 100%</span>
+                  <span className="property-value">{combatNeed.hitNeed.hit100.toLocaleString()}</span>
+                </div>
+                <div className="result-card-property">
+                  <span className="property-label">HIT para 95%</span>
+                  <span className="property-value">{combatNeed.hitNeed.hit95.toLocaleString()}</span>
+                </div>
+                <div className="result-card-property">
+                  <span className="property-label">FLEE para 95%</span>
+                  <span className="property-value">{combatNeed.fleeNeed.flee.toLocaleString()}</span>
+                </div>
+              </div>
+              {combatNeed.buffs.length > 0 && (
+                <div className="mob-hitflee-buffs">
+                  {combatNeed.buffs.map((buff) => (
+                    <div key={buff.key} className="mob-hitflee-buff">
+                      <span className="mob-hitflee-buff-label">Con {buff.label}</span>
+                      <span className="mob-hitflee-buff-values">
+                        {buff.hit
+                          ? `HIT 100% ${buff.hit.hit100.toLocaleString()} · HIT 95% ${buff.hit.hit95.toLocaleString()}`
+                          : null}
+                        {buff.fleeNeed
+                          ? `FLEE 95% ${buff.fleeNeed.flee.toLocaleString()}`
+                          : null}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {result.activeModes && result.activeModes.length > 0 && (
             <div className="result-card-section result-card-modes">

@@ -2019,6 +2019,41 @@ a {
   font-style: italic;
 }
 
+.result-card--mob .mob-hitflee-section {
+  margin-top: 0.55rem;
+}
+
+.result-card--mob .mob-hitflee-buffs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+}
+
+.result-card--mob .mob-hitflee-buff {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.25rem 0.5rem;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 4px;
+  min-width: 0;
+}
+
+.result-card--mob .mob-hitflee-buff-label {
+  color: #666;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.result-card--mob .mob-hitflee-buff-values {
+  font-weight: 500;
+  color: #333;
+  text-align: right;
+  min-width: 0;
+}
+
 @media (max-width: 900px) {
   .result-card--mob .mob-attrs-panel {
     grid-template-columns: 1fr;
@@ -2062,6 +2097,16 @@ a {
 
   .result-card--mob .mob-combat-grid {
     grid-template-columns: 1fr;
+  }
+
+  .result-card--mob .mob-hitflee-buff {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+
+  .result-card--mob .mob-hitflee-buff-values {
+    text-align: left;
   }
 }
 
