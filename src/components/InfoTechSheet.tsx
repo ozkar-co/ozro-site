@@ -109,7 +109,7 @@ const custom: Field[] = [
   ['Quests repetibles', '18 quests de EXP por monstruo'],
   ['Card Collector', '6 categorías; variables por cuenta; progreso persistente'],
   ['Almas de MVP', 'Kills y asistencias generan fragmentos; 1 fragmento = 1 Alma; puntos por MVP de 1/3/5/10/20'],
-  ['Ecos Tejidos', 'Instancia de 1 hora, 300 s de inactividad; 29 MVPs; cuesta 3/5/10 Almas + items; entra la party'],
+  ['Ecos Tejidos', 'Instancia de 1 hora, 300 s de inactividad; 29 MVPs; elegido: 3/5/10 Almas + items; azar en 3 y 5: 5 Almas + 1 oro / 7 Almas + 2 oro; entra la party'],
   ['Garrett el Recolector', 'Mesa diaria de 2–6 ítems por cuenta (pool ~470); cap base 500.000 zeny con variación diaria; regateo ocasional; 1 encargo de 6 h aparte del cap; log de compras'],
   ['Warps por ciudad', '8 ciudades, 23 destinos; 4.000 zeny + 1 Blue Gemstone por viaje'],
   ['Endless Tower', 'Reingreso cada 20 horas; límite interno de 4 horas'],

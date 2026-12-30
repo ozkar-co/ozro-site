@@ -5,6 +5,7 @@ import {
   type CustomNpc,
   type CustomNpcItemGroup,
   type CustomNpcItemRef,
+  type InvocationRandomCost,
 } from '../../data/customNpcs';
 import { resolveNpcSprite } from '../../api/npcData';
 import { resolveSprite, type SpriteRect } from '../../api/assets';
@@ -199,6 +200,36 @@ const NpcDetails = ({ npc }: { npc: CustomNpc }) => (
         </div>
         <p className="bounty-note">
           El costo se paga al crear la arena. Reingresar a una arena activa no vuelve a cobrar.
+        </p>
+      </>
+    )}
+    {npc.invocationRandomCosts && npc.invocationRandomCosts.length > 0 && (
+      <>
+        <h5>Eco al azar</h5>
+        <div className="custom-table-wrap">
+          <table className="bounty-table custom-repeatable-table custom-invocation-table">
+            <thead>
+              <tr>
+                <th>Grupo</th>
+                <th>Almas</th>
+                <th>Monedas</th>
+              </tr>
+            </thead>
+            <tbody>
+              {npc.invocationRandomCosts.map((cost: InvocationRandomCost) => (
+                <tr key={`random-${cost.groupSouls}`}>
+                  <td>{cost.groupSouls} Almas</td>
+                  <td>{cost.souls}</td>
+                  <td>
+                    {cost.coins} {cost.coins === 1 ? 'Moneda de Oro OzRo' : 'Monedas de Oro OzRo'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="bounty-note">
+          El azar elige un eco del mismo grupo. Está disponible en los grupos de 3 y 5 Almas.
         </p>
       </>
     )}

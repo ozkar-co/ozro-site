@@ -3,6 +3,12 @@ export interface InvocationCostGroup {
   mvps: { name: string; keys: string[] }[];
 }
 
+export interface InvocationRandomCost {
+  groupSouls: number;
+  souls: number;
+  coins: number;
+}
+
 export interface CustomNpcQuestLink {
   id: string;
   title: string;
@@ -45,6 +51,7 @@ export interface CustomNpc {
   quest?: CustomNpcQuestLink;
   itemGroups?: CustomNpcItemGroup[];
   invocationCosts?: InvocationCostGroup[];
+  invocationRandomCosts?: InvocationRandomCost[];
   featured?: boolean;
 }
 
@@ -1508,12 +1515,14 @@ export const customNpcGroups: CustomNpcGroup[] = [
         description: [
           'La Tejedora no invoca a la bestia: llama a su eco. Se sienta en trance, con su tapete ritual y su incensario, y teje un sueño con la memoria de la cacería.',
           'Las Almas son la fuente que sostiene el sueño; los objetos que pide cada bestia son los catalizadores que le dan forma.',
-          'El líder paga las Almas y los objetos. Cada miembro de la party habla con la Tejedora para entrar. El sueño dura una hora y se puede reingresar mientras siga abierto.',
+          'En los grupos de 3 y 5 Almas también puedes dejar que el telar elija el eco. El azar cuesta 2 Almas extra y monedas de oro, y no pide los catalizadores de la bestia.',
+          'El líder paga las Almas y los objetos, o las Almas y las monedas del azar. Cada miembro de la party habla con la Tejedora para entrar. El sueño dura una hora y se puede reingresar mientras siga abierto.',
           'Si el eco cae o el tiempo termina, el telar se deshace y todos despiertan junto a la Tejedora. Las cacerías dentro del sueño no suman fragmentos al Guardián.',
         ],
         services: [
           'Invocación fija de ecos',
-          'Costo en Almas + catalizadores',
+          'Eco al azar en los grupos de 3 y 5 Almas',
+          'Costo en Almas + catalizadores, o Almas + monedas de oro en el azar',
           'Sueños Tejidos de 1 hora',
           'Reingreso sin costo mientras el sueño esté abierto',
         ],
@@ -1563,6 +1572,10 @@ export const customNpcGroups: CustomNpcGroup[] = [
               { name: "Kraken", keys: ["10 Tentacle", "1 Treasure Box"] },
             ],
           },
+        ],
+        invocationRandomCosts: [
+          { groupSouls: 3, souls: 5, coins: 1 },
+          { groupSouls: 5, souls: 7, coins: 2 },
         ],
       },
     ],
