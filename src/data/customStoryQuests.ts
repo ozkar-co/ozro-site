@@ -54,7 +54,7 @@ export const customStoryQuests: CustomStoryQuest[] = [
       'El pulso de un herrero legendario, el ascua de un diablillo y el taller de un alquimista.',
     lore: [
       'Volundr —príncipe de los herreros para algunos, cautivo de un rey mezquino para todos— fue encadenado en una isla y obligado a forjar maravillas. Pagó esa afrenta con ingenio cruel y, al final, se hizo alas de metal y pluma para huir de su cárcel.',
-      'Sigrid lo vio trabajar una sola noche. No heredó su rencor: heredó el pulso. Para que ese pulso vuelva a encender una Bendición del Herrero hace falta un fuego que solo Logi, amigo del volcán, confía a quien demuestra conocer la historia… y un taller que Kael apenas usa, en la isla frente a Alberta.',
+      'Sigrid lo vio trabajar una sola noche. No heredó su rencor: heredó el pulso. Para que ese pulso vuelva a encender una Bendición del Herrero hace falta un fuego que solo Logeson, amigo del volcán, confía a quien demuestra conocer la historia… y un taller que Kael apenas usa, en la isla frente a Alberta.',
       'Tres caminos se cruzan: la forja de Geffen, el magma de Thor y el naufragio. Quien los recorre no sigue un mapa de encargos; sigue la voluntad de Volundr.',
     ],
     result:
@@ -68,7 +68,7 @@ export const customStoryQuests: CustomStoryQuest[] = [
       },
       {
         id: 'logi',
-        name: 'Logi',
+        name: 'Logeson',
         role: 'Diablillo del Volcán de Thor',
         cutin: '/assets/npcs/cutins/ozro_logi.webp',
       },
