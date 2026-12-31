@@ -9,6 +9,58 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '31 de diciembre de 2026',
+    title: 'Call y Resurrect Homunculus',
+    paragraphs: [
+      'Call Homunculus vuelve a gastar 1 Seed of Life al llamar a un homúnculo que estaba en Rest. Crear uno nuevo sigue pidiendo 1 Embryo.',
+      'Resurrect Homunculus pide 1 Embryo. Si el revive sale bien, se gasta; si falla, no se pierde. Cada nivel da 10% extra de chance de conservarlo, hasta 50% en nivel 5. Broncher, en el gremio de alquimistas, lo explica.',
+    ],
+  },
+  {
+    date: '31 de diciembre de 2026',
+    title: 'Retratos en NPCs custom',
+    paragraphs: [
+      'Sombrerero, Capataz de la mina, Marcus, Mirei, Lorenzo y Bartolomeo ahora muestran retrato al hablar. Los guardias del caso Crimson y el Oficial Breno usan los retratos de soldados del juego.',
+      'Las fichas de Enciclopedia → NPCs personalizados y Quests personalizadas muestran esos retratos.',
+    ],
+  },
+  {
+    date: '31 de diciembre de 2026',
+    title: 'Efecto al tomar Limonada',
+    paragraphs: [
+      'Al tomar Limonada aparece el mismo efecto de recuperación de SP que al tomar un Lemon.',
+    ],
+  },
+  {
+    date: '31 de diciembre de 2026',
+    title: 'Más huevos en Ant Hell',
+    paragraphs: [
+      'En el primer piso de Ant Hell hay más nidos de Ant Egg, sobre todo al norte.',
+    ],
+  },
+  {
+    date: '31 de diciembre de 2026',
+    title: 'Kafras al aeropuerto',
+    paragraphs: [
+      'Las Kafras de Juno pueden llevarte al aeropuerto por 800 zeny.',
+      'Las Kafras de Lighthalzen vuelven a guardar y a teletransportar. El destino es el aeropuerto, también por 800 zeny.',
+    ],
+  },
+  {
+    date: '31 de diciembre de 2026',
+    title: 'Tablón de Rachel',
+    paragraphs: [
+      'El tablón de Rachel 100–120 ahora cuenta Desert Wolf, y el de 120–140 cuenta Echio. Antes pedían variantes que no aparecen en esos mapas, así que la caza no avanzaba.',
+    ],
+  },
+  {
+    date: '31 de diciembre de 2026',
+    title: 'Mejor elemento en mapas',
+    paragraphs: [
+      'En Enciclopedia → Mapas, cada mapa muestra el mejor elemento contra los monstruos que aparecen ahí, y el ranking del resto.',
+    ],
+  },
+  {
+    date: '31 de diciembre de 2026',
     title: 'Skills al resetear',
     paragraphs: [
       'Después de resetear habilidades, los puntos vuelven a respetar la clase en la que se ganaron. Primero hay que gastar los de primera en ese árbol, después los de segunda, y recién entonces se abre el de tercera. Los prerrequisitos siguen aplicando.',

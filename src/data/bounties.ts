@@ -416,7 +416,7 @@ export const bountyBoards: BountyCity[] = [
       { name: "Siroma", mobId: 1776, questId: 70352, baseExp: 274050, jobExp: 205350 },
     ] },
     { minLevel: 100, maxLevel: 120, monsters: [
-      { name: "Desert Wolf", mobId: 1220, questId: 70353, baseExp: 931800, jobExp: 631800 },
+      { name: "Desert Wolf", mobId: 1106, questId: 70353, baseExp: 931800, jobExp: 631800 },
       { name: "Drosera", mobId: 1781, questId: 70354, baseExp: 243000, jobExp: 151950 },
       { name: "Hill Wind", mobId: 1680, questId: 70355, baseExp: 342000, jobExp: 213750 },
       { name: "Ice Titan", mobId: 1777, questId: 70356, baseExp: 490200, jobExp: 396600 },
@@ -424,7 +424,7 @@ export const bountyBoards: BountyCity[] = [
     ] },
     { minLevel: 120, maxLevel: 140, monsters: [
       { name: "Agav", mobId: 1769, questId: 70358, baseExp: 766800, jobExp: 442350 },
-      { name: "Echio", mobId: 1787, questId: 70359, baseExp: 719400, jobExp: 415200 },
+      { name: "Echio", mobId: 1770, questId: 70359, baseExp: 719400, jobExp: 415200 },
       { name: "Hodremlin", mobId: 1773, questId: 70360, baseExp: 732600, jobExp: 422850 },
       { name: "Isilla", mobId: 1772, questId: 70361, baseExp: 673800, jobExp: 388800 },
       { name: "Seeker", mobId: 1774, questId: 70362, baseExp: 781800, jobExp: 450900 },
