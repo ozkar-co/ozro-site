@@ -47,6 +47,18 @@ export const scheduledEvents: ScheduledEvent[] = [
       { hour: 18, minute: 0, durationMinutes: 30 },
     ],
   },
+  {
+    id: 'mina-einbech',
+    name: 'Mina de Einbech',
+    description: 'Vetas abiertas en la galería profunda',
+    locationHint: 'Einbech',
+    timezone: SERVER_EVENT_TIMEZONE,
+    windows: [
+      { hour: 7, minute: 0, durationMinutes: 45 },
+      { hour: 13, minute: 0, durationMinutes: 45 },
+      { hour: 21, minute: 0, durationMinutes: 45 },
+    ],
+  },
 ];
 
 function zonedParts(
