@@ -16,6 +16,14 @@ export const recentUpdates: UpdateEntry[] = [
     ],
   },
   {
+    date: '30 de diciembre de 2026',
+    title: 'Ramas en Niflheim y vetas en Einbech',
+    paragraphs: [
+      'En Niflheim, el Custodio de ramas sella Bloody Branch. Primero pide 3 Almas de MVP. Después, 2 Elder Branch, 50 Dead Branch, 10 Animal Gore y 1 moneda de oro.',
+      'En Einbech, el Capataz abre la galería profunda a las 07:00, 13:00 y 21:00, hora del servidor, durante 45 minutos. El Fundidor de vetas refina lo que sale de la piedra y puede forjar HD Oridecon y HD Elunium. Fichas en Enciclopedia → NPCs personalizados y Quests personalizadas.',
+    ],
+  },
+  {
     date: '29 de diciembre de 2026',
     title: 'Limonada en Comodo',
     paragraphs: [

@@ -201,6 +201,27 @@ export const customStoryQuests: CustomStoryQuest[] = [
       },
     ],
   },
+  {
+    id: 'custodio-ramas',
+    title: 'Prueba del Custodio de ramas',
+    summary:
+      'Bajo Niflheim, raíces de Yggdrasil. Un custodio que no sella sangre para cualquiera.',
+    lore: [
+      'En Niflheim el suelo no es solo tumba. El Custodio de ramas dice que hasta aquí llegan raíces de Yggdrasil, y que de ellas caen astillas y ramas. Aunque estén muertas, todavía guardan algo del poder del árbol del mundo.',
+      'Una Dead Branch llama a una criatura cualquiera. La Bloody Branch lleva un contrato escrito en sangre sobre la corteza, y llama a algo más fuerte. El Custodio no la prepara para quien no haya demostrado que puede enfrentar lo que despierte.',
+      'La prueba son tres Almas de MVP. Con ellas, el poder que lo sostiene entre vivos y muertos, y la fuerza de Hel, alcanza para sellar. Después pide ramas, sangre de monstruos y una moneda. La moneda no entra en el hechizo: es la cuota de su servicio.',
+    ],
+    result:
+      'Tras la prueba, el Custodio puede sellar Bloody Branch. Si el sello prende, la rama queda en tus manos. Si falla, los materiales se pierden.',
+    npcs: [
+      {
+        id: 'custodio-ramas',
+        name: 'Custodio de ramas',
+        role: 'Sellador de Bloody Branch',
+      },
+    ],
+    startNpcId: 'custodio-ramas',
+  },
 ];
 
 export function getStoryQuest(id: string): CustomStoryQuest | undefined {

@@ -1690,6 +1690,133 @@ export const customNpcGroups: CustomNpcGroup[] = [
     ],
   },
   {
+    id: 'ramas-vetas',
+    title: 'Ramas y vetas',
+    description:
+      'En Niflheim, el Custodio sella Bloody Branch. En Einbech, la galería profunda se abre a ratos y el fundidor pone al fuego lo que sale de la piedra.',
+    npcs: [
+      {
+        id: 'custodio-ramas',
+        name: 'Custodio de ramas',
+        role: 'Sellador de Bloody Branch',
+        sprite: sprite('4_M_NFDEADMAN'),
+        summary:
+          'Bajo Niflheim llegan raíces de Yggdrasil. El Custodio sella Bloody Branch con sangre, si antes demuestras tu fuerza.',
+        description: [
+          'El Custodio de ramas espera en Niflheim. Dice que bajo la ciudad llegan raíces de Yggdrasil, y que de ellas caen astillas y ramas que todavía guardan algo del poder del árbol del mundo.',
+          'Una Dead Branch llama a una criatura cualquiera. Una Bloody Branch, sellada con sangre, llama a algo más fuerte. No la prepara para cualquiera: primero pide 3 Almas de MVP, como prueba de que puedes enfrentar lo que esa rama despierte.',
+          'Cuando la prueba está hecha, pide 2 Elder Branch, 50 Dead Branch, 10 Animal Gore y 1 moneda de oro. La moneda es su cuota; no hace falta para el hechizo. Si el sello prende, entrega una Bloody Branch. Si falla, los materiales se pierden y el fuego de Loge purifica la rama.',
+        ],
+        services: [
+          'Prueba de fuerza: 3 Almas de MVP, una sola vez',
+          '2 Elder Branch + 50 Dead Branch + 10 Animal Gore + 1 moneda de oro',
+          '70% de éxito al sellar una Bloody Branch',
+          'Si falla, se consumen los materiales',
+          'Solo trabaja en Niflheim',
+        ],
+        locations: ['Niflheim (180, 168)'],
+        quest: { id: 'custodio-ramas', title: 'Prueba del Custodio de ramas' },
+        itemGroups: [
+          {
+            id: 'custodio-prueba',
+            title: 'Prueba',
+            blurb: 'Las almas que pide antes de sellar.',
+            items: [{ id: 35005, name: 'Alma de MVP' }],
+          },
+          {
+            id: 'custodio-materiales',
+            title: 'Materiales',
+            items: [
+              { id: 7939, name: 'Elder Branch' },
+              { id: 604, name: 'Dead Branch' },
+              { id: 702, name: 'Animal Gore' },
+              { id: 35002, name: 'moneda de oro' },
+            ],
+          },
+          {
+            id: 'custodio-resultado',
+            title: 'Sello',
+            items: [{ id: 12103, name: 'Bloody Branch' }],
+          },
+        ],
+      },
+      {
+        id: 'capataz-mina',
+        name: 'Capataz de la mina',
+        role: 'Guardián de la galería',
+        sprite: sprite('4_M_EINOLD'),
+        summary:
+          'En Einbech abre la galería profunda cuando las vetas despiertan. Abajo la piedra guarda lo suyo.',
+        description: [
+          'El Capataz vigila la mina de Einbech. Cuando la galería profunda está cerrada, no deja bajar a nadie. Cuando las vetas están abiertas, puede abrir el paso, solo o con el grupo.',
+          'La galería abre a las 07:00, 13:00 y 21:00, hora del servidor, durante 45 minutos. Dentro, las vetas son sombras en la piedra. Picar lleva un rato, y un golpe lo corta. Cada veta da lo suyo una vez por visita: mineral en bruto o material de refinado.',
+          'Abajo andan Mineral, Obsidian, Pitman, Stalactic Golem, Cobalt Mineral, Skeleton Miner y Bradium Golem. Atacan al verte, son más fuertes que de costumbre, y no dejan experiencia ni botín.',
+        ],
+        services: [
+          'Entrada a la mina profunda de Einbech',
+          'Abierta de 07:00 a 07:45, de 13:00 a 13:45 y de 21:00 a 21:45',
+          'Instancia personal, o de grupo si hay party',
+          'Vetas de Rough Oridecon, Rough Elunium y material de refinado',
+        ],
+        locations: ['Einbech (132, 246)'],
+        itemGroups: [
+          {
+            id: 'capataz-vetas',
+            title: 'De las vetas',
+            blurb: 'Lo que la piedra suele soltar.',
+            items: [
+              { id: 756, name: 'Rough Oridecon' },
+              { id: 757, name: 'Rough Elunium' },
+              { id: 1002, name: 'Iron Ore' },
+              { id: 1003, name: 'Coal' },
+              { id: 1010, name: 'Phracon' },
+              { id: 1011, name: 'Emveretarcon' },
+              { id: 999, name: 'Steel' },
+              { id: 984, name: 'Oridecon' },
+              { id: 985, name: 'Elunium' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'fundidor-vetas',
+        name: 'Fundidor de vetas',
+        role: 'Fundidor de Einbech',
+        sprite: sprite('4_M_EINMAN'),
+        summary:
+          'Fuera de la mina pone al fuego lo que sale sucio de la piedra. A veces queda metal; a veces, nada.',
+        description: [
+          'El Fundidor de vetas trabaja junto a la mina de Einbech. Lo que sale de la galería viene sucio, y él lo pone al fuego para ver qué queda.',
+          'Funde Rough Oridecon y Rough Elunium, prepara Iron y Steel, y puede forjar HD Oridecon y HD Elunium. El fuego no siempre responde: si falla, el material se pierde.',
+        ],
+        services: [
+          '3 Rough Oridecon → Oridecon (65%)',
+          '3 Rough Elunium → Elunium (65%)',
+          '1 Iron Ore + 1 Coal → Iron (75%)',
+          '2 Iron + 1 Coal → Steel (70%)',
+          '5 Oridecon + 3 Steel + 1 Coal → HD Oridecon (40%)',
+          '5 Elunium + 3 Steel + 1 Coal → HD Elunium (40%)',
+          'Si falla, se consume el material',
+        ],
+        locations: ['Einbech (142, 250)'],
+        itemGroups: [
+          {
+            id: 'fundidor-metales',
+            title: 'Del horno',
+            items: [
+              { id: 984, name: 'Oridecon' },
+              { id: 985, name: 'Elunium' },
+              { id: 998, name: 'Iron' },
+              { id: 999, name: 'Steel' },
+              { id: 6240, name: 'HD Oridecon' },
+              { id: 6241, name: 'HD Elunium' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'lore',
     title: 'Lore y comunidad',
     description:
