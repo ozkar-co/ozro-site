@@ -7,6 +7,7 @@ import LevelingCalculator from './LevelingCalculator';
 import MarketSimulator from './MarketSimulator';
 import References from './References';
 import CartCannonCalculator from './CartCannonCalculator';
+import AcidDemonstrationCalculator from './AcidDemonstrationCalculator';
 import {
   AlchemyCalculator,
   CookingCalculator,
@@ -17,6 +18,7 @@ import '../../styles/Encyclopedia.css';
 
 export type CalculatorId =
   | 'cart-cannon'
+  | 'acid-demonstration'
   | 'farming'
   | 'drops'
   | 'experience'
@@ -64,6 +66,14 @@ export const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
           'Daño de Cart Cannon según nivel, Cart Remodeling, bala, stats y cartas. Top de oneshots y hits contra un mob.',
         icon: '/icons/hunt.png',
         body: <CartCannonCalculator />,
+      },
+      {
+        id: 'acid-demonstration',
+        title: 'Acid Demonstration',
+        summary:
+          'Daño de Acid Demonstration según nivel, elemento del arma, stats y modificadores. Top de oneshots y hits contra un mob.',
+        icon: '/icons/hunt.png',
+        body: <AcidDemonstrationCalculator />,
       },
     ],
   },

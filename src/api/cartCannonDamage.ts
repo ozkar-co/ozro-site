@@ -240,6 +240,7 @@ export interface NormalizedMob {
   mobClass: string;
   raceGroups: string[];
   plant: boolean;
+  resistance: number;
 }
 
 export function normalizeMob(mob: MobDetail): NormalizedMob | null {
@@ -282,6 +283,7 @@ export function normalizeMob(mob: MobDetail): NormalizedMob | null {
     mobClass: String(mob.class || 'Normal'),
     raceGroups: Array.isArray(mob.raceGroups) ? mob.raceGroups.map(String) : [],
     plant,
+    resistance: Number.isFinite(Number(mob.resistance)) ? Math.max(0, Number(mob.resistance)) : 0,
   };
 }
 
