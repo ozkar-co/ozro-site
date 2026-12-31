@@ -6,7 +6,10 @@ import BountyBoards from './BountyBoards';
 import CustomNpcs from './encyclopedia/CustomNpcs';
 import CustomQuests from './encyclopedia/CustomQuests';
 import StoryQuests from './encyclopedia/StoryQuests';
-import CalculatorsHub from './encyclopedia/CalculatorsHub';
+import CalculatorsHub, {
+  CALCULATOR_CATEGORIES,
+  resolveCalculatorTab,
+} from './encyclopedia/CalculatorsHub';
 import JunoMonsterSociety from './encyclopedia/JunoMonsterSociety';
 import EdenGroup from './encyclopedia/EdenGroup';
 import EncyclopediaPlaceholder from './encyclopedia/EncyclopediaPlaceholder';
@@ -139,12 +142,12 @@ const sections: InfoSection[] = [
     icon: '/icons/hunt.png',
     category: 'Mundo y referencia',
   },
-  {
-    id: 'calculators',
-    title: 'Calculadoras',
-    icon: '/icons/exp.png',
+  ...CALCULATOR_CATEGORIES.map((category) => ({
+    id: category.tabId,
+    title: category.title,
+    icon: category.icon,
     category: 'Herramientas',
-  },
+  })),
 ];
 
 const PLACEHOLDERS: Record<string, { title: string; summary: string; references?: string[] }> = {
@@ -163,9 +166,13 @@ const PLACEHOLDERS: Record<string, { title: string; summary: string; references?
 const Encyclopedia = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const selectedSection = sections.some((section) => section.id === tabParam)
-    ? (tabParam as string)
-    : sections[0].id;
+  const toolParam = searchParams.get('tool');
+  const calculatorTab = resolveCalculatorTab(tabParam, toolParam);
+  const selectedSection = calculatorTab
+    ? calculatorTab
+    : sections.some((section) => section.id === tabParam)
+      ? (tabParam as string)
+      : sections[0].id;
 
   const placeholder = PLACEHOLDERS[selectedSection];
 
@@ -203,7 +210,7 @@ const Encyclopedia = () => {
               {selectedSection === 'eden' && <EdenGroup />}
               {selectedSection === 'endless' && <EndlessTower />}
               {selectedSection === 'crimson' && <CrimsonWeapons />}
-              {selectedSection === 'calculators' && <CalculatorsHub />}
+              {calculatorTab && <CalculatorsHub categoryTab={calculatorTab} />}
 
               {selectedSection === 'episodes' && (
                 <section className="encyclopedia-episodes">

@@ -61,7 +61,7 @@ const EdenGroup = () => {
       </p>
       <p className="custom-section-intro">
         La{' '}
-        <Link to="/encyclopedia?tab=calculators&tool=leveling">
+        <Link to="/encyclopedia?tab=calc-progress&tool=leveling">
           calculadora de leveleo
         </Link>{' '}
         muestra las misiones Eden de tu rango que más porcentaje dan, junto con

@@ -23,7 +23,7 @@ const CustomQuests = () => {
       </p>
       <p className="custom-section-intro">
         La{' '}
-        <Link to="/encyclopedia?tab=calculators&tool=leveling">
+        <Link to="/encyclopedia?tab=calc-progress&tool=leveling">
           calculadora de leveleo
         </Link>{' '}
         compara estas repetibles con bounty, Sociedad de Monstruos y Eden según

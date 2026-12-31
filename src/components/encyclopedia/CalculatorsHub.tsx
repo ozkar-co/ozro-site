@@ -15,7 +15,7 @@ import {
 import '../../styles/Information.css';
 import '../../styles/Encyclopedia.css';
 
-type CalculatorId =
+export type CalculatorId =
   | 'cart-cannon'
   | 'farming'
   | 'drops'
@@ -27,6 +27,13 @@ type CalculatorId =
   | 'alchemy'
   | 'forging';
 
+export type CalculatorCategoryTab =
+  | 'calc-combat'
+  | 'calc-hunting'
+  | 'calc-progress'
+  | 'calc-craft'
+  | 'calc-economy';
+
 type CalculatorEntry = {
   id: CalculatorId;
   title: string;
@@ -35,18 +42,20 @@ type CalculatorEntry = {
   body: ReactNode;
 };
 
-type CalculatorCategory = {
-  id: string;
+export type CalculatorCategory = {
+  tabId: CalculatorCategoryTab;
   title: string;
   description: string;
+  icon: string;
   tools: CalculatorEntry[];
 };
 
-const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
+export const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
   {
-    id: 'combat',
+    tabId: 'calc-combat',
     title: 'Combate',
     description: 'Daño de skills contra mobs, con elemento, stats y cartas.',
+    icon: '/icons/hunt.png',
     tools: [
       {
         id: 'cart-cannon',
@@ -59,9 +68,10 @@ const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
     ],
   },
   {
-    id: 'hunting',
+    tabId: 'calc-hunting',
     title: 'Caza',
     description: 'Rutas, ganancias y probabilidad de drop.',
+    icon: '/icons/drop.png',
     tools: [
       {
         id: 'farming',
@@ -80,9 +90,10 @@ const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
     ],
   },
   {
-    id: 'progress',
+    tabId: 'calc-progress',
     title: 'Progresión',
     description: 'Experiencia, leveleo y penalización por diferencia de nivel.',
+    icon: '/icons/exp.png',
     tools: [
       {
         id: 'experience',
@@ -109,9 +120,10 @@ const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
     ],
   },
   {
-    id: 'craft',
+    tabId: 'calc-craft',
     title: 'Creación',
     description: 'Cocina, alquimia y forja.',
+    icon: '/icons/drop.png',
     tools: [
       {
         id: 'cooking',
@@ -137,9 +149,10 @@ const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
     ],
   },
   {
-    id: 'economy',
+    tabId: 'calc-economy',
     title: 'Economía',
     description: 'Precios y escenarios de compraventa.',
+    icon: '/icons/cash.png',
     tools: [
       {
         id: 'simulator',
@@ -152,20 +165,40 @@ const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
   },
 ];
 
-const CALCULATORS = CALCULATOR_CATEGORIES.flatMap((category) => category.tools);
+export function isCalculatorCategoryTab(value: string | null): value is CalculatorCategoryTab {
+  return CALCULATOR_CATEGORIES.some((category) => category.tabId === value);
+}
 
-const CalculatorsHub = () => {
+export function calculatorCategoryForTool(tool: string | null): CalculatorCategory | null {
+  if (!tool) return null;
+  return CALCULATOR_CATEGORIES.find((category) =>
+    category.tools.some((entry) => entry.id === tool)
+  ) ?? null;
+}
+
+export function resolveCalculatorTab(tab: string | null, tool: string | null): CalculatorCategoryTab | null {
+  if (isCalculatorCategoryTab(tab)) return tab;
+  if (tab === 'calculators') {
+    return calculatorCategoryForTool(tool)?.tabId ?? CALCULATOR_CATEGORIES[0].tabId;
+  }
+  return null;
+}
+
+const CalculatorsHub = ({ categoryTab }: { categoryTab: CalculatorCategoryTab }) => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const category =
+    CALCULATOR_CATEGORIES.find((entry) => entry.tabId === categoryTab) ??
+    CALCULATOR_CATEGORIES[0];
   const toolParam = searchParams.get('tool') as CalculatorId | null;
   const selected =
-    CALCULATORS.find((entry) => entry.id === toolParam) ?? null;
+    category.tools.find((entry) => entry.id === toolParam) ?? null;
 
   const openTool = (id: CalculatorId) => {
-    setSearchParams({ tab: 'calculators', tool: id }, { replace: true });
+    setSearchParams({ tab: category.tabId, tool: id }, { replace: true });
   };
 
   const closeTool = () => {
-    setSearchParams({ tab: 'calculators' }, { replace: true });
+    setSearchParams({ tab: category.tabId }, { replace: true });
   };
 
   if (selected) {
@@ -189,41 +222,32 @@ const CalculatorsHub = () => {
 
   return (
     <div className="info-content custom-npcs">
-      <h2>Calculadoras</h2>
-      <p className="custom-section-intro">
-        Herramientas de OzRo agrupadas por combate, caza, progresión, creación y
-        economía.
-      </p>
+      <h2>{category.title}</h2>
+      <p className="custom-section-intro">{category.description}</p>
 
-      {CALCULATOR_CATEGORIES.map((category) => (
-        <section className="custom-npc-group" key={category.id}>
-          <h3>{category.title}</h3>
-          <p>{category.description}</p>
-          <div className="custom-npc-list">
-            {category.tools.map((entry) => (
-              <article className="custom-npc-card" key={entry.id}>
-                <div className="custom-npc-card-head">
-                  <div className="custom-calc-card-icon">
-                    <img src={entry.icon} alt="" />
-                  </div>
-                  <div>
-                    <h4>{entry.title}</h4>
-                    <span className="custom-npc-role">{category.title}</span>
-                  </div>
-                </div>
-                <p className="custom-npc-summary">{entry.summary}</p>
-                <button
-                  type="button"
-                  className="custom-npc-details"
-                  onClick={() => openTool(entry.id)}
-                >
-                  Abrir
-                </button>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
+      <div className="custom-npc-list">
+        {category.tools.map((entry) => (
+          <article className="custom-npc-card" key={entry.id}>
+            <div className="custom-npc-card-head">
+              <div className="custom-calc-card-icon">
+                <img src={entry.icon} alt="" />
+              </div>
+              <div>
+                <h4>{entry.title}</h4>
+                <span className="custom-npc-role">{category.title}</span>
+              </div>
+            </div>
+            <p className="custom-npc-summary">{entry.summary}</p>
+            <button
+              type="button"
+              className="custom-npc-details"
+              onClick={() => openTool(entry.id)}
+            >
+              Abrir
+            </button>
+          </article>
+        ))}
+      </div>
     </div>
   );
 };

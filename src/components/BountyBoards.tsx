@@ -69,7 +69,7 @@ const BountyBoards = ({ embedded = false }: { embedded?: boolean }) => {
         </p>
         <p>
           Para elegir entre ciudades, la{' '}
-          <Link to="/encyclopedia?tab=calculators&tool=leveling">
+          <Link to="/encyclopedia?tab=calc-progress&tool=leveling">
             calculadora de leveleo
           </Link>{' '}
           marca las bounty que más porcentaje dan a tu nivel.

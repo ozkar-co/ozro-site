@@ -26,7 +26,7 @@ const JunoMonsterSociety = () => {
       </p>
       <p className="custom-section-intro">
         La{' '}
-        <Link to="/encyclopedia?tab=calculators&tool=leveling">
+        <Link to="/encyclopedia?tab=calc-progress&tool=leveling">
           calculadora de leveleo
         </Link>{' '}
         ordena los examinadores disponibles a tu nivel junto con el resto de
