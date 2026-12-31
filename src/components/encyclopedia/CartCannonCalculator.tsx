@@ -185,7 +185,12 @@ const CartCannonCalculator = () => {
       if (!best.oneshot) continue;
       ranked.push({ mob: normalized, result: best });
     }
-    ranked.sort((a, b) => b.mob.hp - a.mob.hp || b.mob.level - a.mob.level);
+    ranked.sort(
+      (a, b) =>
+        b.mob.baseExp - a.mob.baseExp ||
+        b.mob.jobExp - a.mob.jobExp ||
+        b.mob.hp - a.mob.hp
+    );
     return ranked.slice(0, 10);
   }, [mobs, hasAttack, input]);
 
@@ -261,16 +266,16 @@ const CartCannonCalculator = () => {
               </select>
             </label>
             <NumberField label="Nivel base" value={baseLevel} onChange={setBaseLevel} min={1} max={GENETIC_MAX_BASE_LEVEL} />
-            <NumberField label="INT" value={intStat} onChange={setIntStat} min={1} max={GENETIC_MAX_STAT} />
+            <NumberField label="INT total" value={intStat} onChange={setIntStat} min={1} max={GENETIC_MAX_STAT} />
           </div>
         </section>
 
         <section className="skill-calc-block">
           <h4>Stats</h4>
           <div className="encyclopedia-formula-grid">
-            <NumberField label="STR" value={str} onChange={setStr} min={1} max={GENETIC_MAX_STAT} />
-            <NumberField label="DEX" value={dex} onChange={setDex} min={1} max={GENETIC_MAX_STAT} />
-            <NumberField label="LUK" value={luk} onChange={setLuk} min={1} max={GENETIC_MAX_STAT} />
+            <NumberField label="STR total" value={str} onChange={setStr} min={1} max={GENETIC_MAX_STAT} />
+            <NumberField label="DEX total" value={dex} onChange={setDex} min={1} max={GENETIC_MAX_STAT} />
+            <NumberField label="LUK total" value={luk} onChange={setLuk} min={1} max={GENETIC_MAX_STAT} />
             <NumberField label="ATK del arma" value={weaponAtk} onChange={setWeaponAtk} />
             <NumberField label="Nivel del arma" value={weaponLevel} onChange={setWeaponLevel} min={1} max={4} />
             <NumberField label="Refine" value={refine} onChange={setRefine} max={20} />
@@ -302,7 +307,7 @@ const CartCannonCalculator = () => {
       <section className="skill-calc-section">
         <h3>Top 10 oneshot</h3>
         <p className="encyclopedia-catalog-muted">
-          Los mobs más fuertes que mueren de un golpe con el mínimo daño. Cada uno usa la bala que más daño le hace.
+          Los oneshots que más EXP base dan. Cada uno usa la bala que más daño le hace. El oneshot se decide con el daño mínimo.
         </p>
         {mobsLoading && <p>Cargando mobs…</p>}
         {mobsError && <p className="skill-calc-error">{mobsError}</p>}

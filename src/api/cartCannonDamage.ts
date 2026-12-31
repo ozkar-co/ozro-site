@@ -263,7 +263,9 @@ export function normalizeMob(mob: MobDetail): NormalizedMob | null {
   const ignoreRanged = Object.entries(mob.modes || {}).some(
     ([key, value]) => value && key.replace(/_/g, '').toLowerCase() === 'ignoreranged'
   );
-  const plant = race === 'Plant' || ignoreRanged;
+  // Cart Cannon is a long-range skill. Race Plant alone is not 1-damage:
+  // Pinguicula and similar mobs take normal damage unless IgnoreRanged is set.
+  const plant = ignoreRanged;
   return {
     id: mob.id,
     name: mob.name,
