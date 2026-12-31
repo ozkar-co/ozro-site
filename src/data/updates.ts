@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '31 de diciembre de 2026',
+    title: 'Skills al resetear',
+    paragraphs: [
+      'Después de resetear habilidades, los puntos vuelven a respetar la clase en la que se ganaron. Primero hay que gastar los de primera en ese árbol, después los de segunda, y recién entonces se abre el de tercera. Los prerrequisitos siguen aplicando.',
+      'La misma regla aplica si cambias de job con puntos sin gastar.',
+    ],
+  },
+  {
+    date: '31 de diciembre de 2026',
     title: 'Mina de Einbech',
     paragraphs: [
       'La galería profunda de Einbech se abre a las 07:00, 13:00 y 21:00, hora del servidor, durante 45 minutos. El Capataz de la mina deja bajar mientras las vetas están abiertas.',
