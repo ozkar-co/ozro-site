@@ -10,6 +10,7 @@ import { resolveSprite, type SpriteRect } from '../api/assets';
 import { PLACEHOLDER_MOB_SPRITE } from '../api/placeholders';
 import { formatFilterLabel } from '../api/databaseMappers';
 import { findWorldForMap, loadWorldview, worldMapHref } from '../api/worldData';
+import { rankMapElements } from '../api/elementDamage';
 import AtlasSprite from './AtlasSprite';
 import '../styles/Maps.css';
 
@@ -22,6 +23,8 @@ interface MobGroup {
   name: string;
   level: number | null;
   hp: number | null;
+  element: string | null;
+  elementLevel: number | null;
   amount: number;
   boss: boolean;
   mvp: boolean;
@@ -41,6 +44,11 @@ interface HoverCoord {
 
 const RULER_STEP = 10;
 const numberFormat = new Intl.NumberFormat('es');
+
+function formatDamagePercent(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return `${numberFormat.format(rounded)}%`;
+}
 
 function formatRespawn(min: number | null, max: number | null, unit: string | null): string | null {
   if (min == null && max == null) return null;
@@ -198,6 +206,8 @@ const MapViewer = ({ map }: MapViewerProps) => {
           name: spawn.mobName || `Mob #${spawn.mobId}`,
           level: spawn.level,
           hp: spawn.hp,
+          element: spawn.element ?? null,
+          elementLevel: spawn.elementLevel ?? null,
           amount: spawn.amount,
           boss: spawn.boss,
           mvp: spawn.mvp,
@@ -211,6 +221,12 @@ const MapViewer = ({ map }: MapViewerProps) => {
     }
     return [...grouped.values()].sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'es'));
   }, [spawns]);
+
+  const elementRank = useMemo(
+    () => rankMapElements(mobGroups),
+    [mobGroups]
+  );
+  const bestElement = elementRank?.[0] ?? null;
 
   useEffect(() => {
     let cancelled = false;
@@ -528,6 +544,24 @@ const MapViewer = ({ map }: MapViewerProps) => {
             <button type="button" className="maps-clear-selection" onClick={clearSelection}>
               Ver todos
             </button>
+          )}
+
+          {bestElement && elementRank && (
+            <div className="maps-element-pick">
+              <div className="maps-element-pick-label">Mejor elemento</div>
+              <div className="maps-element-pick-best">
+                <strong>{bestElement.label}</strong>
+                <span>{formatDamagePercent(bestElement.percent)}</span>
+              </div>
+              <ol className="maps-element-rank">
+                {elementRank.slice(1).map((score) => (
+                  <li key={score.element}>
+                    <span>{score.label}</span>
+                    <span>{formatDamagePercent(score.percent)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           )}
 
           {showMobsSection && (

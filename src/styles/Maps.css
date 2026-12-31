@@ -1304,3 +1304,56 @@
   font-size: 0.75rem;
   color: #666;
 }
+
+.maps-element-pick {
+  margin-bottom: 0.75rem;
+  padding: 0.7rem 0.8rem 0.65rem;
+  border: 1px solid #ebe6de;
+  border-radius: 8px;
+  background: #fffaf6;
+}
+
+.maps-element-pick-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8a6a62;
+}
+
+.maps-element-pick-best {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-top: 0.2rem;
+  color: #333;
+}
+
+.maps-element-pick-best strong {
+  font-size: 1.05rem;
+}
+
+.maps-element-pick-best span {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #c45a4e;
+}
+
+.maps-element-rank {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0.45rem 0 0;
+  border-top: 1px solid #f0e6df;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem 0.75rem;
+}
+
+.maps-element-rank li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: #666;
+}

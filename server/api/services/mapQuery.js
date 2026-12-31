@@ -247,6 +247,7 @@ export async function getMapById(mapId) {
                     s.spawn_type, s.spawn_kind,
                     m.name AS mob_name, m.aegis_name AS mob_aegis,
                     m.level AS mob_level, m.hp_effective AS mob_hp,
+                    m.element AS mob_element, m.element_level AS mob_element_level,
                     m.is_mvp
              FROM \`${T.SPAWNS}\` s
              LEFT JOIN \`${T.MOBS}\` m ON m.mob_id = s.mob_id
@@ -288,6 +289,8 @@ export async function getMapById(mapId) {
             mobAegis: row.mob_aegis || null,
             level: num(row.mob_level),
             hp: num(row.mob_hp),
+            element: row.mob_element || null,
+            elementLevel: num(row.mob_element_level),
             amount: num(row.amount) ?? 0,
             x: num(row.x),
             y: num(row.y),

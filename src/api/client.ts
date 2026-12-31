@@ -793,6 +793,8 @@ export interface MapSpawnPoint {
   mobAegis: string | null;
   level: number | null;
   hp: number | null;
+  element: string | null;
+  elementLevel: number | null;
   amount: number;
   x: number | null;
   y: number | null;
