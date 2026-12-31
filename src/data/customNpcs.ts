@@ -41,7 +41,7 @@ export interface CustomNpc {
   sprite: string;
   /** Varias caras en una sola tarjeta, cuando el servicio lo dan varios NPCs. */
   portraits?: CustomNpcPortrait[];
-  /** Dialogue cutin for the details modal (`/assets/npcs/cutins/…`). */
+  /** Dialogue cutin (`/assets/npcs/cutins/…`). */
   cutin?: string;
   summary: string;
   description: string[];
@@ -444,6 +444,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Lorenzo',
         role: 'Vendedor de limonada',
         sprite: sprite('4_M_CASMAN1'),
+        cutin: '/assets/npcs/cutins/ozro_lorenzo.webp',
         summary:
           'En Comodo prepara Limonada con tus limones, siempre que le traigas azúcar de Alberta.',
         description: [
@@ -471,6 +472,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Bartolomeo',
         role: 'Marinero del azúcar',
         sprite: sprite('4_M_SEAMAN'),
+        cutin: '/assets/npcs/cutins/ozro_bartolomeo.webp',
         summary:
           'Trae azúcar de islas lejanas y la vende por cajas en el puerto de Alberta.',
         description: [
@@ -677,6 +679,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Sombrerero',
         role: 'Comprador de sombreros',
         sprite: sprite('4_EP18_MERCHANT'),
+        cutin: '/assets/npcs/cutins/ozro_sombrerero.webp',
         summary:
           'En Alberta compra sombreros a cambio de Monedas de Bronce. Si llevas varios, elige uno al azar y tú decides si se lo vendes.',
         description: [
@@ -772,6 +775,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Marcus',
         role: 'Herrero de las Crimson',
         sprite: sprite('2_M_OLDBLSMITH'),
+        cutin: '/assets/npcs/cutins/ozro_marcus.webp',
         summary:
           'Rompe armas Crimson y entrega Fragmentos Carmesí.',
         description: [
@@ -837,6 +841,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Oficial Breno',
         role: 'Investigador de Alberta',
         sprite: sprite('8W_SOLDIER'),
+        cutin: '/assets/npcs/cutins/prt_soldier.webp',
         summary:
           'Lleva el caso de las armas Crimson y es el punto de partida de la quest.',
         description: [
@@ -860,6 +865,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Guardia de Prontera',
         role: 'Guardia de ciudad',
         sprite: sprite('8W_SOLDIER'),
+        cutin: '/assets/npcs/cutins/prt_soldier.webp',
         summary:
           'Guardia de Prontera que comenta el caso de las armas Crimson.',
         description: [
@@ -879,6 +885,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Guardia de Izlude',
         role: 'Guardia de ciudad',
         sprite: sprite('8W_SOLDIER'),
+        cutin: '/assets/npcs/cutins/prt_soldier.webp',
         summary:
           'Guardia de Izlude que comenta el caso de las armas Crimson.',
         description: [
@@ -897,6 +904,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Guardia de Geffen',
         role: 'Guardia de ciudad',
         sprite: sprite('4_M_GEF_SOLDIER'),
+        cutin: '/assets/npcs/cutins/gef_soldier.webp',
         summary:
           'Guardia de Geffen que comenta el caso de las armas Crimson.',
         description: [
@@ -916,6 +924,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Guardia de Payon',
         role: 'Guardia de ciudad',
         sprite: sprite('4_M_PAY_SOLDIER'),
+        cutin: '/assets/npcs/cutins/pay_soldier.webp',
         summary:
           'Guardia de Payon que comenta el caso de las armas Crimson.',
         description: [
@@ -935,6 +944,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Guardia de Morocc',
         role: 'Guardia de ciudad',
         sprite: sprite('4_M_MOC_SOLDIER'),
+        cutin: '/assets/npcs/cutins/moc_soldier.webp',
         summary:
           'Guardia de Morocc que comenta el caso de las armas Crimson.',
         description: [
@@ -954,6 +964,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Guardia de Aldebaran',
         role: 'Guardia de ciudad',
         sprite: sprite('8W_SOLDIER'),
+        cutin: '/assets/npcs/cutins/prt_soldier.webp',
         summary:
           'Guardia de Aldebaran que comenta el caso de las armas Crimson.',
         description: [
@@ -1745,6 +1756,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Capataz de la mina',
         role: 'Guardián de la galería',
         sprite: sprite('4_M_EINOLD'),
+        cutin: '/assets/npcs/cutins/ozro_capataz.webp',
         summary:
           'En Einbech abre la galería profunda cuando las vetas despiertan. Abajo la piedra guarda lo suyo.',
         description: [
@@ -1881,6 +1893,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
         name: 'Mirei',
         role: 'Arquera de Payon',
         sprite: sprite('4_F_JOB_HUNTER'),
+        cutin: '/assets/npcs/cutins/ozro_mirei.webp',
         summary:
           'Quiere un pastel de fresas tan grande que se vea desde el palacio. A cambio del sombrero pide caza, mil fresas y una caja de azúcar.',
         description: [

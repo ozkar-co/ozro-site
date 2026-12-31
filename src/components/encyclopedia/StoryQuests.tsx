@@ -14,6 +14,8 @@ import '../../styles/Encyclopedia.css';
 
 const npcsById = new Map(customNpcGroups.flatMap((group) => group.npcs).map((npc) => [npc.id, npc]));
 
+const npcCutin = (id: string, fallback?: string) => npcsById.get(id)?.cutin ?? fallback;
+
 const QuestSprite = ({
   npc,
   fit,
@@ -63,34 +65,38 @@ const QuestCard = ({
 }: {
   quest: CustomStoryQuest;
   onOpen: (quest: CustomStoryQuest) => void;
-}) => (
-  <article className="custom-npc-card">
-    <div className="custom-npc-card-head">
-      <div className="custom-quest-card-art">
-        {quest.npcs[0]?.cutin ? (
-          <img src={quest.npcs[0].cutin} alt="" />
-        ) : (
-          <QuestSprite
-            npc={npcsById.get(quest.npcs[0]?.id)}
-            fit={{ maxWidth: 56, maxHeight: 56 }}
-            fallback="/icons/hunt.png"
-          />
-        )}
+}) => {
+  const lead = quest.npcs[0];
+  const leadCutin = lead ? npcCutin(lead.id, lead.cutin) : undefined;
+  return (
+    <article className="custom-npc-card">
+      <div className="custom-npc-card-head">
+        <div className="custom-quest-card-art">
+          {leadCutin ? (
+            <img src={leadCutin} alt="" />
+          ) : (
+            <QuestSprite
+              npc={npcsById.get(lead?.id)}
+              fit={{ maxWidth: 56, maxHeight: 56 }}
+              fallback="/icons/hunt.png"
+            />
+          )}
+        </div>
+        <div>
+          <h4>{quest.title}</h4>
+          <span className="custom-npc-role">Quest personalizada</span>
+        </div>
       </div>
-      <div>
-        <h4>{quest.title}</h4>
-        <span className="custom-npc-role">Quest personalizada</span>
-      </div>
-    </div>
-    <p className="custom-npc-summary">{quest.summary}</p>
-    <p className="custom-npc-location">
-      {quest.npcs.map((npc) => npc.name).join(' · ')}
-    </p>
-    <button type="button" className="custom-npc-details" onClick={() => onOpen(quest)}>
-      Leer entrada
-    </button>
-  </article>
-);
+      <p className="custom-npc-summary">{quest.summary}</p>
+      <p className="custom-npc-location">
+        {quest.npcs.map((npc) => npc.name).join(' · ')}
+      </p>
+      <button type="button" className="custom-npc-details" onClick={() => onOpen(quest)}>
+        Leer entrada
+      </button>
+    </article>
+  );
+};
 
 const QuestModal = ({
   quest,
@@ -162,24 +168,27 @@ const QuestModal = ({
 
           <h5>Personajes</h5>
           <div className="custom-quest-cast">
-            {quest.npcs.map((npc) => (
-              <button
-                key={npc.id}
-                type="button"
-                className="custom-quest-cast-card"
-                onClick={() => onOpenNpc(npc.id)}
-              >
-                {npc.cutin ? (
-                  <img src={npc.cutin} alt={npc.name} />
-                ) : (
-                  <span className="custom-quest-sprite">
-                    <QuestSprite npc={npcsById.get(npc.id)} />
-                  </span>
-                )}
-                <span className="custom-quest-cast-name">{npc.name}</span>
-                <span className="custom-npc-role">{npc.role}</span>
-              </button>
-            ))}
+            {quest.npcs.map((npc) => {
+              const cutin = npcCutin(npc.id, npc.cutin);
+              return (
+                <button
+                  key={npc.id}
+                  type="button"
+                  className="custom-quest-cast-card"
+                  onClick={() => onOpenNpc(npc.id)}
+                >
+                  {cutin ? (
+                    <img src={cutin} alt={npc.name} />
+                  ) : (
+                    <span className="custom-quest-sprite">
+                      <QuestSprite npc={npcsById.get(npc.id)} />
+                    </span>
+                  )}
+                  <span className="custom-quest-cast-name">{npc.name}</span>
+                  <span className="custom-npc-role">{npc.role}</span>
+                </button>
+              );
+            })}
           </div>
 
           {suspects.length > 0 && (
