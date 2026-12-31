@@ -1705,11 +1705,11 @@ export const customNpcGroups: CustomNpcGroup[] = [
         description: [
           'El Custodio de ramas espera en Niflheim. Dice que bajo la ciudad llegan raíces de Yggdrasil, y que de ellas caen astillas y ramas que todavía guardan algo del poder del árbol del mundo.',
           'Una Dead Branch llama a una criatura cualquiera. Una Bloody Branch, sellada con sangre, llama a algo más fuerte. No la prepara para cualquiera: primero pide 3 Almas de MVP, como prueba de que puedes enfrentar lo que esa rama despierte.',
-          'Cuando la prueba está hecha, pide 2 Elder Branch, 50 Dead Branch, 10 Animal Gore y 1 Moneda de Oro OzRo. La moneda es su cuota; no hace falta para el hechizo. Si el sello prende, entrega una Bloody Branch. Si falla, los materiales se pierden y el fuego de Loge purifica la rama.',
+          'Cuando la prueba está hecha, pide 2 Elder Branch, 50 Dead Branch, 10 Animal Gore y 1 moneda de oro. La moneda es su cuota; no hace falta para el hechizo. Si el sello prende, entrega una Bloody Branch. Si falla, los materiales se pierden y el fuego de Loge purifica la rama.',
         ],
         services: [
           'Prueba de fuerza: 3 Almas de MVP, una sola vez',
-          '2 Elder Branch + 50 Dead Branch + 10 Animal Gore + 1 Moneda de Oro OzRo',
+          '2 Elder Branch + 50 Dead Branch + 10 Animal Gore + 1 moneda de oro',
           '70% de éxito al sellar una Bloody Branch',
           'Si falla, se consumen los materiales',
           'Solo trabaja en Niflheim',
@@ -1730,7 +1730,7 @@ export const customNpcGroups: CustomNpcGroup[] = [
               { id: 7939, name: 'Elder Branch' },
               { id: 604, name: 'Dead Branch' },
               { id: 702, name: 'Animal Gore' },
-              { id: 35002, name: 'Moneda de Oro OzRo' },
+              { id: 35002, name: 'moneda de oro' },
             ],
           },
           {
