@@ -14,8 +14,6 @@ export const CART_REMODELING_MAX = 5;
 export const GENETIC_MAX_BASE_LEVEL = 175;
 export const GENETIC_MAX_STAT = 130;
 
-export type StatInputMode = 'final' | 'base';
-export type WeaponStatKind = 'ranged' | 'melee';
 export type DamageRoll = 'min' | 'avg' | 'max';
 
 export interface Cannonball {
@@ -72,20 +70,13 @@ export interface CartCannonInput {
   remodelingLv: number;
   baseLevel: number;
   intStat: number;
-  patk: number;
-  mode: StatInputMode;
   statusAtk: number;
   weaponSideAtk: number;
   str: number;
-  dex: number;
-  luk: number;
-  weaponKind: WeaponStatKind;
   weaponAtk: number;
   weaponLevel: number;
-  refine: number;
-  extraWeaponAtk: number;
-  extraEquipAtk: number;
   cannonballId: number;
+  equipDamagePercent: number;
   mods: CartCannonMods;
 }
 
@@ -203,18 +194,6 @@ export function refineAtk(weaponLevel: number, refine: number): number {
   return table[index] ?? 0;
 }
 
-export function renewalStatusAtk(
-  baseLevel: number,
-  str: number,
-  dex: number,
-  luk: number,
-  weaponKind: WeaponStatKind
-): number {
-  const primary = weaponKind === 'ranged' ? dex : str;
-  const secondary = weaponKind === 'ranged' ? str : dex;
-  return iDiv(primary * 10 + iDiv(secondary * 10, 5) + iDiv(luk * 10, 3) + iDiv(baseLevel * 10, 4), 10);
-}
-
 function bonusFor(map: Record<string, number>, key: string, allKey: string): number {
   return (map[key] || 0) + (map[allKey] || 0);
 }
@@ -304,41 +283,19 @@ function softDef(mob: NormalizedMob): number {
 
 function resolvedAttackParts(input: CartCannonInput): {
   statusAtk: number;
-  weaponItemAtk: number;
   weaponAtkMin: number;
   weaponAtkMax: number;
   equipAtk: number;
-  dex: number;
 } {
-  const weaponItemAtk =
-    Math.max(0, input.weaponAtk) + (input.mode === 'base' ? Math.max(0, input.extraWeaponAtk) : 0);
-  const watk = weaponItemAtk + refineAtk(input.weaponLevel, input.refine);
-  const baseStat = input.weaponKind === 'ranged' ? input.dex : input.str;
-  const variance = (5 * weaponItemAtk * Math.max(1, input.weaponLevel)) / 100;
-  const statBonus = (weaponItemAtk * Math.max(0, baseStat)) / 200;
-  const weaponAtkMin = Math.max(0, Math.trunc(watk - variance + statBonus));
-  const weaponAtkMax = Math.max(0, Math.trunc(watk + variance + statBonus));
-
-  if (input.mode === 'final') {
-    const displayedWeapon = Math.max(0, input.weaponSideAtk);
-    const inferredEquip = Math.max(0, displayedWeapon - watk);
-    return {
-      statusAtk: Math.max(0, input.statusAtk),
-      weaponItemAtk,
-      weaponAtkMin,
-      weaponAtkMax,
-      equipAtk: inferredEquip + Math.max(0, input.extraEquipAtk),
-      dex: Math.max(0, input.dex),
-    };
-  }
-
+  const displayed = Math.max(0, input.weaponSideAtk);
+  const itemAtk = Math.max(0, input.weaponAtk);
+  const variance = itemAtk > 0 ? (5 * itemAtk * Math.max(1, input.weaponLevel)) / 100 : 0;
+  const strBonus = (itemAtk * Math.max(0, input.str)) / 200;
   return {
-    statusAtk: renewalStatusAtk(input.baseLevel, input.str, input.dex, input.luk, input.weaponKind),
-    weaponItemAtk,
-    weaponAtkMin,
-    weaponAtkMax,
-    equipAtk: Math.max(0, input.extraEquipAtk),
-    dex: Math.max(0, input.dex),
+    statusAtk: Math.max(0, input.statusAtk),
+    weaponAtkMin: Math.max(0, Math.trunc(displayed - variance + strBonus)),
+    weaponAtkMax: Math.max(0, Math.trunc(displayed + variance + strBonus)),
+    equipAtk: 0,
   };
 }
 
@@ -396,8 +353,9 @@ function calcDamage(
     sdef -= iDiv(sdef * ignore, 100);
   }
   damage -= def + sdef;
-  if (input.mods.skillAtk) {
-    damage += iDiv(damage * input.mods.skillAtk, 100);
+  const skillBonus = input.mods.skillAtk + input.equipDamagePercent;
+  if (skillBonus) {
+    damage += iDiv(damage * skillBonus, 100);
   }
   return Math.max(1, damage);
 }

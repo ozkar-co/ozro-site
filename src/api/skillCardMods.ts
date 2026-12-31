@@ -153,7 +153,7 @@ export function parseCardScript(script: string | null | undefined): CartCannonMo
       addBonus(mods.element, ELEMENT_MAP[arg] || arg, value);
     } else if (kind === 'bAddClass') {
       addBonus(mods.mobClass, CLASS_MAP[arg] || arg, value);
-    } else if (kind === 'bIgnoreDefRace') {
+    } else if (kind === 'bIgnoreDefRace' || kind === 'bIgnoreDefRaceRate') {
       addBonus(mods.ignoreDefRace, RACE_MAP[arg] || arg, value);
     } else if (kind === 'bSkillAtk' && arg === 'GN_CARTCANNON') {
       mods.skillAtk += value;

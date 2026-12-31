@@ -9,6 +9,14 @@ export interface UpdateEntry {
 export const recentUpdates: UpdateEntry[] = [
   {
     date: '31 de diciembre de 2026',
+    title: 'Buying Store',
+    paragraphs: [
+      'Buying Store se aprende con puntos de skill. Pide Vending 1. Pueden aprenderla Merchant y Super Novice.',
+      'Hugh, en el gremio de Alberta, vende Bulk Buyer Shop License a 200 zeny, hasta 50 por vez, solo a quien ya tenga la skill. Ya no la enseña ni cobra el registro. Cada vez que abras la tienda se gasta 1 licencia y 30 SP.',
+    ],
+  },
+  {
+    date: '31 de diciembre de 2026',
     title: 'Call y Resurrect Homunculus',
     paragraphs: [
       'Call Homunculus vuelve a gastar 1 Seed of Life al llamar a un homúnculo que estaba en Rest. Crear uno nuevo sigue pidiendo 1 Embryo.',
