@@ -239,7 +239,7 @@ const contentMap: Record<string, ReactNode> = {
           Para Refinamiento Avanzados y mejores probabilidades:
         </p>
         <ul>
-            <li><strong>Metales de Forja:</strong> HD Elunium, Enriched Elunium, HD Oridecon, Enriched Oridecon.</li>
+            <li><strong>Metales de Forja:</strong> HD Elunium, Enriched Elunium, HD Oridecon, Enriched Oridecon. HD Oridecon y HD Elunium también se forjan con el Fundidor de vetas en Einbech.</li>
             <li><strong>Metales Avanzados:</strong> Bradium, HD Bradium, Cardium, HD Cardium.</li>
         </ul>
         <h3>Mejoras de Conveniencia</h3>
