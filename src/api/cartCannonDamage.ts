@@ -36,6 +36,13 @@ export const CANNONBALLS: Cannonball[] = [
   { id: 18003, name: 'Soul Cannon Ball', element: 'Ghost', attack: 120 },
 ];
 
+const REFINE_ATK: Record<number, number[]> = {
+  1: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 48, 51, 54, 57, 60],
+  2: [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 80, 85, 90, 95, 100],
+  3: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 112, 119, 126, 133, 140],
+  4: [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 160, 170, 180, 190, 200],
+};
+
 export interface CartCannonMods {
   race: Record<string, number>;
   size: Record<string, number>;
@@ -63,14 +70,15 @@ export interface CartCannonInput {
   remodelingLv: number;
   baseLevel: number;
   intStat: number;
-  statusAtk: number;
-  weaponSideAtk: number;
   str: number;
+  dex: number;
+  luk: number;
   weaponAtk: number;
   weaponLevel: number;
+  refine: number;
+  extraAtk: number;
   cannonballId: number;
   patk: number;
-  equipDamagePercent: number;
   mods: CartCannonMods;
 }
 
@@ -169,6 +177,16 @@ function applyCardfix(damage: number, cardfix: number): number {
 
 function attrFix(damage: number, attack: WeaponElement, defense: WeaponElement, level: number): number {
   return iDiv(damage * elementMultiplier(attack, defense, level), 100);
+}
+
+export function renewalStatusAtk(baseLevel: number, str: number, dex: number, luk: number): number {
+  return iDiv(str * 10 + iDiv(dex * 10, 5) + iDiv(luk * 10, 3) + iDiv(baseLevel * 10, 4), 10);
+}
+
+export function refineAtk(weaponLevel: number, refine: number): number {
+  const table = REFINE_ATK[weaponLevel] ?? REFINE_ATK[1];
+  const index = Math.max(0, Math.min(20, Math.trunc(refine)));
+  return table[index] ?? 0;
 }
 
 export function cartCannonSkillRatio(skillLv: number, remodelingLv: number, intStat: number, baseLevel: number): number {
@@ -275,15 +293,15 @@ function resolvedAttackParts(input: CartCannonInput): {
   weaponAtkMax: number;
   equipAtk: number;
 } {
-  const displayed = Math.max(0, input.weaponSideAtk);
   const itemAtk = Math.max(0, input.weaponAtk);
+  const watk = itemAtk + refineAtk(input.weaponLevel, input.refine);
   const variance = itemAtk > 0 ? (5 * itemAtk * Math.max(1, input.weaponLevel)) / 100 : 0;
   const strBonus = (itemAtk * Math.max(0, input.str)) / 200;
   return {
-    statusAtk: Math.max(0, input.statusAtk),
-    weaponAtkMin: Math.max(0, Math.trunc(displayed - variance + strBonus)),
-    weaponAtkMax: Math.max(0, Math.trunc(displayed + variance + strBonus)),
-    equipAtk: 0,
+    statusAtk: renewalStatusAtk(input.baseLevel, input.str, input.dex, input.luk),
+    weaponAtkMin: Math.max(0, Math.trunc(watk - variance + strBonus)),
+    weaponAtkMax: Math.max(0, Math.trunc(watk + variance + strBonus)),
+    equipAtk: Math.max(0, input.extraAtk),
   };
 }
 
@@ -341,9 +359,8 @@ function calcDamage(
     sdef -= iDiv(sdef * ignore, 100);
   }
   damage -= def + sdef;
-  const skillBonus = input.mods.skillAtk + input.equipDamagePercent;
-  if (skillBonus) {
-    damage += iDiv(damage * skillBonus, 100);
+  if (input.mods.skillAtk) {
+    damage += iDiv(damage * input.mods.skillAtk, 100);
   }
   return Math.max(1, damage);
 }

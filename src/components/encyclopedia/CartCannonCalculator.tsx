@@ -11,35 +11,24 @@ import {
   cannonballById,
   cartCannonSkillRatio,
   damageAgainstMob,
+  emptyMods,
   normalizeMob,
   type CartCannonInput,
 } from '../../api/cartCannonDamage';
 import { ELEMENT_LABELS, type WeaponElement } from '../../api/elementDamage';
 import { fetchSpawnedMobs, searchMobsByName } from '../../api/skillCalculatorData';
-import {
-  CARD_GROUP_LABELS,
-  combineSelectedCards,
-  type CardModGroup,
-  type ParsedCard,
-} from '../../api/skillCardMods';
-import { CART_CANNON_CARDS } from '../../data/cartCannonCards';
 import '../../styles/SkillDamageCalculator.css';
 
 const numberFormat = new Intl.NumberFormat('es');
-const GROUP_ORDER: CardModGroup[] = [
-  'skill',
-  'ranged',
-  'race',
-  'size',
-  'element',
-  'class',
-  'atk',
-  'ignoreDef',
-];
+const STAR_VARIANT_AEGIS = /^C[1-5]_/;
 
 function formatInt(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) return '—';
   return numberFormat.format(Math.round(value));
+}
+
+function isStarVariant(mob: MobDetail): boolean {
+  return STAR_VARIANT_AEGIS.test(mob.nameAegis || '');
 }
 
 function NumberField({
@@ -76,14 +65,21 @@ const CartCannonCalculator = () => {
   const [cannonballId, setCannonballId] = useState(18004);
   const [baseLevel, setBaseLevel] = useState(150);
   const [intStat, setIntStat] = useState(100);
-  const [statusAtk, setStatusAtk] = useState(0);
-  const [weaponSideAtk, setWeaponSideAtk] = useState(0);
   const [str, setStr] = useState(1);
+  const [dex, setDex] = useState(1);
+  const [luk, setLuk] = useState(1);
   const [weaponAtk, setWeaponAtk] = useState(0);
   const [weaponLevel, setWeaponLevel] = useState(1);
-  const [equipDamagePercent, setEquipDamagePercent] = useState(0);
-  const [modsOpen, setModsOpen] = useState(false);
-  const [selectedCardIds, setSelectedCardIds] = useState<number[]>([]);
+  const [refine, setRefine] = useState(0);
+  const [extraAtk, setExtraAtk] = useState(0);
+  const [rangedPercent, setRangedPercent] = useState(0);
+  const [racePercent, setRacePercent] = useState(0);
+  const [sizePercent, setSizePercent] = useState(0);
+  const [elementPercent, setElementPercent] = useState(0);
+  const [atkPercent, setAtkPercent] = useState(0);
+  const [skillPercent, setSkillPercent] = useState(0);
+  const [bossPercent, setBossPercent] = useState(0);
+  const [ignoreDefPercent, setIgnoreDefPercent] = useState(0);
   const [mobs, setMobs] = useState<MobDetail[]>([]);
   const [mobsError, setMobsError] = useState<string | null>(null);
   const [mobsLoading, setMobsLoading] = useState(true);
@@ -91,7 +87,6 @@ const CartCannonCalculator = () => {
   const [searchResults, setSearchResults] = useState<MobDetail[]>([]);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [selectedMob, setSelectedMob] = useState<MobDetail | null>(null);
-  const cards = CART_CANNON_CARDS;
 
   useEffect(() => {
     let cancelled = false;
@@ -115,10 +110,27 @@ const CartCannonCalculator = () => {
   }, []);
 
   const selectedBall = cannonballById(cannonballId);
-  const mods = useMemo(
-    () => combineSelectedCards(cards, selectedCardIds),
-    [cards, selectedCardIds]
-  );
+  const mods = useMemo(() => {
+    const next = emptyMods();
+    if (racePercent) next.race.All = racePercent;
+    if (sizePercent) next.size.All = sizePercent;
+    if (elementPercent) next.element.All = elementPercent;
+    if (bossPercent) next.mobClass.Boss = bossPercent;
+    if (ignoreDefPercent) next.ignoreDefRace.All = ignoreDefPercent;
+    next.longAtkRate = rangedPercent;
+    next.atkRate = atkPercent;
+    next.skillAtk = skillPercent;
+    return next;
+  }, [
+    racePercent,
+    sizePercent,
+    elementPercent,
+    bossPercent,
+    ignoreDefPercent,
+    rangedPercent,
+    atkPercent,
+    skillPercent,
+  ]);
 
   const input: CartCannonInput = useMemo(
     () => ({
@@ -126,14 +138,15 @@ const CartCannonCalculator = () => {
       remodelingLv,
       baseLevel,
       intStat,
-      statusAtk,
-      weaponSideAtk,
       str,
+      dex,
+      luk,
       weaponAtk,
       weaponLevel,
+      refine,
+      extraAtk,
       cannonballId,
       patk: 0,
-      equipDamagePercent,
       mods,
     }),
     [
@@ -141,24 +154,26 @@ const CartCannonCalculator = () => {
       remodelingLv,
       baseLevel,
       intStat,
-      statusAtk,
-      weaponSideAtk,
       str,
+      dex,
+      luk,
       weaponAtk,
       weaponLevel,
+      refine,
+      extraAtk,
       cannonballId,
-      equipDamagePercent,
       mods,
     ]
   );
 
   const skillRatio = cartCannonSkillRatio(skillLv, remodelingLv, intStat, baseLevel);
-  const hasAttack = statusAtk > 0 || weaponSideAtk > 0;
+  const hasAttack = weaponAtk > 0 || extraAtk > 0 || str > 1 || dex > 1;
 
   const topOneshots = useMemo(() => {
     if (!hasAttack) return [];
     const ranked = [];
     for (const mob of mobs) {
+      if (isStarVariant(mob)) continue;
       const normalized = normalizeMob(mob);
       if (!normalized) continue;
       const probe = damageAgainstMob({ ...input, cannonballId: 18000 }, normalized);
@@ -180,15 +195,6 @@ const CartCannonCalculator = () => {
       ? damageAgainstMob(input, selectedNormalized, selectedBall)
       : null;
 
-  const groupedCards = useMemo(() => {
-    const groups = new Map<CardModGroup, ParsedCard[]>();
-    for (const group of GROUP_ORDER) groups.set(group, []);
-    for (const card of cards) {
-      groups.get(card.group)?.push(card);
-    }
-    return groups;
-  }, [cards]);
-
   const onElementChange = (next: WeaponElement) => {
     setElement(next);
     setCannonballId(cannonballByElement(next).id);
@@ -209,80 +215,83 @@ const CartCannonCalculator = () => {
       .catch((error: Error) => setSearchError(error.message));
   };
 
-  const toggleCard = (id: number) => {
-    setSelectedCardIds((current) =>
-      current.includes(id) ? current.filter((value) => value !== id) : [...current, id]
-    );
-  };
-
   return (
     <div className="skill-calc">
       <div className="encyclopedia-formula-panel">
-        <div className="skill-calc-toolbar">
-          <button type="button" className="custom-npc-details" onClick={() => setModsOpen(true)}>
-            Cartas{selectedCardIds.length ? ` (${selectedCardIds.length})` : ''}
-          </button>
-        </div>
-
-        <div className="encyclopedia-formula-grid">
-          <NumberField label="Nivel de Cart Cannon" value={skillLv} onChange={setSkillLv} min={1} max={CART_CANNON_MAX_LV} />
-          <NumberField
-            label="Cart Remodeling"
-            value={remodelingLv}
-            onChange={(value) =>
-              setRemodelingLv(Math.min(CART_REMODELING_MAX, Math.max(CART_REMODELING_MIN, value)))
-            }
-            min={CART_REMODELING_MIN}
-            max={CART_REMODELING_MAX}
-          />
-          <label className="encyclopedia-formula-field">
-            <span>Elemento</span>
-            <select value={element} onChange={(event) => onElementChange(event.target.value as WeaponElement)}>
-              {Object.entries(ELEMENT_LABELS)
-                .filter(([key]) => key !== 'Undead')
-                .map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
+        <section className="skill-calc-block">
+          <h4>Skill</h4>
+          <div className="encyclopedia-formula-grid">
+            <NumberField label="Nivel de Cart Cannon" value={skillLv} onChange={setSkillLv} min={1} max={CART_CANNON_MAX_LV} />
+            <NumberField
+              label="Cart Remodeling"
+              value={remodelingLv}
+              onChange={(value) =>
+                setRemodelingLv(Math.min(CART_REMODELING_MAX, Math.max(CART_REMODELING_MIN, value)))
+              }
+              min={CART_REMODELING_MIN}
+              max={CART_REMODELING_MAX}
+            />
+            <label className="encyclopedia-formula-field">
+              <span>Elemento</span>
+              <select value={element} onChange={(event) => onElementChange(event.target.value as WeaponElement)}>
+                {Object.entries(ELEMENT_LABELS)
+                  .filter(([key]) => key !== 'Undead')
+                  .map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="encyclopedia-formula-field">
+              <span>Bala</span>
+              <select
+                value={cannonballId}
+                onChange={(event) => {
+                  const id = Number(event.target.value);
+                  setCannonballId(id);
+                  setElement(cannonballById(id).element);
+                }}
+              >
+                {CANNONBALLS.map((ball) => (
+                  <option key={ball.id} value={ball.id}>
+                    {ball.name} · {ball.attack} ATK
                   </option>
                 ))}
-            </select>
-          </label>
-          <label className="encyclopedia-formula-field">
-            <span>Bala</span>
-            <select
-              value={cannonballId}
-              onChange={(event) => {
-                const id = Number(event.target.value);
-                setCannonballId(id);
-                setElement(cannonballById(id).element);
-              }}
-            >
-              {CANNONBALLS.map((ball) => (
-                <option key={ball.id} value={ball.id}>
-                  {ball.name} · {ball.attack} ATK
-                </option>
-              ))}
-            </select>
-          </label>
-          <NumberField label="Nivel base" value={baseLevel} onChange={setBaseLevel} min={1} max={GENETIC_MAX_BASE_LEVEL} />
-          <NumberField label="INT" value={intStat} onChange={setIntStat} min={1} max={GENETIC_MAX_STAT} />
-          <NumberField label="ATK de status" value={statusAtk} onChange={setStatusAtk} />
-          <NumberField label="ATK de arma" value={weaponSideAtk} onChange={setWeaponSideAtk} />
-          <NumberField label="STR" value={str} onChange={setStr} min={1} max={GENETIC_MAX_STAT} />
-          <NumberField label="ATK del ítem" value={weaponAtk} onChange={setWeaponAtk} />
-          <NumberField label="Nivel del arma" value={weaponLevel} onChange={setWeaponLevel} min={1} max={4} />
-          <NumberField
-            label="Daño extra de equipo %"
-            value={equipDamagePercent}
-            onChange={setEquipDamagePercent}
-          />
-        </div>
-        <p className="skill-calc-hint">
-          Copia el ATK de la ventana de status: el número de la izquierda en ATK de status y el de la
-          derecha en ATK de arma. El ATK del ítem es el de la descripción del arma y solo entra en la
-          variación y el bonus de STR. El daño extra de equipo suma porcentajes como Harvester Hat
-          +15% a Cart Cannon.
-        </p>
+              </select>
+            </label>
+            <NumberField label="Nivel base" value={baseLevel} onChange={setBaseLevel} min={1} max={GENETIC_MAX_BASE_LEVEL} />
+            <NumberField label="INT" value={intStat} onChange={setIntStat} min={1} max={GENETIC_MAX_STAT} />
+          </div>
+        </section>
+
+        <section className="skill-calc-block">
+          <h4>Stats</h4>
+          <div className="encyclopedia-formula-grid">
+            <NumberField label="STR" value={str} onChange={setStr} min={1} max={GENETIC_MAX_STAT} />
+            <NumberField label="DEX" value={dex} onChange={setDex} min={1} max={GENETIC_MAX_STAT} />
+            <NumberField label="LUK" value={luk} onChange={setLuk} min={1} max={GENETIC_MAX_STAT} />
+            <NumberField label="ATK del arma" value={weaponAtk} onChange={setWeaponAtk} />
+            <NumberField label="Nivel del arma" value={weaponLevel} onChange={setWeaponLevel} min={1} max={4} />
+            <NumberField label="Refine" value={refine} onChange={setRefine} max={20} />
+          </div>
+        </section>
+
+        <section className="skill-calc-block">
+          <h4>Modificadores</h4>
+          <div className="encyclopedia-formula-grid">
+            <NumberField label="ATK extra" value={extraAtk} onChange={setExtraAtk} />
+            <NumberField label="Distancia %" value={rangedPercent} onChange={setRangedPercent} />
+            <NumberField label="Raza %" value={racePercent} onChange={setRacePercent} />
+            <NumberField label="Tamaño %" value={sizePercent} onChange={setSizePercent} />
+            <NumberField label="Elemento %" value={elementPercent} onChange={setElementPercent} />
+            <NumberField label="ATK %" value={atkPercent} onChange={setAtkPercent} />
+            <NumberField label="Cart Cannon %" value={skillPercent} onChange={setSkillPercent} />
+            <NumberField label="Boss %" value={bossPercent} onChange={setBossPercent} />
+            <NumberField label="Ignorar DEF %" value={ignoreDefPercent} onChange={setIgnoreDefPercent} />
+          </div>
+        </section>
+
         <p className="skill-calc-ratio">
           Ratio de skill: <strong>{formatInt(skillRatio)}%</strong>
           {' · '}
@@ -306,20 +315,18 @@ const CartCannonCalculator = () => {
             <table className="bounty-table">
               <thead>
                 <tr>
-                  <th>#</th>
                   <th>Mob</th>
                   <th>Nv</th>
                   <th>HP</th>
                   <th>EXP base</th>
                   <th>EXP job</th>
-                  <th>Bala</th>
-                  <th>Daño mín.</th>
+                  <th>Elemento</th>
+                  <th>Daño</th>
                 </tr>
               </thead>
               <tbody>
-                {topOneshots.map((row, index) => (
+                {topOneshots.map((row) => (
                   <tr key={row.mob.id}>
-                    <td>{index + 1}</td>
                     <td>
                       <button
                         type="button"
@@ -333,10 +340,10 @@ const CartCannonCalculator = () => {
                     <td>{formatInt(row.mob.hp)}</td>
                     <td>{formatInt(row.mob.baseExp)}</td>
                     <td>{formatInt(row.mob.jobExp)}</td>
+                    <td>{row.result.bestElementLabel}</td>
                     <td>
-                      {row.result.bestBall.name} · {row.result.bestElementLabel}
+                      {formatInt(row.result.min)} ~ {formatInt(row.result.max)}
                     </td>
-                    <td>{formatInt(row.result.min)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -384,7 +391,7 @@ const CartCannonCalculator = () => {
               {formatInt(selectedNormalized.baseExp)} / {formatInt(selectedNormalized.jobExp)}
             </p>
             <p>
-              Daño {formatInt(selectedResult.min)}–{formatInt(selectedResult.max)}
+              Daño {formatInt(selectedResult.min)} ~ {formatInt(selectedResult.max)}
               {' · '}
               promedio {formatInt(selectedResult.avg)}
             </p>
@@ -397,60 +404,13 @@ const CartCannonCalculator = () => {
                 : ''}
             </p>
             <p>
-              Bala elegida: {selectedResult.usedBall.name} ({selectedResult.usedElementLabel}).
-              Mejor opción: {selectedResult.bestBall.name} ({selectedResult.bestElementLabel}).
+              Elemento elegido: {selectedResult.usedElementLabel}.
+              Mejor opción: {selectedResult.bestElementLabel}.
             </p>
             {selectedResult.plant && <p>Este mob recibe 1 de daño por golpe.</p>}
           </div>
         )}
       </section>
-
-      {modsOpen && (
-        <div className="custom-npc-modal-backdrop" onClick={() => setModsOpen(false)} role="presentation">
-          <div
-            className="custom-npc-modal skill-calc-modal"
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <button type="button" className="custom-npc-modal-close" onClick={() => setModsOpen(false)}>
-              ×
-            </button>
-            <div className="skill-calc-modal-body">
-              <h3>Cartas que afectan Cart Cannon</h3>
-              {GROUP_ORDER.map((group) => {
-                const list = groupedCards.get(group) || [];
-                if (list.length === 0) return null;
-                return (
-                  <section key={group} className="skill-calc-card-group">
-                    <h4>{CARD_GROUP_LABELS[group]}</h4>
-                    <ul>
-                      {list.map((card) => (
-                        <li key={card.id}>
-                          <label>
-                            <input
-                              type="checkbox"
-                              checked={selectedCardIds.includes(card.id)}
-                              onChange={() => toggleCard(card.id)}
-                            />
-                            <span>
-                              {card.name}
-                              <small>
-                                {card.summary}
-                                {card.conditional ? ' · depende de condiciones' : ''}
-                              </small>
-                            </span>
-                          </label>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
