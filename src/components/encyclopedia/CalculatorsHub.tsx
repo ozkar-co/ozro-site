@@ -6,6 +6,7 @@ import ExpCalculator from './ExpCalculator';
 import LevelingCalculator from './LevelingCalculator';
 import MarketSimulator from './MarketSimulator';
 import References from './References';
+import CartCannonCalculator from './CartCannonCalculator';
 import {
   AlchemyCalculator,
   CookingCalculator,
@@ -15,6 +16,7 @@ import '../../styles/Information.css';
 import '../../styles/Encyclopedia.css';
 
 type CalculatorId =
+  | 'cart-cannon'
   | 'farming'
   | 'drops'
   | 'experience'
@@ -33,72 +35,124 @@ type CalculatorEntry = {
   body: ReactNode;
 };
 
-const CALCULATORS: CalculatorEntry[] = [
+type CalculatorCategory = {
+  id: string;
+  title: string;
+  description: string;
+  tools: CalculatorEntry[];
+};
+
+const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
   {
-    id: 'farming',
-    title: 'Calculadora de farmeo',
-    summary: 'Estima ganancias y rutas según drops y tiempo de caza.',
-    icon: '/icons/drop.png',
-    body: <FarmingCalculator />,
+    id: 'combat',
+    title: 'Combate',
+    description: 'Daño de skills contra mobs, con elemento, stats y cartas.',
+    tools: [
+      {
+        id: 'cart-cannon',
+        title: 'Cart Cannon',
+        summary:
+          'Daño de Cart Cannon según nivel, Cart Remodeling, bala, stats y cartas. Top de oneshots y hits contra un mob.',
+        icon: '/icons/hunt.png',
+        body: <CartCannonCalculator />,
+      },
+    ],
   },
   {
-    id: 'drops',
-    title: 'Calculadora de drops',
-    summary: 'Probabilidades y expectativas de drop según rates del servidor.',
-    icon: '/icons/hunt.png',
-    body: <DropCalculator />,
+    id: 'hunting',
+    title: 'Caza',
+    description: 'Rutas, ganancias y probabilidad de drop.',
+    tools: [
+      {
+        id: 'farming',
+        title: 'Calculadora de farmeo',
+        summary: 'Estima ganancias y rutas según drops y tiempo de caza.',
+        icon: '/icons/drop.png',
+        body: <FarmingCalculator />,
+      },
+      {
+        id: 'drops',
+        title: 'Calculadora de drops',
+        summary: 'Probabilidades y expectativas de drop según rates del servidor.',
+        icon: '/icons/hunt.png',
+        body: <DropCalculator />,
+      },
+    ],
   },
   {
-    id: 'experience',
-    title: 'Calculadora de experiencia',
-    summary: 'EXP base y job: para subir, acumulado y faltante al máximo.',
-    icon: '/icons/exp.png',
-    body: <ExpCalculator />,
+    id: 'progress',
+    title: 'Progresión',
+    description: 'Experiencia, leveleo y penalización por diferencia de nivel.',
+    tools: [
+      {
+        id: 'experience',
+        title: 'Calculadora de experiencia',
+        summary: 'EXP base y job: para subir, acumulado y faltante al máximo.',
+        icon: '/icons/exp.png',
+        body: <ExpCalculator />,
+      },
+      {
+        id: 'leveling',
+        title: 'Calculadora de leveleo',
+        summary:
+          'Pon tu nivel. Recorre bounty de todas las ciudades, repetibles, Sociedad de Monstruos y el tablón Eden, y muestra las 3 misiones de cada tipo que más porcentaje de barra dan ahora.',
+        icon: '/icons/hunt.png',
+        body: <LevelingCalculator />,
+      },
+      {
+        id: 'references',
+        title: 'Calculadora de penalización',
+        summary: 'Penalización de experiencia según nivel y mapa.',
+        icon: '/icons/exp.png',
+        body: <References />,
+      },
+    ],
   },
   {
-    id: 'leveling',
-    title: 'Calculadora de leveleo',
-    summary:
-      'Pon tu nivel. Recorre bounty de todas las ciudades, repetibles, Sociedad de Monstruos y el tablón Eden, y muestra las 3 misiones de cada tipo que más porcentaje de barra dan ahora.',
-    icon: '/icons/hunt.png',
-    body: <LevelingCalculator />,
+    id: 'craft',
+    title: 'Creación',
+    description: 'Cocina, alquimia y forja.',
+    tools: [
+      {
+        id: 'cooking',
+        title: 'Calculadora de cocina',
+        summary: 'Recetas de cocina, materiales y resultados esperados.',
+        icon: '/icons/drop.png',
+        body: <CookingCalculator />,
+      },
+      {
+        id: 'alchemy',
+        title: 'Calculadora de alquimia',
+        summary: 'Fórmulas de Pharmacy y costos de elaboración.',
+        icon: '/icons/drop.png',
+        body: <AlchemyCalculator />,
+      },
+      {
+        id: 'forging',
+        title: 'Calculadora de forja',
+        summary: 'Armas y costos de forja según fórmulas del servidor.',
+        icon: '/icons/drop.png',
+        body: <ForgingCalculator />,
+      },
+    ],
   },
   {
-    id: 'simulator',
-    title: 'Simulador de mercado',
-    summary: 'Explora precios y escenarios de compraventa.',
-    icon: '/icons/exp.png',
-    body: <MarketSimulator />,
-  },
-  {
-    id: 'references',
-    title: 'Calculadora de penalización',
-    summary: 'Penalización de experiencia según nivel y mapa.',
-    icon: '/icons/exp.png',
-    body: <References />,
-  },
-  {
-    id: 'cooking',
-    title: 'Calculadora de cocina',
-    summary: 'Recetas de cocina, materiales y resultados esperados.',
-    icon: '/icons/drop.png',
-    body: <CookingCalculator />,
-  },
-  {
-    id: 'alchemy',
-    title: 'Calculadora de alquimia',
-    summary: 'Fórmulas de Pharmacy y costos de elaboración.',
-    icon: '/icons/drop.png',
-    body: <AlchemyCalculator />,
-  },
-  {
-    id: 'forging',
-    title: 'Calculadora de forja',
-    summary: 'Armas y costos de forja según fórmulas del servidor.',
-    icon: '/icons/drop.png',
-    body: <ForgingCalculator />,
+    id: 'economy',
+    title: 'Economía',
+    description: 'Precios y escenarios de compraventa.',
+    tools: [
+      {
+        id: 'simulator',
+        title: 'Simulador de mercado',
+        summary: 'Explora precios y escenarios de compraventa.',
+        icon: '/icons/exp.png',
+        body: <MarketSimulator />,
+      },
+    ],
   },
 ];
+
+const CALCULATORS = CALCULATOR_CATEGORIES.flatMap((category) => category.tools);
 
 const CalculatorsHub = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -137,33 +191,39 @@ const CalculatorsHub = () => {
     <div className="info-content custom-npcs">
       <h2>Calculadoras</h2>
       <p className="custom-section-intro">
-        Herramientas de OzRo para farmeo, experiencia, leveleo, craft, mercado y
-        penalización.
+        Herramientas de OzRo agrupadas por combate, caza, progresión, creación y
+        economía.
       </p>
 
-      <div className="custom-npc-list">
-        {CALCULATORS.map((entry) => (
-          <article className="custom-npc-card" key={entry.id}>
-            <div className="custom-npc-card-head">
-              <div className="custom-calc-card-icon">
-                <img src={entry.icon} alt="" />
-              </div>
-              <div>
-                <h4>{entry.title}</h4>
-                <span className="custom-npc-role">Utilidad</span>
-              </div>
-            </div>
-            <p className="custom-npc-summary">{entry.summary}</p>
-            <button
-              type="button"
-              className="custom-npc-details"
-              onClick={() => openTool(entry.id)}
-            >
-              Abrir
-            </button>
-          </article>
-        ))}
-      </div>
+      {CALCULATOR_CATEGORIES.map((category) => (
+        <section className="custom-npc-group" key={category.id}>
+          <h3>{category.title}</h3>
+          <p>{category.description}</p>
+          <div className="custom-npc-list">
+            {category.tools.map((entry) => (
+              <article className="custom-npc-card" key={entry.id}>
+                <div className="custom-npc-card-head">
+                  <div className="custom-calc-card-icon">
+                    <img src={entry.icon} alt="" />
+                  </div>
+                  <div>
+                    <h4>{entry.title}</h4>
+                    <span className="custom-npc-role">{category.title}</span>
+                  </div>
+                </div>
+                <p className="custom-npc-summary">{entry.summary}</p>
+                <button
+                  type="button"
+                  className="custom-npc-details"
+                  onClick={() => openTool(entry.id)}
+                >
+                  Abrir
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 };
