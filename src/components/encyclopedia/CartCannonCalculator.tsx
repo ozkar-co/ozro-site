@@ -13,17 +13,16 @@ import {
   damageAgainstMob,
   normalizeMob,
   type CartCannonInput,
-  type StatInputMode,
-  type WeaponStatKind,
 } from '../../api/cartCannonDamage';
 import { ELEMENT_LABELS, type WeaponElement } from '../../api/elementDamage';
-import { fetchApplicableCards, fetchSpawnedMobs, searchMobsByName } from '../../api/skillCalculatorData';
+import { fetchSpawnedMobs, searchMobsByName } from '../../api/skillCalculatorData';
 import {
   CARD_GROUP_LABELS,
   combineSelectedCards,
   type CardModGroup,
   type ParsedCard,
 } from '../../api/skillCardMods';
+import { CART_CANNON_CARDS } from '../../data/cartCannonCards';
 import '../../styles/SkillDamageCalculator.css';
 
 const numberFormat = new Intl.NumberFormat('es');
@@ -75,25 +74,16 @@ const CartCannonCalculator = () => {
   const [remodelingLv, setRemodelingLv] = useState(CART_REMODELING_MIN);
   const [element, setElement] = useState<WeaponElement>('Neutral');
   const [cannonballId, setCannonballId] = useState(18004);
-  const [mode, setMode] = useState<StatInputMode>('final');
   const [baseLevel, setBaseLevel] = useState(150);
   const [intStat, setIntStat] = useState(100);
   const [statusAtk, setStatusAtk] = useState(0);
   const [weaponSideAtk, setWeaponSideAtk] = useState(0);
   const [str, setStr] = useState(1);
-  const [dex, setDex] = useState(100);
-  const [luk, setLuk] = useState(1);
-  const [weaponKind, setWeaponKind] = useState<WeaponStatKind>('ranged');
   const [weaponAtk, setWeaponAtk] = useState(0);
-  const [weaponLevel, setWeaponLevel] = useState(4);
-  const [refine, setRefine] = useState(0);
-  const [extraWeaponAtk, setExtraWeaponAtk] = useState(0);
-  const [extraEquipAtk, setExtraEquipAtk] = useState(0);
+  const [weaponLevel, setWeaponLevel] = useState(1);
+  const [equipDamagePercent, setEquipDamagePercent] = useState(0);
   const [modsOpen, setModsOpen] = useState(false);
   const [selectedCardIds, setSelectedCardIds] = useState<number[]>([]);
-  const [cards, setCards] = useState<ParsedCard[]>([]);
-  const [cardsError, setCardsError] = useState<string | null>(null);
-  const [cardsLoading, setCardsLoading] = useState(false);
   const [mobs, setMobs] = useState<MobDetail[]>([]);
   const [mobsError, setMobsError] = useState<string | null>(null);
   const [mobsLoading, setMobsLoading] = useState(true);
@@ -101,6 +91,7 @@ const CartCannonCalculator = () => {
   const [searchResults, setSearchResults] = useState<MobDetail[]>([]);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [selectedMob, setSelectedMob] = useState<MobDetail | null>(null);
+  const cards = CART_CANNON_CARDS;
 
   useEffect(() => {
     let cancelled = false;
@@ -123,28 +114,6 @@ const CartCannonCalculator = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (!modsOpen || cards.length > 0 || cardsLoading) return;
-    let cancelled = false;
-    setCardsLoading(true);
-    fetchApplicableCards()
-      .then((rows) => {
-        if (!cancelled) {
-          setCards(rows);
-          setCardsError(null);
-        }
-      })
-      .catch((error: Error) => {
-        if (!cancelled) setCardsError(error.message);
-      })
-      .finally(() => {
-        if (!cancelled) setCardsLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [modsOpen, cards.length, cardsLoading]);
-
   const selectedBall = cannonballById(cannonballId);
   const mods = useMemo(
     () => combineSelectedCards(cards, selectedCardIds),
@@ -157,20 +126,14 @@ const CartCannonCalculator = () => {
       remodelingLv,
       baseLevel,
       intStat,
-      patk: 0,
-      mode,
       statusAtk,
       weaponSideAtk,
       str,
-      dex,
-      luk,
-      weaponKind,
       weaponAtk,
       weaponLevel,
-      refine,
-      extraWeaponAtk,
-      extraEquipAtk,
       cannonballId,
+      patk: 0,
+      equipDamagePercent,
       mods,
     }),
     [
@@ -178,28 +141,19 @@ const CartCannonCalculator = () => {
       remodelingLv,
       baseLevel,
       intStat,
-      mode,
       statusAtk,
       weaponSideAtk,
       str,
-      dex,
-      luk,
-      weaponKind,
       weaponAtk,
       weaponLevel,
-      refine,
-      extraWeaponAtk,
-      extraEquipAtk,
       cannonballId,
+      equipDamagePercent,
       mods,
     ]
   );
 
   const skillRatio = cartCannonSkillRatio(skillLv, remodelingLv, intStat, baseLevel);
-  const hasAttack =
-    mode === 'final'
-      ? statusAtk > 0 || weaponSideAtk > 0 || weaponAtk > 0
-      : weaponAtk > 0 || extraWeaponAtk > 0 || dex > 1 || str > 1;
+  const hasAttack = statusAtk > 0 || weaponSideAtk > 0;
 
   const topOneshots = useMemo(() => {
     if (!hasAttack) return [];
@@ -265,22 +219,6 @@ const CartCannonCalculator = () => {
     <div className="skill-calc">
       <div className="encyclopedia-formula-panel">
         <div className="skill-calc-toolbar">
-          <div className="skill-calc-mode">
-            <button
-              type="button"
-              className={mode === 'final' ? 'is-active' : ''}
-              onClick={() => setMode('final')}
-            >
-              ATK final
-            </button>
-            <button
-              type="button"
-              className={mode === 'base' ? 'is-active' : ''}
-              onClick={() => setMode('base')}
-            >
-              Stats base
-            </button>
-          </div>
           <button type="button" className="custom-npc-details" onClick={() => setModsOpen(true)}>
             Cartas{selectedCardIds.length ? ` (${selectedCardIds.length})` : ''}
           </button>
@@ -328,39 +266,23 @@ const CartCannonCalculator = () => {
           </label>
           <NumberField label="Nivel base" value={baseLevel} onChange={setBaseLevel} min={1} max={GENETIC_MAX_BASE_LEVEL} />
           <NumberField label="INT" value={intStat} onChange={setIntStat} min={1} max={GENETIC_MAX_STAT} />
-
-          {mode === 'final' ? (
-            <>
-              <NumberField label="ATK de status" value={statusAtk} onChange={setStatusAtk} />
-              <NumberField label="ATK de arma" value={weaponSideAtk} onChange={setWeaponSideAtk} />
-              <NumberField label="DEX" value={dex} onChange={setDex} min={1} max={GENETIC_MAX_STAT} />
-              <NumberField label="ATK del arma" value={weaponAtk} onChange={setWeaponAtk} />
-              <NumberField label="Nivel del arma" value={weaponLevel} onChange={setWeaponLevel} min={1} max={4} />
-              <NumberField label="Refine" value={refine} onChange={setRefine} max={20} />
-            </>
-          ) : (
-            <>
-              <NumberField label="STR" value={str} onChange={setStr} min={1} max={GENETIC_MAX_STAT} />
-              <NumberField label="DEX" value={dex} onChange={setDex} min={1} max={GENETIC_MAX_STAT} />
-              <NumberField label="LUK" value={luk} onChange={setLuk} min={1} max={GENETIC_MAX_STAT} />
-              <label className="encyclopedia-formula-field">
-                <span>Arma</span>
-                <select
-                  value={weaponKind}
-                  onChange={(event) => setWeaponKind(event.target.value as WeaponStatKind)}
-                >
-                  <option value="ranged">Distancia</option>
-                  <option value="melee">Cuerpo a cuerpo</option>
-                </select>
-              </label>
-              <NumberField label="ATK del arma" value={weaponAtk} onChange={setWeaponAtk} />
-              <NumberField label="Nivel del arma" value={weaponLevel} onChange={setWeaponLevel} min={1} max={4} />
-              <NumberField label="Refine" value={refine} onChange={setRefine} max={20} />
-              <NumberField label="ATK extra de arma" value={extraWeaponAtk} onChange={setExtraWeaponAtk} />
-              <NumberField label="ATK extra de equipo" value={extraEquipAtk} onChange={setExtraEquipAtk} />
-            </>
-          )}
+          <NumberField label="ATK de status" value={statusAtk} onChange={setStatusAtk} />
+          <NumberField label="ATK de arma" value={weaponSideAtk} onChange={setWeaponSideAtk} />
+          <NumberField label="STR" value={str} onChange={setStr} min={1} max={GENETIC_MAX_STAT} />
+          <NumberField label="ATK del ítem" value={weaponAtk} onChange={setWeaponAtk} />
+          <NumberField label="Nivel del arma" value={weaponLevel} onChange={setWeaponLevel} min={1} max={4} />
+          <NumberField
+            label="Daño extra de equipo %"
+            value={equipDamagePercent}
+            onChange={setEquipDamagePercent}
+          />
         </div>
+        <p className="skill-calc-hint">
+          Copia el ATK de la ventana de status: el número de la izquierda en ATK de status y el de la
+          derecha en ATK de arma. El ATK del ítem es el de la descripción del arma y solo entra en la
+          variación y el bonus de STR. El daño extra de equipo suma porcentajes como Harvester Hat
+          +15% a Cart Cannon.
+        </p>
         <p className="skill-calc-ratio">
           Ratio de skill: <strong>{formatInt(skillRatio)}%</strong>
           {' · '}
@@ -496,8 +418,6 @@ const CartCannonCalculator = () => {
             </button>
             <div className="skill-calc-modal-body">
               <h3>Cartas que afectan Cart Cannon</h3>
-              {cardsLoading && <p>Cargando cartas…</p>}
-              {cardsError && <p className="skill-calc-error">{cardsError}</p>}
               {GROUP_ORDER.map((group) => {
                 const list = groupedCards.get(group) || [];
                 if (list.length === 0) return null;

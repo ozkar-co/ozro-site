@@ -36,13 +36,6 @@ export const CANNONBALLS: Cannonball[] = [
   { id: 18003, name: 'Soul Cannon Ball', element: 'Ghost', attack: 120 },
 ];
 
-const REFINE_ATK: Record<number, number[]> = {
-  1: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 48, 51, 54, 57, 60],
-  2: [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 80, 85, 90, 95, 100],
-  3: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 112, 119, 126, 133, 140],
-  4: [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 160, 170, 180, 190, 200],
-};
-
 export interface CartCannonMods {
   race: Record<string, number>;
   size: Record<string, number>;
@@ -76,6 +69,7 @@ export interface CartCannonInput {
   weaponAtk: number;
   weaponLevel: number;
   cannonballId: number;
+  patk: number;
   equipDamagePercent: number;
   mods: CartCannonMods;
 }
@@ -186,12 +180,6 @@ export function cartCannonSkillRatio(skillLv: number, remodelingLv: number, intS
     skillratio = iDiv(skillratio * baseLevel, 100);
   }
   return skillratio;
-}
-
-export function refineAtk(weaponLevel: number, refine: number): number {
-  const table = REFINE_ATK[weaponLevel] ?? REFINE_ATK[1];
-  const index = Math.max(0, Math.min(20, Math.trunc(refine)));
-  return table[index] ?? 0;
 }
 
 function bonusFor(map: Record<string, number>, key: string, allKey: string): number {

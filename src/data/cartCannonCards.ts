@@ -945,6 +945,25 @@ export const CART_CANNON_CARDS: ParsedCard[] = [
     }
   },
   {
+    "id": 300234,
+    "name": "Diligent Piere Card",
+    "group": "ignoreDef",
+    "summary": "Ignora DEF Plant 15%",
+    "conditional": false,
+    "mods": {
+      "race": {},
+      "size": {},
+      "element": {},
+      "mobClass": {},
+      "ignoreDefRace": {
+        "Plant": 15
+      },
+      "longAtkRate": 0,
+      "atkRate": 0,
+      "skillAtk": 0
+    }
+  },
+  {
     "id": 300231,
     "name": "Diligent Soldier Andre Card",
     "group": "size",
@@ -1116,7 +1135,7 @@ export const CART_CANNON_CARDS: ParsedCard[] = [
     "id": 4583,
     "name": "Engkanto Card",
     "group": "element",
-    "summary": "Elemento Poison +30%",
+    "summary": "Elemento Poison +30% · Ignora DEF Plant 30%",
     "conditional": false,
     "mods": {
       "race": {},
@@ -1125,7 +1144,9 @@ export const CART_CANNON_CARDS: ParsedCard[] = [
         "Poison": 30
       },
       "mobClass": {},
-      "ignoreDefRace": {},
+      "ignoreDefRace": {
+        "Plant": 30
+      },
       "longAtkRate": 0,
       "atkRate": 0,
       "skillAtk": 0
@@ -3054,6 +3075,25 @@ export const CART_CANNON_CARDS: ParsedCard[] = [
         "All": 10
       },
       "ignoreDefRace": {},
+      "longAtkRate": 0,
+      "atkRate": 0,
+      "skillAtk": 0
+    }
+  },
+  {
+    "id": 27089,
+    "name": "T W O Card",
+    "group": "ignoreDef",
+    "summary": "Ignora DEF All 50%",
+    "conditional": false,
+    "mods": {
+      "race": {},
+      "size": {},
+      "element": {},
+      "mobClass": {},
+      "ignoreDefRace": {
+        "All": 50
+      },
       "longAtkRate": 0,
       "atkRate": 0,
       "skillAtk": 0
