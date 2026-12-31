@@ -8,6 +8,14 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '31 de diciembre de 2026',
+    title: 'Mina de Einbech',
+    paragraphs: [
+      'La galería profunda de Einbech se abre a las 07:00, 13:00 y 21:00, hora del servidor, durante 45 minutos. El Capataz de la mina deja bajar mientras las vetas están abiertas.',
+      'La tarjeta de evento de la home incluye esta ventana entre los eventos recurrentes.',
+    ],
+  },
+  {
     date: '29 de diciembre de 2026',
     title: 'Limonada en Comodo',
     paragraphs: [
