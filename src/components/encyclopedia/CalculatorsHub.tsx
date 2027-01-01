@@ -8,6 +8,7 @@ import MarketSimulator from './MarketSimulator';
 import References from './References';
 import CartCannonCalculator from './CartCannonCalculator';
 import AcidDemonstrationCalculator from './AcidDemonstrationCalculator';
+import BackStabCalculator from './BackStabCalculator';
 import {
   AlchemyCalculator,
   CookingCalculator,
@@ -19,6 +20,7 @@ import '../../styles/Encyclopedia.css';
 export type CalculatorId =
   | 'cart-cannon'
   | 'acid-demonstration'
+  | 'back-stab'
   | 'farming'
   | 'drops'
   | 'experience'
@@ -74,6 +76,14 @@ export const CALCULATOR_CATEGORIES: CalculatorCategory[] = [
           'Daño de Acid Demonstration según nivel, elemento del arma, stats y modificadores. Top de oneshots y hits contra un mob.',
         icon: '/icons/hunt.png',
         body: <AcidDemonstrationCalculator />,
+      },
+      {
+        id: 'back-stab',
+        title: 'Back Stab',
+        summary:
+          'Daño de Back Stab según nivel, arma, elemento, stats y modificadores. Top de oneshots y hits contra un mob.',
+        icon: '/icons/hunt.png',
+        body: <BackStabCalculator />,
       },
     ],
   },

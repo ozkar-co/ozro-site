@@ -240,6 +240,7 @@ export interface NormalizedMob {
   mobClass: string;
   raceGroups: string[];
   plant: boolean;
+  ignoreMelee: boolean;
   resistance: number;
 }
 
@@ -261,9 +262,12 @@ export function normalizeMob(mob: MobDetail): NormalizedMob | null {
   const size = SIZE_ALIASES[sizeRaw.toLowerCase()] || sizeRaw;
   if (!race || !size) return null;
   const vit = mob.vit == null ? 1 : Number(mob.vit);
-  const ignoreRanged = Object.entries(mob.modes || {}).some(
-    ([key, value]) => value && key.replace(/_/g, '').toLowerCase() === 'ignoreranged'
-  );
+  const modeOn = (name: string) =>
+    Object.entries(mob.modes || {}).some(
+      ([key, value]) => value && key.replace(/_/g, '').toLowerCase() === name
+    );
+  const ignoreRanged = modeOn('ignoreranged');
+  const ignoreMelee = modeOn('ignoremelee');
   // Cart Cannon is a long-range skill. Race Plant alone is not 1-damage:
   // Pinguicula and similar mobs take normal damage unless IgnoreRanged is set.
   const plant = ignoreRanged;
@@ -283,6 +287,7 @@ export function normalizeMob(mob: MobDetail): NormalizedMob | null {
     mobClass: String(mob.class || 'Normal'),
     raceGroups: Array.isArray(mob.raceGroups) ? mob.raceGroups.map(String) : [],
     plant,
+    ignoreMelee,
     resistance: Number.isFinite(Number(mob.resistance)) ? Math.max(0, Number(mob.resistance)) : 0,
   };
 }
