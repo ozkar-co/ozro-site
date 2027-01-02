@@ -8,6 +8,37 @@ export interface UpdateEntry {
 /** Changelog OzRo derivado del git log de rathena (17 ene 2026 – hoy). */
 export const recentUpdates: UpdateEntry[] = [
   {
+    date: '2 de enero de 2027',
+    title: 'Jardín bajo Geffen',
+    paragraphs: [
+      'El jardín bajo la mazmorra de Geffen vuelve a estar abierto. En el tercer piso hay un portal: si llevas Nile Rose, te deja pasar. Si no, una extraña fuerza bloquea el paso.',
+      'The Eye of Hellion es la quest de acceso. Al terminarla recibes Nile Rose. Durante esa quest, la cueva oculta de Geffen Field 09 sigue abriendo la cámara. Después, esa cueva sirve de atajo si llevas la rosa. En el jardín hay Wraith, Wind Ghost, Dryad, Flora y Hellion Revenant.',
+    ],
+  },
+  {
+    date: '2 de enero de 2027',
+    title: 'Quests repetibles de EXP',
+    paragraphs: [
+      'Las quests repetibles se reubicaron junto a los mapas donde más aparecen sus monstruos. Hay encargos nuevos de Mandragora, Metaling, Siroma, Ice Titan y Magmaring. El tope de las repetibles queda en nivel 120.',
+      'Casi todos los NPCs aceptan entregar ítems o cazar. Enciclopedia → Quests repetibles muestra el ítem y la cantidad que pide cada uno, el rango de nivel, la EXP y el mapa.',
+      'Hay más Dokebi en el cuarto piso de la cueva de Payon, más Demon Pungus en el campo 04 de Einbroch y más Frilldora en el campo 17 de Morocc.',
+    ],
+  },
+  {
+    date: '2 de enero de 2027',
+    title: 'Túnel hacia Logeson',
+    paragraphs: [
+      'En Veins Field 03, detrás de unos arbustos, hay un túnel estrecho hacia el Volcán de Thor. Las rocas lastiman al cruzarlo. Al salir quedas cerca de Logeson.',
+    ],
+  },
+  {
+    date: '1 de enero de 2027',
+    title: 'Fragmentos Carmesí',
+    paragraphs: [
+      'Los Fragmentos Carmesí se pueden vender a NPCs por 5.000 zeny. Al romper armas Crimson con Marcus, cada arma tiene un 5% de chance de dar un fragmento extra.',
+    ],
+  },
+  {
     date: '31 de diciembre de 2026',
     title: 'Buying Store',
     paragraphs: [

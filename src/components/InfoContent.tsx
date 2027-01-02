@@ -206,7 +206,7 @@ const contentMap: Record<string, ReactNode> = {
         <ul>
           <li>Storage: 800 items</li>
           <li>Bounty Boards en 25 ciudades (Eclage deshabilitado)</li>
-          <li>18 quests repetibles de EXP (50 kills por tramo)</li>
+          <li>Quests repetibles de EXP: entrega de ítems o caza, hasta nivel 120</li>
           <li>Banco de Rune-Midgard: el botón del menú fue retirado; el servicio se abre hablando con el Banquero en las principales ciudades</li>
           <li>Garrett el Recolector: compra objetos inútiles (chatarra) a buen precio</li>
           <li>Card Collector: archivo de cartas por cuenta con progreso y faltantes</li>

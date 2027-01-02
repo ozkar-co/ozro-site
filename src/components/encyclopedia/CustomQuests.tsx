@@ -17,9 +17,10 @@ const CustomQuests = () => {
     <div className="info-content custom-quests">
       <h2>Quests repetibles</h2>
       <p className="custom-section-intro">
-        Contenido de progresión creado para OzRo. Cada NPC pide cazar 50 monstruos y
-        entrega EXP al completar el encargo. El ciclo continúa en cadenas de 100 y 150
-        kills con la misma recompensa por tramo.
+        Contenido de progresión creado para OzRo. Casi todos los NPCs aceptan
+        entregar ítems o cazar. La entrega pide la cantidad de la columna Ítem.
+        La caza suele ir en tramos de 50, 100 y 150, con la misma recompensa
+        por tramo. Mantis, Zhu Po Long, Disguise y Loli Ruri piden solo 50 kills.
       </p>
       <p className="custom-section-intro">
         La{' '}
@@ -44,6 +45,7 @@ const CustomQuests = () => {
               <tr>
                 <th>NPC</th>
                 <th>Monstruo</th>
+                <th>Ítem</th>
                 <th>Nivel</th>
                 <th className="bounty-num">Base EXP</th>
                 <th className="bounty-num">≈ % nivel</th>
@@ -62,6 +64,18 @@ const CustomQuests = () => {
                   <tr key={`${quest.npc}-${quest.monster}`}>
                     <td>{quest.npc}</td>
                     <td>{quest.monster}</td>
+                    <td>
+                      {quest.collect ? (
+                        <>
+                          {quest.collect.count}{' '}
+                          <Link to={`/database?tab=items&q=${quest.collect.id}`}>
+                            {quest.collect.name}
+                          </Link>
+                        </>
+                      ) : (
+                        'Solo caza'
+                      )}
+                    </td>
                     <td>{formatLevelRange(quest.minLevel, quest.maxLevel)}</td>
                     <td className="bounty-num">{formatQuestExp(quest.baseExp)}</td>
                     <td className="bounty-num quest-pct">{formatPercent(pct)}</td>
@@ -69,7 +83,11 @@ const CustomQuests = () => {
                     <td className="custom-repeatable-map-cell">
                       <Link
                         className="custom-repeatable-map-link"
-                        to={mapDetailHref(quest.map, null, quest.npcId)}
+                        to={mapDetailHref(
+                          quest.map,
+                          { x: quest.x, y: quest.y },
+                          quest.npcId,
+                        )}
                       >
                         Ver en el mapa
                       </Link>

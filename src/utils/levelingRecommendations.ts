@@ -158,12 +158,14 @@ function repeatableCandidates(level: number, track: ExpTrack): RankedCandidate[]
       type: 'repeatable',
       title: quest.monster,
       place: `${quest.npc} · ${quest.map}`,
-      detail: `50 kills · ${quest.npc}`,
+      detail: quest.collect
+        ? `${quest.collect.count} ${quest.collect.name} o 50 kills · ${quest.npc}`
+        : `50 kills · ${quest.npc}`,
       rangeLabel: formatLevelRange(quest.minLevel, quest.maxLevel),
       baseExp: quest.baseExp,
       jobExp: quest.jobExp,
       percent,
-      mapHref: mapDetailHref(quest.map, null, quest.npcId),
+      mapHref: mapDetailHref(quest.map, { x: quest.x, y: quest.y }, quest.npcId),
       kindOrder: 0,
     });
   }

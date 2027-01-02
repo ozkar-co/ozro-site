@@ -947,6 +947,10 @@
   min-width: 720px;
 }
 
+.custom-quests .custom-repeatable-table {
+  min-width: 860px;
+}
+
 .custom-repeatable-map-cell {
   white-space: nowrap;
   text-align: right;
