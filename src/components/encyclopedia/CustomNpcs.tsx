@@ -63,7 +63,7 @@ const SpritePortrait = ({
 
 const NpcPortrait = ({ npc, large = false }: { npc: CustomNpc; large?: boolean }) => {
   const [sprite, setSprite] = useState<SpriteRect | null>(null);
-  const useCutin = Boolean(npc.cutin);
+  const useCutin = Boolean(large && npc.cutin);
 
   useEffect(() => {
     if (useCutin || (npc.portraits && npc.portraits.length > 0)) return;
@@ -78,7 +78,7 @@ const NpcPortrait = ({ npc, large = false }: { npc: CustomNpc; large?: boolean }
 
   if (useCutin) {
     return (
-      <div className={large ? 'custom-npc-portrait is-large has-cutin' : 'custom-npc-portrait has-cutin'}>
+      <div className="custom-npc-portrait is-large has-cutin">
         <img src={npc.cutin} alt={npc.name} />
       </div>
     );

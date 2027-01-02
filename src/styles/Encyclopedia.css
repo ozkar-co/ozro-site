@@ -807,19 +807,6 @@
   height: 180px;
 }
 
-.custom-npc-card .custom-npc-portrait.has-cutin {
-  width: 56px;
-  height: 84px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  flex-shrink: 0;
-}
-
-.custom-npc-card .custom-npc-portrait.has-cutin img {
-  image-rendering: auto;
-}
-
 .custom-npc-portrait img,
 .custom-npc-card .npc-sprite img {
   max-width: 100%;
